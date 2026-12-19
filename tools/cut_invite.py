@@ -235,12 +235,13 @@ def finish(joined, outro, words_json, out, music, tmp):
           f"[2:v]format=rgba,fade=t=in:st={p0}:d=0.35:alpha=1,fade=t=out:st={p1 - 0.35}:d=0.35:alpha=1[pl];"
           f"[sv][pl]overlay=0:0:enable='between(t,{p0},{p1})',format=yuv420p,settb=AVTB[v0];"
           f"[1:v]fps=30,scale=1920:1080,setsar=1,format=yuv420p,settb=AVTB[v1];"
-          f"[v0][v1]xfade=transition=fadewhite:duration={XFADE}:offset={total - XFADE:.3f}[v];"
+          f"[v0][v1]xfade=transition=fadewhite:duration={XFADE}:offset={total - XFADE:.3f},format=yuv420p[v];"
           f"[3:a]volume={gain:.2f}dB,alimiter=limit=0.8:attack=5:release=60:level=false[a]")
     run(["ffmpeg", "-v", "error", "-y", "-i", joined, "-i", outro,
          "-loop", "1", "-framerate", "30", "-t", f"{total:.3f}", "-i", plate, "-i", mix,
          "-filter_complex", fc, "-map", "[v]", "-map", "[a]", "-t", f"{final:.3f}",
-         "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-c:a", "aac", "-b:a", "192k",
+         "-c:v", "libx264", "-preset", "medium", "-crf", "19",
+         "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.1",   # 4:2:0: иначе телефоны и Telegram показывают чёрный экран "-c:a", "aac", "-b:a", "192k",
          "-movflags", "+faststart", out])
     print(f"готово: {out}  {final:.2f} c, страниц субтитров: {n}, временные файлы: {tmp}")
 
