@@ -11,9 +11,9 @@ const jobs = [
   // как в SVG: весь viewBox с его полями
   { name: 'aquaservice_logo_blue-on-white.png', svg: src, bg: '#ffffff', W: 2200, H: 2120, w: 2200, h: 2120 },
   { name: 'aquaservice_logo_white-on-blue.png', svg: inverted, bg: '#102A83', W: 2200, H: 2120, w: 2200, h: 2120 },
-  // аватар: квадрат, ширина логотипа (по внешнему краю рамки) 75% стороны
-  { name: 'aquaservice_avatar_blue-on-white.png', svg: tight(src), bg: '#ffffff', W: 2048, H: 2048, w: 1536, h: 1536 * 4801 / 5101 },
-  { name: 'aquaservice_avatar_white-on-blue.png', svg: tight(inverted), bg: '#102A83', W: 2048, H: 2048, w: 1536, h: 1536 * 4801 / 5101 },
+  // аватар: квадрат, ширина логотипа (по внешнему краю рамки) 60% стороны: рамка целиком влезает в круг
+  { name: 'aquaservice_avatar_blue-on-white.png', svg: tight(src), bg: '#ffffff', W: 2048, H: 2048, w: 1229, h: 1229 * 4801 / 5101 },
+  { name: 'aquaservice_avatar_white-on-blue.png', svg: tight(inverted), bg: '#102A83', W: 2048, H: 2048, w: 1229, h: 1229 * 4801 / 5101 },
 ];
 (async () => {
   const browser = await chromium.launch();
