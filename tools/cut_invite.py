@@ -5,11 +5,11 @@
 В начале файла Auphonic стоит их голосовая метка, поэтому его дорожка сдвинута
 относительно видео на OFFSET секунд (найдено кросс-корреляцией огибающих, 0,89).
 
-    python3 tools/cut_invite.py RAW.mp4 VOICE.mp3 OUTRO.mp4 WORDS.json OUT.mp4
+    python3 tools/cut_invite.py RAW.mp4 VOICE.mp3 OUTRO.mp4 WORDS.json OUT.mp4 [MUSIC.mp3]
 
 WORDS.json — слова исходника с таймкодами [[start, end, "слово"], ...] (faster-whisper).
 """
-import json, os, re, subprocess, sys, tempfile
+import hashlib, json, os, re, subprocess, sys, tempfile
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -38,6 +38,14 @@ FRAME = {
 FORCE_OUT = {46.92, 36.6, 97.94, 99.58}  # «и» перед «будем», «по» (России), галлюцинация whisper в конце
 FIX = {"ее": "её", "удаленных": "удалённых", "определенные": "определённые"}
 PLATE = (1.6, 6.4)      # плашка «Аквасервис», секунды готового ролика
+# короткие служебные слова не оставляем висеть в конце строки субтитров
+WEAK = {"и", "а", "но", "да", "в", "во", "на", "с", "со", "к", "ко", "у", "о", "об", "от", "до",
+        "по", "за", "из", "не", "ни", "мы", "вы", "он", "я", "для", "что", "как", "при", "без"}
+# музыка: еле слышно под голосом, громче на аутро
+MUSIC_START = 8.0       # с какой секунды трека начинаем (первые 8 с почти тишина)
+MUSIC_LUFS = -34.0      # подложка под голосом (голос −16)
+MUSIC_OUTRO_DB = 9.0    # подъём на аутро
+TARGET_LUFS = -14.0     # итог
 
 
 def run(cmd):
@@ -96,8 +104,11 @@ def pages(words, max_chars=34, gap=0.45):
             tail = w[-1] in ".!?" and len(text) + 1 + len(w) <= max_chars + 8   # не оставлять «ума.» одно
             if ((len(text) + 1 + len(w) > max_chars and not tail) or s - prev[1] > gap
                     or prev[2][-1] in ".!?" or (prev[2][-1] == "," and len(text) >= 16)):
+                carry = []
+                while len(cur) > 1 and cur[-1][2].lower() in WEAK:   # «и», «у», «на» → на след. строку
+                    carry.insert(0, cur.pop())
                 res.append(cur)
-                cur = []
+                cur = carry
         cur.append((s, e, w))
     if cur:
         res.append(cur)
@@ -157,8 +168,34 @@ def make_plate(path):
     img.save(path)
 
 
-def main(raw, voice, outro, words_json, out):
-    tmp = tempfile.mkdtemp(prefix="invite_")
+def mix_music(joined, music, total, final, path):
+    """Голос + музыка: музыка еле слышно, приглушается на речи, поднимается на аутро."""
+    v_gain = -16.0 - loudness(joined)
+    m_gain = MUSIC_LUFS - loudness(music)
+    t1 = total - XFADE - 0.4
+    k = 10 ** (MUSIC_OUTRO_DB / 20) - 1
+    fmt = "aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo"
+    fc = (f"[0:a]{fmt},volume={v_gain:.2f}dB,apad=whole_dur={final:.3f}[vo];[vo]asplit=2[vm][vs];"
+          f"[1:a]{fmt},atrim=start={MUSIC_START}:duration={final:.3f},asetpts=N/SR/TB,"
+          f"volume={m_gain:.2f}dB,volume='1+{k:.3f}*min(1,max(0,(t-{t1:.3f})/1.0))':eval=frame,"
+          f"afade=t=in:d=1.0,afade=t=out:st={final - 1.8:.3f}:d=1.8[mu];"
+          f"[mu][vs]sidechaincompress=threshold=0.02:ratio=2.5:attack=30:release=500[duck];"
+          f"[vm][duck]amix=inputs=2:normalize=0:duration=first[a]")
+    run(["ffmpeg", "-v", "error", "-y", "-i", joined, "-i", music, "-filter_complex", fc,
+         "-map", "[a]", "-t", f"{final:.3f}", "-c:a", "pcm_f32le", path])
+
+
+def main(raw, voice, outro, words_json, out, music=None):
+    key = hashlib.md5(repr((CLIPS, FRAME, OFFSET, raw, voice)).encode()).hexdigest()[:10]
+    tmp = os.path.join(tempfile.gettempdir(), f"invite_{key}")   # кэш склейки: правки субтитров и звука без перерендера кусков
+    os.makedirs(tmp, exist_ok=True)
+    joined = os.path.join(tmp, "joined.mkv")
+    if not os.path.exists(joined):
+        cut_clips(raw, voice, tmp, joined)
+    finish(joined, outro, words_json, out, music, tmp)
+
+
+def cut_clips(raw, voice, tmp, joined):
     parts = []
     for i, (a, b, shot) in enumerate(CLIPS):
         d = b - a
@@ -174,27 +211,34 @@ def main(raw, voice, outro, words_json, out):
     lst = os.path.join(tmp, "list.txt")
     with open(lst, "w") as f:
         f.writelines(f"file '{p}'\n" for p in parts)
-    joined = os.path.join(tmp, "joined.mkv")
     run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", joined])
 
+
+def finish(joined, outro, words_json, out, music, tmp):
     total = probe_dur(joined)
-    gain = -16.0 - loudness(joined)
     ass = os.path.join(tmp, "subs.ass")
     n = write_ass(words_for_cut(json.load(open(words_json))), ass)
     plate = os.path.join(tmp, "plate.png")
     make_plate(plate)
     outro_d = probe_dur(outro)
     final = total + outro_d - XFADE
+    mix = os.path.join(tmp, "mix.wav")
+    if music:
+        mix_music(joined, music, total, final, mix)
+    else:
+        run(["ffmpeg", "-v", "error", "-y", "-i", joined, "-vn", "-af",
+             f"aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,apad=whole_dur={final:.3f}",
+             "-t", f"{final:.3f}", "-c:a", "pcm_f32le", mix])
+    gain = TARGET_LUFS - loudness(mix)
     p0, p1 = PLATE
     fc = (f"[0:v]fps=30,settb=AVTB,subtitles={ass}:fontsdir={FONT_DIR}[sv];"
           f"[2:v]format=rgba,fade=t=in:st={p0}:d=0.35:alpha=1,fade=t=out:st={p1 - 0.35}:d=0.35:alpha=1[pl];"
           f"[sv][pl]overlay=0:0:enable='between(t,{p0},{p1})',format=yuv420p,settb=AVTB[v0];"
           f"[1:v]fps=30,scale=1920:1080,setsar=1,format=yuv420p,settb=AVTB[v1];"
           f"[v0][v1]xfade=transition=fadewhite:duration={XFADE}:offset={total - XFADE:.3f}[v];"
-          f"[0:a]volume={gain:.2f}dB,alimiter=limit=0.84:level=false,aformat=channel_layouts=stereo,"
-          f"apad=pad_dur={outro_d},afade=t=out:st={total - 0.3:.3f}:d=0.3[a]")
+          f"[3:a]volume={gain:.2f}dB,alimiter=limit=0.8:attack=5:release=60:level=false[a]")
     run(["ffmpeg", "-v", "error", "-y", "-i", joined, "-i", outro,
-         "-loop", "1", "-framerate", "30", "-t", f"{total:.3f}", "-i", plate,
+         "-loop", "1", "-framerate", "30", "-t", f"{total:.3f}", "-i", plate, "-i", mix,
          "-filter_complex", fc, "-map", "[v]", "-map", "[a]", "-t", f"{final:.3f}",
          "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-c:a", "aac", "-b:a", "192k",
          "-movflags", "+faststart", out])
@@ -202,4 +246,4 @@ def main(raw, voice, outro, words_json, out):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:6])
+    main(*sys.argv[1:7])
