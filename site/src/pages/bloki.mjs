@@ -22,7 +22,7 @@ const compare = `
     <table class="cmp">
       <thead><tr><th scope="col">Возможность</th>${TIERS.map((t) => `<th scope="col"><img src="${u(`/assets/img/${t.img[0]}.webp`)}" width="${t.img[1]}" height="${t.img[2]}" alt="" loading="lazy"><b>${t.name}</b></th>`).join('')}</tr></thead>
       <tbody>
-        ${COMPARE.map((r) => (r.length === 1 ? `<tr class="grp"><th colspan="4" scope="rowgroup">${r[0]}</th></tr>` : `<tr><th scope="row">${r[0]}${r[1] ? `<small>${r[1]}</small>` : ''}</th>${r.slice(2).map((v) => `<td>${cell(v)}</td>`).join('')}</tr>`)).join('')}
+        ${COMPARE.map((r) => (r.length === 1 ? `<tr class="grp"><th colspan="4" scope="rowgroup">${r[0]}</th></tr>` : `<tr><th scope="row">${r[0]}${r[1] ? `<small>${r[1]}</small>` : ''}</th>${r[0] === 'Цена' && new Set(r.slice(2)).size === 1 ? `<td colspan="3">${cell(r[2])}</td>` : r.slice(2).map((v) => `<td>${cell(v)}</td>`).join('')}</tr>`)).join('')}
       </tbody>
     </table>
     <p class="cmp-note">Электроды и насосы дозации можно взять у нас или поставить своих марок.</p>

@@ -23,7 +23,10 @@ export const arr = (dir = 'right') =>
 
 export const label = (t) => `<p class="label">${t}</p>`;
 export const badge = (t, mod = '') => `<span class="badge${mod ? ' badge--' + mod : ''}">${t}</span>`;
-export const tiers = (on) => `<span class="tiers">${['Basic', 'Plus', 'Max'].map((t) => `<span class="badge${on.includes(t) ? ' badge--water' : ' off'}">${t}</span>`).join('')}</span>`;
+export const tiers = (on) =>
+  on.length === 3
+    ? '<span class="tiers"><span class="badge badge--water">Во всех блоках</span></span>'
+    : `<span class="tiers">${['Basic', 'Plus', 'Max'].map((t) => `<span class="badge${on.includes(t) ? ' badge--water' : ' off'}">${t}</span>`).join('')}</span>`;
 
 // фото: имя → [большая ширина, малая ширина, ширина/высота]
 const PH = {
@@ -122,9 +125,9 @@ export const leadForm = ({ owner = false, tone = 'tile', lbl = 'Заявка', t
     : `
       <label class="f"><span>Имя</span><input name="name" autocomplete="name" required></label>
       <label class="f"><span>Телефон или почта</span><input name="contact" autocomplete="tel" required></label>
-      <fieldset class="f wide"><legend>Кто вы</legend>${seg('role', ['Строю и монтирую бассейны', 'Обслуживаю бассейны', 'У меня свой бассейн'])}</fieldset>
+      <fieldset class="f wide"><legend>Кто вы</legend>${seg('role', ['Строю бассейны', 'Обслуживаю', 'Свой бассейн'])}</fieldset>
       <label class="f"><span>Объём бассейна, м³</span><input name="volume" inputmode="decimal"></label>
-      <fieldset class="f"><legend>Тип</legend>${chips('type', ['Скиммерный', 'Переливной', 'Пока не знаю'], 'radio')}</fieldset>
+      <fieldset class="f"><legend>Тип</legend>${chips('type', ['Скиммерный', 'Переливной', 'Не знаю'], 'radio')}</fieldset>
       <fieldset class="f wide"><legend>Что автоматизировать</legend>${chips('want', ['Фильтрация и нагрев', 'Долив', 'Химия', 'Аттракционы', 'Управление с телефона'])}</fieldset>`;
   return `
 <section class="section section--${tone}" id="zayavka">

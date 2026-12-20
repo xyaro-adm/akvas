@@ -38,13 +38,13 @@
   --ease-in:cubic-bezier(.55,0,1,.45); --ease-settle:cubic-bezier(.34,1.36,.64,1);
 
   --pad: 64px;
-  --sec: 160px;
+  --sec: 136px;
   --header-h: 72px;
   --scene: radial-gradient(110% 90% at 70% 10%, #FFFFFF 0%, #EFF8F9 48%, #D7EEF1 100%);
 }
-@media (max-width: 1279px) { :root { --pad: 48px; --sec: 128px; } }
-@media (max-width: 1023px) { :root { --pad: 32px; --sec: 112px; } }
-@media (max-width: 767px)  { :root { --pad: 20px; --sec: 96px; --header-h: 60px; --r-l: 16px; --r-xl: 24px; } }
+@media (max-width: 1279px) { :root { --pad: 48px; --sec: 120px; } }
+@media (max-width: 1023px) { :root { --pad: 32px; --sec: 104px; } }
+@media (max-width: 767px)  { :root { --pad: 20px; --sec: 80px; --header-h: 60px; --r-l: 16px; --r-xl: 24px; } }
 
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; }
@@ -186,6 +186,7 @@ h4 { font-size: var(--fs-h4); font-weight: 500; line-height: 1.25; letter-spacin
 .hero-facts li + li { padding-left: 24px; border-left: 1px solid rgba(12,20,36,.1); }
 .hero-facts b { display: block; font: 200 var(--fs-readout-m)/1 var(--font-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; margin-bottom: 10px; white-space: nowrap; }
 .hero-facts b small { font: 400 .34em/1 var(--font-text); letter-spacing: 0; color: var(--ink-600); margin-left: .15em; }
+.hero-facts b small.pre { margin: 0 .25em 0 0; }
 .hero-facts span { display: block; font-size: var(--fs-small); color: var(--ink-600); max-width: 17em; }
 @media (max-width: 1023px) {
   .hero-in { grid-template-columns: 1fr; min-height: 0; padding-top: 40px; gap: 0; }
@@ -229,7 +230,7 @@ h4 { font-size: var(--fs-h4); font-weight: 500; line-height: 1.25; letter-spacin
 .ph .push { position: absolute; left: 16px; bottom: 16px; width: calc(100% - 32px); max-width: 360px; z-index: 2; }
 
 /* ---------- было / стало ---------- */
-.ba { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-l); overflow: hidden; background: var(--tile-100); user-select: none; -webkit-user-select: none; --pos: 50%; touch-action: pan-y; }
+.ba { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-l); overflow: hidden; background: var(--tile-100); user-select: none; -webkit-user-select: none; --pos: 30%; touch-action: pan-y; }
 .ba img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .ba .ba-before { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
 .ba-line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
@@ -274,7 +275,7 @@ h4 { font-size: var(--fs-h4); font-weight: 500; line-height: 1.25; letter-spacin
 .inside-canvas { position: absolute; inset: 0; left: 37%; z-index: 1; }
 .inside-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 600ms; }
 .inside.is-live .inside-canvas canvas { opacity: 1; }
-.inside-poster { position: absolute; left: 4%; right: 4%; top: 50%; transform: translateY(-50%); transition: opacity 600ms; }
+.inside-poster { position: absolute; left: 4%; right: 4%; width: 92%; max-height: 90%; object-fit: contain; top: 50%; transform: translateY(-50%); transition: opacity 600ms; }
 .inside.is-live .inside-poster { opacity: 0; }
 .callout { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity var(--dur-3) var(--ease-out); }
 .callout.on { opacity: 1; }
@@ -574,7 +575,13 @@ fieldset.f { border: 0; margin: 0; padding: 0; min-width: 0; }
 .trio a:hover img { transform: translateY(-6px); }
 .trio span { display: block; font: 300 28px/1 var(--font-display); letter-spacing: -.03em; margin-top: 12px; }
 .trio small { display: block; font-size: 14px; color: var(--ink-600); margin-top: 6px; }
-@media (max-width: 767px) { .trio { grid-template-columns: 1fr 1fr; } .trio a:last-child { grid-column: 1 / -1; } }
+@media (max-width: 767px) {
+  .trio { grid-template-columns: 1fr; gap: 12px; margin-top: 40px; }
+  .trio a { display: grid; grid-template-columns: 112px 1fr; grid-template-rows: auto auto; column-gap: 16px; align-items: center; text-align: left; padding: 12px; border-radius: var(--r-m, 16px); background: rgba(255,255,255,.6); }
+  .trio img { grid-row: 1 / 3; }
+  .trio span { margin-top: 0; font-size: 24px; align-self: end; }
+  .trio small { align-self: start; }
+}
 
 .cmp { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .cmp thead th { position: sticky; top: 0; z-index: 3; background: rgba(255,255,255,.94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); padding: 16px 8px; text-align: center; vertical-align: bottom; border-bottom: 1px solid var(--grout-200); font-weight: 400; }
@@ -673,7 +680,8 @@ fieldset.f { border: 0; margin: 0; padding: 0; min-width: 0; }
 .docs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .doc { display: flex; flex-direction: column; gap: 12px; padding: 32px; border-radius: var(--r-xl); background: var(--tile-50); color: var(--ink-900); text-decoration: none; min-height: 260px; }
 .doc .badge { align-self: flex-start; }
-.doc h3 { font-size: var(--fs-h4); font-weight: 400; letter-spacing: -.02em; margin-top: auto; }
+.doc h3 { font-size: var(--fs-h4); font-weight: 400; letter-spacing: -.02em; margin-top: 20px; }
+.doc .link-arrow { margin-top: auto; padding-top: 8px; }
 .doc p { color: var(--ink-600); font-size: var(--fs-small); }
 @media (max-width: 1023px) { .docs { grid-template-columns: 1fr; } .doc { min-height: 0; } }
 .contacts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 64px; }
@@ -697,7 +705,8 @@ fieldset.f { border: 0; margin: 0; padding: 0; min-width: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: 150ms !important; }
-  .js .rv, .js .rv-ph, .js .rv-ph > img { transform: none !important; clip-path: none !important; }
+  .js .rv, .js .rv-ph, .js .rv-ph > img:not(.ba-before) { transform: none !important; clip-path: none !important; }
+  .js .rv-ph > img.ba-before { transform: none !important; }
 }
 
 /* ---------- дополнения ---------- */

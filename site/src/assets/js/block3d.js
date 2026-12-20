@@ -384,7 +384,7 @@ export function setExplode(block, e, open = 0) {
   parts.door.rotation.y = -Math.max(open, 0) * 1.95;
   parts.mods.children.forEach((g, i, a) => {
     g.userData.x0 ??= g.position.x;
-    g.position.x = g.userData.x0 + (i - (a.length - 1) / 2) * 0.9 * k;
+    g.position.x = g.userData.x0 + (i - (a.length - 1) / 2) * 0.35 * k;
   });
 }
 

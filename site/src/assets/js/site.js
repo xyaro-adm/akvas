@@ -68,11 +68,11 @@
       new IntersectionObserver(([e], o) => {
         if (!e.isIntersecting) return;
         o.disconnect();
-        const t0 = performance.now();
+        const t0 = performance.now(), v0 = +range.defaultValue;
         const step = (t) => {
           if (range.dataset.touched) return;
           const k = Math.min((t - t0) / 1800, 1);
-          const v = 50 + Math.sin(k * Math.PI * 2) * 16 * (1 - k);
+          const v = v0 + Math.sin(k * Math.PI * 2) * 16 * (1 - k);
           range.value = v; set(v);
           if (k < 1) requestAnimationFrame(step);
         };
