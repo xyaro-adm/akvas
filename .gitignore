@@ -5,3 +5,7 @@
 *.ogg
 .DS_Store
 __pycache__/
+
+# сайт: сборку не храним, сжатый ролик для сайта храним
+site/dist/
+!site/src/assets/video/*.mp4
