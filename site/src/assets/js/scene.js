@@ -121,7 +121,8 @@ async function inside(sec) {
   loop(sec, () => {
     const { p = 0, kinds = [] } = window.__inside || {};
     // шаг 1: дверца открывается, детали расходятся слоями, блок поворачивается боком
-    const open = smooth(clamp(p / 0.07));
+    // на телефоне первая карточка сразу с открытой дверцей: закрытая полупрозрачная выглядит серой
+    const open = innerWidth < 768 ? 1 : smooth(clamp(p / 0.07));
     const e = smooth(clamp((p - 0.05) / 0.12));
     setExplode(block, e, open * 0.62); // дверца открыта не до конца, чтобы не заходить на текст слева
     block.userData.parts.door.visible = e < 0.25;

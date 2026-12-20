@@ -3,6 +3,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mob = matchMedia('(max-width: 767px)'); // телефон: ленты вместо столбиков, «что внутри» листается вбок
+  const touchMap = matchMedia('(max-width: 1023px)'); // схема: точки и подписи под ней вместо всплывающих карточек
   const goal = (name) => { if (window.ym && window.METRIKA_ID) window.ym(window.METRIKA_ID, 'reachGoal', name); };
 
   // ---------- шапка: фон после 24px, прячется при прокрутке вниз ----------
@@ -25,6 +27,8 @@
       burger.setAttribute('aria-expanded', String(open));
       nav.classList.toggle('open', open);
       document.documentElement.style.overflow = open ? 'hidden' : '';
+      document.documentElement.classList.toggle('nav-open', open); // кнопка связи в углу прячется под меню
+      if (open) document.dispatchEvent(new Event('fab:close'));
       header.classList.remove('is-hidden');
       // список начинается под шапкой, даже если над ней полоска черновика
       if (open) nav.style.paddingTop = Math.round(header.getBoundingClientRect().bottom + 24) + 'px';
@@ -92,11 +96,35 @@
       open.card.classList.remove('on');
       open = null;
     };
-    $$('.hs', map).forEach((btn) => {
+    // планшет и телефон: точка или подпись под схемой выбирает узел, его карточка стоит под подписями
+    // (подписи не сдвигаются под пальцем, когда карточка меняет высоту); если карточка ниже экрана, подкручиваем к ней
+    const pts = $$('.hs', map), chips = $$('.ml-h', map), cards = $$('.hs-card', map);
+    const select = (i) => {
+      pts.forEach((p, k) => { p.classList.toggle('is-sel', k === i); p.setAttribute('aria-expanded', String(k === i)); });
+      chips.forEach((c, k) => c.setAttribute('aria-pressed', String(k === i)));
+      cards.forEach((c, k) => c.classList.toggle('on', k === i));
+    };
+    const reveal = (card) => {
+      const r = card.getBoundingClientRect();
+      if (r.bottom > innerHeight - 24) scrollBy({ top: r.bottom - innerHeight + 96, behavior: reduce ? 'auto' : 'smooth' });
+    };
+    chips.forEach((c, i) => c.addEventListener('click', () => { if (touchMap.matches) { select(i); reveal(cards[i]); } }));
+    const setMode = () => {
+      cards.forEach((c) => { c.style.left = c.style.top = ''; });
+      if (touchMap.matches) { close(); select(Math.max(0, chips.findIndex((c) => c.getAttribute('aria-pressed') === 'true'))); }
+      else { select(-1); }
+    };
+    touchMap.addEventListener('change', setMode);
+    setMode();
+    pts.forEach((btn, i) => {
       const card = $('#' + btn.getAttribute('aria-controls'));
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (innerWidth < 1024) return;
+        if (touchMap.matches) {
+          select(i);
+          reveal(card);
+          return;
+        }
         if (open && open.btn === btn) return close();
         close();
         const mr = map.getBoundingClientRect(), br = btn.getBoundingClientRect(), ir = box.getBoundingClientRect();
@@ -123,7 +151,68 @@
   const inside = $('[data-inside]');
   const iSteps = inside ? $$('.inside-step', inside) : [];
   const iBars = inside ? $$('.inside-progress i', inside) : [];
+  const iRail = inside ? $('.inside-steps', inside) : null;
   let iCur = 0;
+  const setStep = (i, p) => {
+    if (i !== iCur) {
+      iSteps.forEach((s, k) => s.classList.toggle('on', k === i));
+      iBars.forEach((b, k) => b.classList.toggle('on', k <= i));
+      iCur = i;
+    }
+    window.__inside = { p, step: i, kinds: (iSteps[i].dataset.c || '').split(' ').filter(Boolean) };
+  };
+  // на телефоне шаги листаются вбок: положение ленты ведёт 3D так же, как прокрутка на большом экране
+  // (первая карточка: блок целиком с открытой дверцей, со второй детали расходятся)
+  // Высота ленты идёт за карточкой на экране: короткие шаги без пустого низа, длинный последний
+  // раскрывается по ходу листания. Естественные высоты карточек меряем заранее.
+  let iH = [], iPad = 0;
+  const measureRail = () => {
+    if (!iRail) return;
+    if (!mob.matches) { iRail.style.height = ''; iH = []; return; }
+    const keep = iRail.style.height;
+    iRail.style.height = '';
+    iRail.classList.add('is-measure');
+    iH = iSteps.map((st) => st.offsetHeight);
+    const cs = getComputedStyle(iRail);
+    iPad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    iRail.classList.remove('is-measure');
+    iRail.style.height = keep;
+  };
+  const railHeight = (p) => {
+    if (!iH.length) return;
+    const f = p * (iH.length - 1), i = Math.min(Math.floor(f), iH.length - 1), t = f - i;
+    const h = iH[i] + (iH[Math.min(i + 1, iH.length - 1)] - iH[i]) * t;
+    iRail.style.height = Math.round(h + iPad) + 'px';
+  };
+  const onInsideRail = () => {
+    if (!iRail || !mob.matches) return;
+    const max = iRail.scrollWidth - iRail.clientWidth;
+    const p = max > 0 ? Math.max(0, Math.min(1, iRail.scrollLeft / max)) : 0;
+    setStep(Math.round(p * (iSteps.length - 1)), p);
+    railHeight(p);
+  };
+  if (iRail) {
+    let t = false;
+    iRail.addEventListener('scroll', () => { if (!t) { t = true; requestAnimationFrame(() => { onInsideRail(); t = false; }); } }, { passive: true });
+    // полоски под шагами: нажатие листает к шагу
+    iBars.forEach((b, k) => b.addEventListener('click', () => {
+      if (!mob.matches) return;
+      const max = iRail.scrollWidth - iRail.clientWidth;
+      iRail.scrollTo({ left: (max * k) / (iSteps.length - 1), behavior: reduce ? 'auto' : 'smooth' });
+    }));
+    const setRail = () => {
+      if (mob.matches) { iRail.setAttribute('tabindex', '0'); iRail.setAttribute('role', 'region'); iRail.setAttribute('aria-label', 'Что в коробке: листайте вбок'); }
+      else ['tabindex', 'role', 'aria-label'].forEach((a) => iRail.removeAttribute(a));
+    };
+    mob.addEventListener('change', () => { setRail(); measureRail(); iCur = -1; onInsideRail(); onScrollParts(); });
+    setRail();
+    measureRail();
+    let rw = iRail.clientWidth;
+    addEventListener('resize', () => { if (iRail.clientWidth !== rw) { rw = iRail.clientWidth; measureRail(); onInsideRail(); } });
+    const remeasure = () => { measureRail(); onInsideRail(); };
+    document.fonts?.ready.then(remeasure);
+    addEventListener('load', remeasure);
+  }
   const onScrollParts = () => {
     if (stepsEl) {
       const r = stepsEl.getBoundingClientRect();
@@ -132,20 +221,14 @@
       stepsEl.style.setProperty('--fill', f.toFixed(3));
       stepItems.forEach((s, i) => s.classList.toggle('on', f >= i / stepItems.length - 0.01));
     }
-    if (inside) {
+    if (inside && !mob.matches) {
       const r = inside.getBoundingClientRect();
       const p = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight)));
       const n = iSteps.length;
-      const i = Math.min(n - 1, Math.floor(p * n * 0.999));
-      if (i !== iCur) {
-        iSteps[iCur].classList.remove('on');
-        iSteps[i].classList.add('on');
-        iBars.forEach((b, k) => b.classList.toggle('on', k <= i));
-        iCur = i;
-      }
-      window.__inside = { p, step: i, kinds: (iSteps[i].dataset.c || '').split(' ').filter(Boolean) };
+      setStep(Math.min(n - 1, Math.floor(p * n * 0.999)), p);
     }
   };
+  onInsideRail();
 
   // ---------- свечение фона: одно на экран, стоит за главным визуалом секции ----------
   // Якорь — элемент с data-glow. Активен тот, что ближе всего к середине экрана.
@@ -206,23 +289,145 @@
     addEventListener('load', glowFrame);
   }
 
+  // ---------- круглая кнопка связи в углу ----------
+  // Видна на всех страницах. Уступает место форме заявки и кнопкам: когда под ней поле, «Отправить»
+  // или кнопка страницы, она уходит и возвращается, когда они уехали. На телефоне появляется,
+  // когда кнопки первого экрана ушли вверх: пока они на экране, второй призыв рядом не нужен.
+  const fab = $('[data-fab]');
+  let fabFrame = () => {};
+  if (fab) {
+    const fbtn = $('.fab-btn', fab), panel = $('.fab-panel', fab);
+    const guard = [...$$('.lead-form > *'), ...$$('.btn, .ba-tag, .link-arrow').filter((b) => !b.closest('.fab, .header, .lead-form'))];
+    const firstBtns = $$('main > section:first-of-type :is(.btn, .trio > a)');
+    let kbd = false, typing = false;
+    const set = (open, back) => {
+      fab.classList.toggle('open', open);
+      fbtn.setAttribute('aria-expanded', String(open));
+      panel.setAttribute('aria-hidden', String(!open));
+      if (open && kbd) $('a', panel).focus({ preventScroll: true });
+      if (!open && back) fbtn.focus({ preventScroll: true });
+    };
+    fbtn.addEventListener('click', (e) => { kbd = e.detail === 0; set(!fab.classList.contains('open')); });
+    document.addEventListener('fab:close', () => set(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && fab.classList.contains('open')) set(false, true); });
+    document.addEventListener('click', (e) => { if (fab.classList.contains('open') && !fab.contains(e.target)) set(false); });
+    // Tab ходит по кругу внутри открытой карточки; если фокус всё же ушёл наружу, карточка закрывается
+    fab.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab' || !fab.classList.contains('open')) return;
+      const f = [fbtn, ...$$('a[href], button', panel)];
+      const i = f.indexOf(document.activeElement);
+      if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+      else if (e.shiftKey && i === 0) { e.preventDefault(); f[f.length - 1].focus(); }
+    });
+    fab.addEventListener('focusout', (e) => { if (fab.classList.contains('open') && e.relatedTarget && !fab.contains(e.relatedTarget)) set(false); });
+    panel.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
+    // «Оставить заявку»: на странице с формой плавно к полям, иначе обычный переход на форму в контактах
+    const cta = $('[data-fab-form]', panel);
+    cta.addEventListener('click', (e) => {
+      const form = cta.getAttribute('href').startsWith('#') && $('.lead-form');
+      if (!form) return;
+      e.preventDefault();
+      form.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      if (kbd) setTimeout(() => $('input, textarea', form)?.focus({ preventScroll: true }), reduce ? 0 : 700);
+      goal('fab_form');
+    });
+    $$('.lead-form').forEach((f) => {
+      f.addEventListener('focusin', () => { typing = true; fabFrame(); });
+      f.addEventListener('focusout', () => { typing = false; fabFrame(); });
+    });
+    fabFrame = () => {
+      const r = fab.getBoundingClientRect(), m = 10;
+      const hit = (el) => { const g = el.getBoundingClientRect(); return g.width > 0 && g.bottom > r.top - m && g.top < r.bottom + m && g.right > r.left - m && g.left < r.right + m; };
+      const first = mob.matches && firstBtns.some((b) => { const g = b.getBoundingClientRect(); return g.width > 0 && g.bottom > 0 && g.top < innerHeight; });
+      const over = first || typing && mob.matches || guard.some(hit);
+      if (over && fab.classList.contains('open')) set(false);
+      fab.classList.toggle('is-away', over);
+    };
+    // мягкое появление после загрузки
+    setTimeout(() => fab.classList.add('is-ready'), reduce ? 0 : 500);
+  }
+
+  // ---------- ленты на телефоне: карточки листаются вбок, полоски под ними показывают, где вы ----------
+  $$('[data-rail]').forEach((rail) => {
+    const items = [...rail.children];
+    if (items.length < 2) return;
+    const bar = document.createElement('div');
+    bar.className = 'rail-bar';
+    bar.innerHTML = items.map((_, k) => `<button type="button" aria-label="Карточка ${k + 1} из ${items.length}"><i></i></button>`).join('');
+    rail.after(bar);
+    const dots = [...bar.children];
+    const pad = () => parseFloat(getComputedStyle(rail).paddingLeft) || 0;
+    const update = () => {
+      const max = rail.scrollWidth - rail.clientWidth;
+      let cur = 0;
+      if (max > 0 && rail.scrollLeft >= max - 4) cur = items.length - 1;
+      else {
+        let best = Infinity;
+        items.forEach((it, k) => { const d = Math.abs(it.offsetLeft - pad() - rail.scrollLeft); if (d < best) { best = d; cur = k; } });
+      }
+      dots.forEach((d, k) => { d.classList.toggle('on', k <= cur); d.setAttribute('aria-current', String(k === cur)); });
+    };
+    let t = false;
+    rail.addEventListener('scroll', () => { if (!t) { t = true; requestAnimationFrame(() => { update(); t = false; }); } }, { passive: true });
+    dots.forEach((d, k) => d.addEventListener('click', () => rail.scrollTo({ left: items[k].offsetLeft - pad(), behavior: reduce ? 'auto' : 'smooth' })));
+    const setMode = () => {
+      if (mob.matches) { rail.setAttribute('tabindex', '0'); rail.setAttribute('role', 'region'); rail.setAttribute('aria-label', 'Карточки, листайте вбок'); }
+      else ['tabindex', 'role', 'aria-label'].forEach((a) => rail.removeAttribute(a));
+      update();
+    };
+    mob.addEventListener('change', setMode);
+    setMode();
+  });
+
   let ticking = false;
   const onScroll = () => {
     if (ticking) return;
     ticking = true;
-    requestAnimationFrame(() => { onScrollHeader(); onScrollParts(); ticking = false; });
+    requestAnimationFrame(() => { onScrollHeader(); onScrollParts(); fabFrame(); ticking = false; });
     glowFrame();
   };
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
   onScrollHeader();
   onScrollParts();
+  fabFrame();
   glowFrame();
 
   // ---------- видео: играют только на экране ----------
   $$('video[autoplay]').forEach((v) => {
     if (reduce) { v.removeAttribute('autoplay'); v.pause(); return; }
     new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause())).observe(v);
+  });
+
+  // ---------- вопросы: на телефоне первые несколько, остальные по кнопке ----------
+  $$('.faq[data-more]').forEach((faq) => {
+    const items = $$('details', faq), n = +faq.dataset.more, rest = items.length - n;
+    if (rest < 2) return;
+    items.slice(n).forEach((d) => d.classList.add('faq-x'));
+    const word = rest % 10 === 1 && rest % 100 !== 11 ? 'вопрос' : rest % 10 >= 2 && rest % 10 <= 4 && (rest % 100 < 12 || rest % 100 > 14) ? 'вопроса' : 'вопросов';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'faq-more';
+    btn.textContent = `Ещё ${rest} ${word}`;
+    btn.setAttribute('aria-expanded', 'false');
+    faq.after(btn);
+    btn.addEventListener('click', () => {
+      faq.classList.add('open');
+      btn.remove();
+      items[n].querySelector('summary').focus({ preventScroll: true });
+    });
+  });
+
+  // ---------- характеристики: на телефоне первые строки, остальное по кнопке ----------
+  $$('.spec-more').forEach((btn) => {
+    const table = $('#' + btn.getAttribute('aria-controls'));
+    const label = btn.firstChild.textContent;
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      table.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.firstChild.textContent = open ? 'Свернуть' : label;
+    });
   });
 
   // ---------- кнопка у блока отмечает его в форме ----------

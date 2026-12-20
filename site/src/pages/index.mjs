@@ -104,7 +104,7 @@ const inside = `
             ${s.h2 ? `<h2>${s.h2}</h2>` : `<h3>${s.h3}</h3>`}
             ${s.p ? `<p>${s.p}</p>` : ''}
             ${s.list ? `<ul class="box-list">${s.list.map((l) => `<li>${l}</li>`).join('')}</ul>` : ''}
-            ${s.cta ? `<div class="btn-row" style="margin-top:24px"><a class="btn" href="${u('/bloki')}">Сравнить Basic, Plus и Max</a></div>` : ''}
+            ${s.cta ? `<div class="btn-row step-cta"><a class="btn" href="${u('/bloki')}">Сравнить Basic, Plus и Max</a></div>` : ''}
           </div>`).join('')}
         </div>
         <div class="inside-progress" aria-hidden="true">${STEPS.map((_, i) => `<i${i === 0 ? ' class="on"' : ''}></i>`).join('')}</div>
@@ -141,9 +141,9 @@ const map = `
       </div>
       ${NODES.map((n, i) => `<div class="hs-card" id="hs${i}" role="dialog" aria-label="${n.t}">${n.main ? '' : tiers(n.on)}<h4>${n.t}</h4><p>${n.p}</p></div>`).join('')}
       <p class="map-hint">Иллюстрация. Синяя точка — сам блок, белые — узлы, которыми он управляет.</p>
-      <ol class="map-list">${NODES.map((n, i) => `<li${n.main ? ' class="main"' : ''}><i>${i + 1}</i><b>${n.t}</b><p>${n.p}</p>${n.main ? '' : tiers(n.on)}</li>`).join('')}</ol>
+      <ol class="map-list">${NODES.map((n, i) => `<li${n.main ? ' class="main"' : ''}><button class="ml-h" type="button" data-i="${i}" aria-controls="hs${i}" aria-pressed="false"><i>${i + 1}</i><b>${n.t}</b></button><p>${n.p}</p>${n.main ? '' : tiers(n.on)}</li>`).join('')}</ol>
     </div>
-    <div class="btn-row" style="margin-top:48px"><a class="btn" href="#zayavka">Подобрать блок под объект</a></div>
+    <div class="btn-row map-cta"><a class="btn" href="#zayavka">Подобрать блок под объект</a></div>
   </div>
 </section>`;
 
@@ -166,8 +166,8 @@ const installer = `
       </figure>
     </div>
     <div>
-      <div class="head" style="margin-bottom:40px">${label('Для монтажника и сервисной компании')}<h2>Меньше выездов и сгоревших насосов</h2><p class="lead">Что меняется в работе, когда на объекте стоит Aquaservice.</p></div>
-      <ul class="rows">${ROWS.map(([h, p]) => `<li class="rv"><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>
+      <div class="head head--near">${label('Для монтажника и сервисной компании')}<h2>Меньше выездов и сгоревших насосов</h2><p class="lead">Что меняется в работе, когда на объекте стоит Aquaservice.</p></div>
+      <ul class="rows" data-rail>${ROWS.map(([h, p]) => `<li class="rv"><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>
       <div class="btn-row"><a class="btn" href="${u('/dokumenty')}">Получить схему подключения</a></div>
     </div>
   </div>
@@ -189,7 +189,7 @@ const app = `
       </ul>
       <p class="app-note">Экраны нарисованы для примера. [[Заменим снимками с телефона]]</p>
     </div>
-    <div class="phones">
+    <div class="phones" data-rail>
       <figure class="rv">${screens.list()}<figcaption>Все ваши объекты списком</figcaption></figure>
       <figure class="rv rv-d1">${screens.pool()}<figcaption>Параметры бассейна</figcaption></figure>
       <figure class="rv rv-d2">${screens.alarm()}<figcaption>Авария: вода в техпомещении</figcaption></figure>
@@ -246,18 +246,20 @@ const lineup = `
       <div>${label('Линейка')}<h2>Basic, Plus и Max</h2></div>
       <p class="lead">Одна программа и одно меню во всех трёх. Разница в том, сколько оборудования бассейна берёт на себя блок. Модуль связи и панель 7″ ставятся к любому.</p>
     </div>
-    <div class="tiers-grid">${TIERS.map(tierCard).join('')}</div>
-    <p style="margin-top:40px"><a class="link-arrow link-arrow--brand" href="${u('/bloki')}">Сравнить подробно и посмотреть, что в боксе ${arr()}</a></p>
+    <div class="tiers-grid" data-rail>${TIERS.map(tierCard).join('')}</div>
+    <p class="more-link"><a class="link-arrow link-arrow--brand" href="${u('/bloki')}">Сравнить подробно и посмотреть, что в боксе ${arr()}</a></p>
   </div>
 </section>`;
 
 // ---------- 9. подключение ----------
+const specMore = (n) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'характеристика' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'характеристики' : 'характеристик'}`;
 const connect = `
 <section class="section section--tile" id="podklyuchenie">
   <div class="container split split--rev">
     <div>
-      <div class="head" style="margin-bottom:40px">${label('Подключение')}<h2>Подключается к тому, что вы уже ставите</h2><p class="lead">Совместимость проверена со стандартными электродами и с насосами дозации трёх типов управления.</p></div>
-      <table class="spec"><tbody>${SPEC.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
+      <div class="head head--near">${label('Подключение')}<h2>Подключается к тому, что вы уже ставите</h2><p class="lead">Совместимость проверена со стандартными электродами и с насосами дозации трёх типов управления.</p></div>
+      <table class="spec" id="spec"><tbody>${SPEC.map(([k, v], i) => `<tr${i >= 4 ? ' class="spec-x"' : ''}><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
+      <button class="spec-more" type="button" aria-expanded="false" aria-controls="spec">Ещё ${specMore(SPEC.length - 4)}</button>
       <div class="btn-row"><a class="btn" href="${u('/dokumenty')}">Схема подключения ${arr('doc')}</a><a class="btn btn--ghost" href="${u('/dokumenty')}">Инструкция</a></div>
     </div>
     <div class="split-media">
@@ -287,7 +289,7 @@ const objects = `
       <div class="obj-band-text"><b>До 500 м³</b><span>Блок рассчитан на частные и муниципальные бассейны, скиммерные и переливные</span></div>
       <span class="tag badge">Иллюстрация</span>
     </div>
-    <div class="objs">${objCards(3)}</div>
+    <div class="objs" data-rail>${objCards(3)}</div>
     <div class="btn-row"><a class="btn btn--ghost" href="${u('/obekty')}">Все объекты ${arr()}</a></div>
   </div>
 </section>`;
@@ -331,7 +333,7 @@ const questions = `
 <section class="section" id="voprosy">
   <div class="container faq-grid" data-glow="off">
     <div>${label('Вопросы')}<h2>Что спрашивают монтажники</h2></div>
-    ${faq(QA)}
+    ${faq(QA).replace('<div class="faq">', '<div class="faq" data-more="5">')}
   </div>
 </section>`;
 

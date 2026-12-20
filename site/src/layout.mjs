@@ -222,6 +222,32 @@ const footer = (hasForm) => `
  </div>
 </footer>`;
 
+// ---------- круглая кнопка связи в углу: заявка, звонок, мессенджеры ----------
+// Где на странице есть форма, «Оставить заявку» прокручивает к ней, иначе ведёт на форму в контактах.
+const FAB_ICO = {
+  chat: '<svg class="fab-i fab-i--chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.75c4.83 0 8.5 3.36 8.5 7.6s-3.67 7.6-8.5 7.6c-1 0-1.97-.14-2.86-.42L4.5 20.25l1.2-3.75C4.3 15.13 3.5 13.32 3.5 11.35c0-4.24 3.67-7.6 8.5-7.6z"/></svg>',
+  close: '<svg class="fab-i fab-i--close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 3.5h2.6l1.6 4.2-2.1 1.4a11.5 11.5 0 0 0 6.6 6.6l1.4-2.1 4.2 1.6v2.6a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.2 5.7a2 2 0 0 1 2-2.2z"/></svg>',
+  // мессенджеры: бумажный самолётик, трубка в облачке, облачко с точками
+  Telegram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 4.3 3.4 11c-.8.3-.8 1.4 0 1.7l4.2 1.4 1.7 5.1c.2.6 1 .8 1.5.3l2.4-2.4 4.3 3.1c.6.4 1.4.1 1.5-.6l2.8-13.4c.2-.8-.6-1.4-1.2-1.1z"/><path d="m7.6 14.1 9.6-6.3-6.9 7.4"/></svg>',
+  WhatsApp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.4-1.1A8.5 8.5 0 1 0 12 3.5z"/><path d="M9.3 8.2c.3-.3.7-.3.9 0l.8 1.5c.1.3.1.5-.1.7l-.6.6c.5 1.2 1.5 2.1 2.7 2.7l.6-.6c.2-.2.5-.2.7-.1l1.5.8c.3.2.3.6 0 .9-.6.6-1.5.9-2.4.6a7.4 7.4 0 0 1-4.4-4.4c-.3-.9 0-1.8.6-2.4z"/></svg>',
+  Max: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5h13a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.2l-4.8 3.4v-3.4h-1a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="2.2"/></svg>',
+};
+const fab = (hasForm) => {
+  const chip = (name, href) => (href ? `<a class="fab-chip" href="${href}" target="_blank" rel="noopener" data-goal="${name === 'Telegram' ? 'tg' : 'wa'}" aria-label="Написать в ${name}">${FAB_ICO[name]}${name}</a>` : `<span class="fab-chip">${FAB_ICO[name]}[[${name}]]</span>`);
+  return `
+<div class="fab" data-fab>
+  <button class="fab-btn" type="button" aria-label="Связаться: заявка, телефон, мессенджеры" aria-expanded="false" aria-controls="fab-panel">${FAB_ICO.chat}${FAB_ICO.close}</button>
+  <div class="fab-panel" id="fab-panel" role="dialog" aria-labelledby="fab-title" aria-hidden="true">
+    <p class="fab-title" id="fab-title">Подберём блок под ваш бассейн</p>
+    <a class="btn fab-cta" href="${hasForm ? '#zayavka' : u('/kontakty') + '#zayavka'}" data-fab-form>Оставить заявку ${arr(hasForm ? 'down' : 'right')}</a>
+    <a class="fab-phone" href="tel:${cfg.phoneHref}" data-goal="phone"><i>${FAB_ICO.phone}</i><span><small>Позвонить</small>[[${cfg.phone}]]</span></a>
+    <p class="fab-sub">Или напишите в мессенджер</p>
+    <div class="fab-chips">${chip('Telegram', cfg.telegram)}${chip('WhatsApp', cfg.whatsapp ? `https://wa.me/${cfg.whatsapp}` : '')}${chip('Max', '')}</div>
+  </div>
+</div>`;
+};
+
 const metrika = () => cfg.metrikaId ? `
 <script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");window.METRIKA_ID=${cfg.metrikaId};ym(${cfg.metrikaId},"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});</script>` : '';
 
@@ -280,6 +306,7 @@ ${header(path, form)}
 ${body}
 </main>
 ${footer(form)}
+${fab(form)}
 <script src="${u('/assets/js/site.js')}?v=__V__" defer></script>
 ${scripts}
 ${metrika()}

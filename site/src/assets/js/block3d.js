@@ -422,9 +422,11 @@ export function createStage(canvas, { fov = 28, shadow = true } = {}) {
     blob.rotation.x = -Math.PI / 2;
     scene.add(blob);
   }
+  let fw = 0, fh = 0;
   const fit = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h) return;
+    if (!w || !h || (w === fw && h === fh)) return; // тот же размер: не сбрасываем холст
+    fw = w; fh = h;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
