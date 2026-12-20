@@ -2,7 +2,7 @@ import { TIERS } from '../data.mjs';
 import { u, arr, label, badge, img, push, screens, faq, leadForm } from '../layout.mjs';
 
 const hero = `
-<section class="owner-hero">
+<section class="owner-hero" data-glow="off">
   ${img('dom-zima', 'Крытый бассейн в частном доме зимним вечером: тёплый свет, пар над водой, за окном снег', { eager: true })}
   <div class="container">
     <div>
@@ -35,12 +35,12 @@ const scenarios = `
     </div>
     <div class="scen">
       ${SCEN.map((s, i) => `<article class="scen-card rv${s.wide ? ' scen-card--wide' : ''}${i % 3 && !s.wide ? ' rv-d' + (i % 3) : ''}">
-        <figure class="ph rv-ph">${img(s.ph, s.alt, { sizes: s.wide ? '(max-width: 767px) 100vw, 66vw' : '(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw' })}${s.push ? push({ text: s.push[0], dot: s.push[1] }) : ''}</figure>
+        <figure class="ph rv-ph"${s.wide ? ' data-glow' : ''}>${img(s.ph, s.alt, { sizes: s.wide ? '(max-width: 767px) 100vw, 66vw' : '(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw' })}${s.push ? push({ text: s.push[0], dot: s.push[1] }) : ''}</figure>
         <h3>${s.h}</h3><p>${s.p}</p>
         ${s.t ? `<span class="tiers">${s.t.map((t) => badge(t, 'water')).join('')}</span>` : ''}
       </article>`).join('')}
       <article class="scen-card scen-card--text rv">
-        <div class="scen-box">${push({ text: 'Сауна включена. Будет готова к 19:30', dot: 'ok', time: '18:02' })}</div>
+        <div class="scen-box" data-glow>${push({ text: 'Сауна включена. Будет готова к 19:30', dot: 'ok', time: '18:02' })}</div>
         <h3>Баня к приезду</h3><p>Сауну и другое оборудование можно включить с телефона, пока вы в дороге.</p>
       </article>
     </div>
@@ -56,7 +56,7 @@ const yours = `
       <p class="lead" style="margin-top:24px">Блок ставит и настраивает специалист по бассейнам. Вам остаётся смотреть, что с водой, и включать нагрев или сауну, когда захочется. Если удобнее управлять на месте, к блоку ставится выносная сенсорная панель.</p>
       <p class="muted" style="margin-top:24px">Чтобы бассейн был в телефоне, к блоку добавляется модуль связи. Он работает через сотовую сеть, домашний Wi-Fi ему не нужен.</p>
     </div>
-    <div class="phones">
+    <div class="phones" data-glow>
       <figure class="rv">${screens.pool()}<figcaption class="muted">Пример экрана</figcaption></figure>
     </div>
   </div>
@@ -67,12 +67,12 @@ const choose = `
   <div class="container">
     <div class="head">${label('Выбор')}<h2>Какой блок подойдёт вашему бассейну</h2></div>
     <div class="choose">
-      ${TIERS.map((t, i) => `<article class="choose-card rv${i ? ' rv-d' + i : ''}">
-        <div class="tier-scene"><img src="${u(`/assets/img/${t.img[0]}.webp`)}" width="${t.img[1]}" height="${t.img[2]}" alt="Блок Aquaservice ${t.name}" loading="lazy"></div>
+      ${TIERS.map((t, i) => `<article class="choose-card${t.id === 'max' ? ' choose-card--max' : ''} rv${i ? ' rv-d' + i : ''}"${t.id === 'max' ? ' data-glow' : ''}>
+        <div class="tier-scene"><img src="${u(`/assets/img/${t.img[0]}.webp`)}" width="${t.img[1]}" height="${t.img[2]}" style="--w:${(t.img[1] / 835).toFixed(3)}" alt="Блок Aquaservice ${t.name}" loading="lazy"></div>
         <h3>${t.name}</h3><p>${t.owner}</p>
       </article>`).join('')}
     </div>
-    <p class="lead">Не знаете, что выбрать? Напишите объём бассейна и что хотите автоматизировать, подскажем.</p>
+    <p class="lead">Не знаете, что выбрать? Напишите объём бассейна и что в нём есть: подогрев, противоток, сауна. Подскажем, какой блок нужен.</p>
     <div class="btn-row" style="margin-top:24px"><a class="btn" href="#zayavka">Подобрать блок</a></div>
   </div>
 </section>`;
@@ -80,20 +80,18 @@ const choose = `
 const contractor = `
 <section class="section" id="podryadchik">
   <div class="container share">
-    <figure class="ph ph--45 rv-ph">
+    <figure class="ph ph--45 rv-ph" data-glow>
       ${img('montazhnik', 'Специалист по бассейнам настраивает блок Aquaservice в щите', { sizes: '(max-width: 1023px) 100vw, 50vw' })}
       <span class="tag badge">Иллюстрация</span>
     </figure>
     <div>
       ${label('Установка')}
-      <h2>Покажите эту страницу своему подрядчику</h2>
-      <p class="lead" style="margin-top:24px">Если у вас есть подрядчик, который строил или обслуживает бассейн, отправьте ему ссылку на сайт. Блок встаёт в щит бассейна, подрядчик подключит и настроит его. [[Можно ли поставить на уже построенный бассейн]]</p>
+      <h2>Кто поставит блок</h2>
+      <p class="lead" style="margin-top:24px">Блок встаёт в щит бассейна. Подключает и настраивает его специалист: обычно тот подрядчик, который строил или обслуживает ваш бассейн. [[Можно ли поставить на уже построенный бассейн]]</p>
       <p style="margin-top:16px">Подрядчика нет? Оставьте заявку, подскажем, какой блок нужен.</p>
       <div class="btn-row" style="margin-top:32px">
-        <button class="btn" type="button" data-copy="${u('/')}">Скопировать ссылку для подрядчика</button>
-        <a class="btn btn--ghost" href="#zayavka">Оставить заявку</a>
+        <a class="btn" href="#zayavka">Оставить заявку</a>
       </div>
-      <span class="copied" role="status"></span>
     </div>
   </div>
 </section>`;
@@ -109,7 +107,7 @@ const QA = [
 ];
 const questions = `
 <section class="section section--tile" id="voprosy">
-  <div class="container faq-grid">
+  <div class="container faq-grid" data-glow="off">
     <div>${label('Вопросы')}<h2>Что спрашивают владельцы</h2></div>
     ${faq(QA)}
   </div>
@@ -121,5 +119,5 @@ export default {
   title: 'Автоматика для частного бассейна с управлением из телефона · Aquaservice',
   description: 'Блок сам включает фильтрацию и нагрев, держит химию, доливает воду, защищает насосы и сообщает о воде в техпомещении. Для владельцев бассейнов.',
   ogImage: '/assets/img/photo/dom-zima-1920.webp',
-  body: hero + scenarios + yours + choose + contractor + questions + leadForm({ owner: true, tone: 'stone' }),
+  body: hero + scenarios + yours + choose + contractor + questions + leadForm({ owner: true }),
 };

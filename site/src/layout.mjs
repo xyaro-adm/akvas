@@ -109,11 +109,30 @@ const seg = (name, opts, checked = 0) =>
 const chips = (name, opts, type = 'checkbox') =>
   `<div class="chips">${opts.map((o) => `<label><input type="${type}" name="${name}" value="${o}"><span>${o}</span></label>`).join('')}</div>`;
 
+// опора под контактами формы: только факты, которые уже есть на сайте
+const ico = {
+  prog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5"/><path d="M9 2.5v2.5M15 2.5v2.5M9 19v2.5M15 19v2.5M2.5 9H5M2.5 15H5M19 9h2.5M19 15h2.5M9.5 12.2l1.7 1.7 3.4-3.6"/></svg>',
+  box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>',
+  tool: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5"/><path d="M14.5 6.5 17 4l3 3-2.5 2.5"/></svg>',
+  time: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+};
+const trust = (owner) => `<ul class="trust" data-glow>
+        <li><i>12</i><b>месяцев</b><span>гарантия на блок</span></li>
+        ${owner
+          ? `<li><i class="ico">${ico.tool}</i><b>Ставит и настраивает мастер</b><span>Обычно тот подрядчик, который строил или обслуживает ваш бассейн</span></li>
+        <li><i class="ico">${ico.time}</i><b>[[Ответим в течение рабочего дня]]</b></li>`
+          : `<li><i class="ico">${ico.prog}</i><b>Программа уже в блоке</b><span>На объекте вы задаёте режимы и расписания в меню</span></li>
+        <li><i class="ico">${ico.box}</i><b>Собранный блок</b><span>Схема подключения и инструкция</span></li>`}
+      </ul>`;
+
 export const leadForm = ({ owner = false, tone = 'tile', lbl = 'Заявка', title, lead } = {}) => {
   title ??= owner ? 'Расскажите про ваш бассейн' : 'Пришлите параметры объекта';
   lead ??= owner
     ? 'Подскажем, какой блок подойдёт и во что он обойдётся.'
     : 'Ответим, какой блок подойдёт, и пришлём расчёт [[в течение рабочего дня]].';
+  const pick = `
+      <fieldset class="f wide"><legend>Какой блок интересует</legend>${chips('tier', ['Basic', 'Plus', 'Max', 'Пока не знаю'], 'radio')}</fieldset>
+      <fieldset class="f wide"><legend>Опции</legend>${chips('opts', ['Модуль связи', 'Панель 7″', 'Электроды и насосы дозации'])}</fieldset>`;
   const fields = owner
     ? `
       <label class="f"><span>Имя</span><input name="name" autocomplete="name" required></label>
@@ -121,14 +140,14 @@ export const leadForm = ({ owner = false, tone = 'tile', lbl = 'Заявка', t
       <label class="f"><span>Город</span><input name="city" autocomplete="address-level2"></label>
       <label class="f"><span>Объём бассейна, м³ <em>если знаете</em></span><input name="volume" inputmode="decimal"></label>
       <fieldset class="f wide"><legend>Есть подрядчик по бассейну?</legend>${seg('contractor', ['Есть', 'Нет', 'Не знаю'])}</fieldset>
-      <fieldset class="f wide"><legend>Что хотите</legend>${chips('want', ['Тёплая вода по расписанию', 'Химия без замеров', 'Долив', 'Управление с телефона'])}</fieldset>`
+      ${pick}`
     : `
       <label class="f"><span>Имя</span><input name="name" autocomplete="name" required></label>
       <label class="f"><span>Телефон или почта</span><input name="contact" autocomplete="tel" required></label>
       <fieldset class="f wide"><legend>Кто вы</legend>${seg('role', ['Строю бассейны', 'Обслуживаю', 'Свой бассейн'])}</fieldset>
       <label class="f"><span>Объём бассейна, м³</span><input name="volume" inputmode="decimal"></label>
       <fieldset class="f"><legend>Тип</legend>${chips('type', ['Скиммерный', 'Переливной', 'Не знаю'], 'radio')}</fieldset>
-      <fieldset class="f wide"><legend>Что автоматизировать</legend>${chips('want', ['Фильтрация и нагрев', 'Долив', 'Химия', 'Аттракционы', 'Управление с телефона'])}</fieldset>`;
+      ${pick}`;
   return `
 <section class="section section--${tone}" id="zayavka">
   <div class="container form-wrap">
@@ -140,10 +159,11 @@ export const leadForm = ({ owner = false, tone = 'tile', lbl = 'Заявка', t
       <a class="contact-line" href="mailto:${cfg.email}">[[${cfg.email}]]</a>
       <p class="muted">Удобнее в мессенджере?</p>
       <div class="messengers">${cfg.telegram ? `<a class="btn btn--s btn--ghost" href="${cfg.telegram}" target="_blank" rel="noopener" data-goal="tg">Telegram</a>` : badge('[[Telegram]]', 'line')}${cfg.whatsapp ? `<a class="btn btn--s btn--ghost" href="https://wa.me/${cfg.whatsapp}" target="_blank" rel="noopener" data-goal="wa">WhatsApp</a>` : badge('[[WhatsApp]]', 'line')}${badge('[[Max]]', 'line')}</div>
+      ${trust(owner)}
     </div>
     <form class="lead-form" data-endpoint="${cfg.formEndpoint}" data-email="${cfg.email}" data-kind="${owner ? 'owner' : 'pro'}" novalidate>
       ${fields}
-      <label class="f wide"><span>Комментарий <em>необязательно</em></span><textarea name="message" rows="3" placeholder="${owner ? 'Например: бассейн на улице, хотим, чтобы вода грелась к выходным' : 'Например: переливной, 120 м³, нужна химия и управление с телефона'}"></textarea></label>
+      <label class="f wide"><span>Комментарий <em>необязательно</em></span><textarea name="message" rows="3" placeholder="${owner ? 'Например: бассейн на улице, хотим, чтобы вода грелась к выходным' : 'Например: переливной, 120 м³, сдача объекта в мае'}"></textarea></label>
       <label class="consent wide"><input type="checkbox" name="consent" required><span>Согласен на <a href="${u('/soglasie')}">обработку персональных данных</a> по <a href="${u('/politika')}">политике конфиденциальности</a></span></label>
       <button class="btn btn--l wide" type="submit">${owner ? 'Отправить' : 'Получить расчёт'}</button>
       <p class="form-status wide" role="status" aria-live="polite"></p>
@@ -169,10 +189,11 @@ ${cfg.preview ? '<div class="preview-bar">Черновик сайта. <b>Жёл
 
 const footer = (hasForm) => `
 <footer class="footer">
-  <div class="footer-wave" aria-hidden="true"><svg viewBox="0 0 1560 16" preserveAspectRatio="none"><path d="M0 8${Array.from({ length: 26 }, () => ' q15 -7 30 0 t30 0').join('')} V16 H0z" fill="currentColor"/></svg></div>
-  <div class="container footer-in">
+ <div class="container">
+ <div class="panel footer-panel" data-glow="off">
+  <div class="footer-in">
     <div class="footer-brand">
-      <img src="${u('/assets/img/logo.svg')}" alt="Aquaservice" width="77" height="72">
+      <img src="${u('/assets/img/logo-white.svg')}" alt="Aquaservice" width="77" height="72">
       <p>Блоки управления бассейном. Собственная разработка на российском оборудовании.</p>
     </div>
     <div class="footer-col">
@@ -191,12 +212,14 @@ const footer = (hasForm) => `
       <a class="btn" href="${hasForm ? '#zayavka' : u('/kontakty') + '#zayavka'}">Запросить цену</a>
     </div>
   </div>
-  <div class="container footer-legal">
+  <div class="footer-legal">
     <span>[[${cfg.legal.name}, ИНН ${cfg.legal.inn}, ОГРН ${cfg.legal.ogrn}]]</span>
     <a href="${u('/politika')}">Политика конфиденциальности</a>
     <a href="${u('/soglasie')}">Согласие на обработку данных</a>
     <span>© ${new Date().getFullYear()} ${cfg.company}</span>
   </div>
+ </div>
+ </div>
 </footer>`;
 
 const metrika = () => cfg.metrikaId ? `
@@ -240,17 +263,18 @@ ${cfg.preview ? '<meta name="robots" content="noindex, nofollow">' : ''}
 <meta property="og:url" content="${canonical}">
 <meta property="og:image" content="${abs(ogImage)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#F3F6FC">
 <link rel="icon" href="${u('/favicon.ico')}" sizes="any">
 <link rel="icon" href="${u('/assets/img/logo.svg')}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${u('/apple-touch-icon.png')}">
-<link rel="preload" href="${u('/assets/fonts/geologica-cyrillic-wght-normal.woff2')}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="${u('/assets/fonts/onest-cyrillic-wght-normal.woff2')}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${u('/assets/fonts/inter-tight-cyrillic-wght-normal.woff2')}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${u('/assets/fonts/inter-tight-latin-wght-normal.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${u('/assets/css/site.css')}?v=__V__">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">${JSON.stringify([orgLd, ...ld])}</script>
 </head>
 <body class="${[cfg.preview ? 'is-preview' : '', bodyClass].filter(Boolean).join(' ')}">
+<div class="bg-fx" aria-hidden="true"><i><b></b></i></div>
 ${header(path, form)}
 <main>
 ${body}

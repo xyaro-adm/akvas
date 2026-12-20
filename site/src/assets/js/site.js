@@ -147,16 +147,77 @@
     }
   };
 
+  // ---------- свечение фона: одно на экран, стоит за главным визуалом секции ----------
+  // Якорь — элемент с data-glow. Активен тот, что ближе всего к середине экрана.
+  // При смене якоря свечение за 1,3 с переезжает к новому, потом держится за ним при прокрутке.
+  // data-glow="off" гасит свечение (таблицы, тёмно-синие панели, вопросы), "soft" делает его слабее.
+  const glow = $('.bg-fx i');
+  const anchors = $$('[data-glow]');
+  let glowFrame = () => {};
+  if (glow && anchors.length) {
+    const DUR = 1300;
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    let cur = null, pos = null, tw = null, lit = false, raf = 0;
+    const spot = (el) => {
+      const r = el.getBoundingClientRect(), vh = innerHeight;
+      const lo = Math.max(r.top, 0), hi = Math.min(r.bottom, vh);
+      let y = r.top + r.height / 2;
+      // у высокого якоря свечение держится в его видимой части
+      if (hi > lo) y = Math.min(Math.max(y, lo + (hi - lo) * 0.3), hi - (hi - lo) * 0.3);
+      const s = Math.min(1.3, Math.max(0.75, Math.max(r.width, r.height * 1.2) / 760));
+      return { x: r.left + r.width / 2, y, s };
+    };
+    const pick = () => {
+      const c = innerHeight / 2, far = innerHeight * 0.6;
+      let best = null, bd = Infinity, cd = Infinity;
+      for (const el of anchors) {
+        const r = el.getBoundingClientRect();
+        if (!r.width && !r.height) continue;
+        const d = r.top > c ? r.top - c : r.bottom < c ? c - r.bottom : 0;
+        if (el === cur) cd = d;
+        if (d < bd) { bd = d; best = el; }
+      }
+      if (cur && best !== cur && cd < far && cd - bd < 48) return cur; // не дёргаться между соседями
+      return bd < far ? best : null;
+    };
+    const frame = (now) => {
+      raf = 0;
+      const el = pick();
+      const mode = el ? el.dataset.glow : 'off';
+      const on = mode !== 'off';
+      if (el !== cur) {
+        // переезжаем, только если свечение уже видно; иначе появляется сразу на месте
+        tw = on && lit && pos && !reduce ? { t0: now, x: pos.x, y: pos.y + scrollY, s: pos.s } : null;
+        cur = el;
+        lit = on;
+        glow.style.opacity = on ? (mode === 'soft' ? 0.6 : 1) : 0;
+      }
+      if (!on) return;
+      const t = spot(el);
+      if (tw) {
+        const k = Math.min(1, (now - tw.t0) / DUR), e = ease(k), fy = tw.y - scrollY;
+        pos = { x: tw.x + (t.x - tw.x) * e, y: fy + (t.y - fy) * e, s: tw.s + (t.s - tw.s) * e };
+        if (k < 1) raf = requestAnimationFrame(frame);
+        else tw = null;
+      } else pos = t;
+      glow.style.transform = `translate3d(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px, 0) scale(${pos.s.toFixed(3)})`;
+    };
+    glowFrame = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    addEventListener('load', glowFrame);
+  }
+
   let ticking = false;
   const onScroll = () => {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(() => { onScrollHeader(); onScrollParts(); ticking = false; });
+    glowFrame();
   };
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
   onScrollHeader();
   onScrollParts();
+  glowFrame();
 
   // ---------- видео: играют только на экране ----------
   $$('video[autoplay]').forEach((v) => {
@@ -164,24 +225,11 @@
     new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause())).observe(v);
   });
 
-  // ---------- копировать ссылку ----------
-  $$('[data-copy]').forEach((b) =>
-    b.addEventListener('click', async () => {
-      const url = new URL(b.dataset.copy, location.href).href.replace(/index\.html$/, '');
-      try { await navigator.clipboard.writeText(url); } catch {
-        const t = document.createElement('textarea'); t.value = url; document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
-      }
-      const note = b.closest('div').parentElement.querySelector('.copied');
-      if (note) { note.textContent = 'Ссылка скопирована: ' + url; note.classList.add('on'); setTimeout(() => note.classList.remove('on'), 3500); }
-      goal('copy_link');
-    })
-  );
-
-  // ---------- кнопка у блока подставляет его в форму ----------
+  // ---------- кнопка у блока отмечает его в форме ----------
   $$('[data-tier]').forEach((a) =>
     a.addEventListener('click', () => {
-      const field = $('.lead-form textarea[name="message"]');
-      if (field && !field.value.trim()) field.value = `Интересует блок ${a.dataset.tier}. `;
+      const r = $(`.lead-form input[name="tier"][value="${a.dataset.tier}"]`);
+      if (r) r.checked = true;
     })
   );
 
@@ -225,7 +273,7 @@
           status.classList.add('err');
         }
       } else {
-        const names = { name: 'Имя', contact: 'Контакт', role: 'Кто', city: 'Город', volume: 'Объём, м³', type: 'Тип', contractor: 'Подрядчик', want: 'Что нужно', message: 'Комментарий', page: 'Страница' };
+        const names = { name: 'Имя', contact: 'Контакт', role: 'Кто', city: 'Город', volume: 'Объём, м³', type: 'Тип', contractor: 'Подрядчик', tier: 'Блок', opts: 'Опции', message: 'Комментарий', page: 'Страница' };
         const body = Object.entries(data).map(([k, v]) => `${names[k] || k}: ${v}`).join('\n');
         location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Заявка с сайта Aquaservice')}&body=${encodeURIComponent(body)}`;
         done();

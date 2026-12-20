@@ -1,4 +1,4 @@
-// Сборка сайта в dist/: node build.mjs
+// Сборка сайта в dist/: node build.mjs (OUT=/путь собирает в другую папку)
 // BASE=/akvas — если сайт открыт не из корня домена (GitHub Pages).
 // PREVIEW=0 — боевая сборка: без плашки черновика, заглушки без подсветки, robots открыт.
 // REL=1 — относительные ссылки на файлы (…/index.html): сайт открывается с диска и в просмотрщиках без сервера.
@@ -18,7 +18,7 @@ import { politika, soglasie, notFound } from './src/pages/legal.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const src = join(root, 'src');
-const dist = join(root, 'dist');
+const dist = process.env.OUT || join(root, 'dist'); // OUT=папка: собрать в другое место
 const pages = [index, bloki, vladelcam, obekty, dokumenty, kontakty, politika, soglasie, notFound];
 
 rmSync(dist, { recursive: true, force: true });

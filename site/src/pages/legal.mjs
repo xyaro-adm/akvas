@@ -6,7 +6,7 @@ const site = cfg.siteUrl.replace('https://', '');
 
 const wrap = (title, html) => `
 <section class="page-hero">
-  <div class="container">${label('Документ')}<h1>${title}</h1></div>
+  <div class="container">${label('Документ')}<h1 data-glow="soft">${title}</h1></div>
 </section>
 <section class="section">
   <div class="container legal">
@@ -76,7 +76,7 @@ export const notFound = {
 <section class="page-hero nf">
   <div class="container">
     ${label('Ошибка 404')}
-    <h1>Такой страницы нет</h1>
+    <h1 data-glow="soft">Такой страницы нет</h1>
     <p class="lead">Возможно, она переехала. Начните с главной или посмотрите блоки.</p>
     <div class="btn-row"><a class="btn btn--l" href="${u('/')}">На главную</a><a class="btn btn--l btn--ghost" href="${u('/bloki')}">Блоки</a></div>
   </div>

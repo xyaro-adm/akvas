@@ -23,8 +23,8 @@ function ghost(g, o) {
 }
 const lerp = (a, b, k) => a + (b - a) * k;
 
-const fontReady = document.fonts.load('600 20px Onest').catch(() => {});
-const makeBlock = async () => { await fontReady; return buildBlock({ variant: 'max', font: 'Onest', logoUrl: base + 'img/logo-white.svg' }); };
+const fontReady = document.fonts.load('600 20px "Inter Tight"').catch(() => {});
+const makeBlock = async () => { await fontReady; return buildBlock({ variant: 'max', font: '"Inter Tight"', logoUrl: base + 'img/logo-white.svg' }); };
 
 // рендер только пока сцена на экране и вкладка открыта
 function loop(el, frame) {
@@ -90,11 +90,31 @@ async function inside(sec) {
   const block = await makeBlock();
   st.scene.add(block);
   const { W, H, anchors } = block.userData;
-  st.blob.scale.set(W * 1.8, W * 0.8, 1);
+  st.blob.scale.set(W * 1.2, W * 0.5, 1); // тень чуть шире бокса, по центру
   st.blob.position.set(0, -H / 2 - 3, 0);
   const pick = (kind) => Object.keys(anchors).find((k) => k.startsWith(kind));
-  const fit = () => st.fit();
-  new ResizeObserver(fit).observe(canvas);
+  // холст на всю ширину секции, чтобы тень не упиралась в край; на широком экране
+  // блок сдвинут вправо смещением кадра камеры (подписи считаются через ту же матрицу)
+  let side = 0;
+  const copy = sec.querySelector('.inside-copy');
+  const fit = () => {
+    // на узком экране текст стоит внизу: холст занимает только место над ним, чтобы блок не наезжал на подпись
+    if (innerWidth < 1024 && copy) {
+      const pin = holder.parentElement;
+      const top = copy.getBoundingClientRect().top - pin.getBoundingClientRect().top;
+      const b = Math.round(Math.max(pin.clientHeight - top + 8, pin.clientHeight * 0.3));
+      if (holder.style.bottom !== b + 'px') holder.style.bottom = b + 'px';
+    } else if (holder.style.bottom) holder.style.bottom = '';
+    st.fit();
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    side = innerWidth >= 1024 ? 0.69 : 0;
+    if (side) st.camera.setViewOffset(w, h, -(side - 0.5) * w, 0, w, h);
+    else st.camera.clearViewOffset();
+  };
+  fit();
+  const ro = new ResizeObserver(fit);
+  ro.observe(canvas);
+  if (copy) ro.observe(copy);
 
   const v = new st.THREE.Vector3();
   let cx = 0, cd = null, ry = -0.35, shown = false;
@@ -103,15 +123,17 @@ async function inside(sec) {
     // шаг 1: дверца открывается, детали расходятся слоями, блок поворачивается боком
     const open = smooth(clamp(p / 0.07));
     const e = smooth(clamp((p - 0.05) / 0.12));
-    setExplode(block, e, open);
+    setExplode(block, e, open * 0.62); // дверца открыта не до конца, чтобы не заходить на текст слева
     block.userData.parts.door.visible = e < 0.25;
-    // крышка становится полупрозрачной, чтобы за ней читались модули
-    ghost(block.userData.parts.cover, 1 - 0.82 * e);
-    const a = st.camera.aspect;
-    const far = Math.max(66 / a, 50) / (2 * Math.tan((st.camera.fov * Math.PI) / 360));
+    // крышка тает и исчезает, чтобы модули было видно без «грязного стекла»
+    ghost(block.userData.parts.cover, 1 - e);
+    block.userData.parts.cover.visible = e < 0.98;
+    const a = st.camera.aspect * (side ? 0.62 : 1); // доля ширины, отданная блоку
+    const far = Math.max(66 / a, side ? 50 : 42) / (2 * Math.tan((st.camera.fov * Math.PI) / 360));
     const target = kinds.length ? anchors[pick(kinds[0])] : null;
     cd ??= far;
-    cx = lerp(cx, target ? target.x * 0.5 : 0, 0.07);
+    // пока дверца открыта, камера чуть левее: блок с дверцей уходит вправо от текста
+    cx = lerp(cx, target ? target.x * 0.5 : -W * (side ? 0.16 : 0.13) * open * (1 - e), 0.07);
     cd = lerp(cd, target ? far * 0.86 : far, 0.07);
     ry = lerp(ry, -0.35 - e * 0.4 + (p - 0.17) * 0.25, 0.08);
     block.rotation.set(0.14, ry, 0);

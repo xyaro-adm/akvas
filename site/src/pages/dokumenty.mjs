@@ -14,13 +14,13 @@ export default {
 <section class="page-hero">
   <div class="container">
     ${label('Документы')}
-    <h1>Схема, инструкция и сертификат</h1>
+    <h1 data-glow="soft">Схема, инструкция и сертификат</h1>
     <p class="lead">Всё, что нужно, чтобы оценить блок до заказа и подключить его на объекте.</p>
   </div>
 </section>
 <section class="section">
   <div class="container">
-    <div class="docs">
+    <div class="docs" data-glow>
       ${DOCS.map(([b, h, p, f], i) => `<a class="doc rv${i ? ' rv-d' + i : ''}" href="#">${badge(b, 'water')}<h3>${h}</h3><p>${p}</p><span class="link-arrow link-arrow--brand">Скачать ${f} ${arr('doc')}</span></a>`).join('')}
     </div>
   </div>

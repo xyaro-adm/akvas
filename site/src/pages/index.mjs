@@ -16,7 +16,7 @@ const hero = `
       </div>
       <a class="hero-owner link-arrow link-arrow--brand" href="${u('/vladelcam')}">У вас свой бассейн? Страница для владельцев ${arr()}</a>
     </div>
-    <div class="stage" data-stage="hero">
+    <div class="stage" data-stage="hero" data-glow>
       <img class="poster" src="${u('/assets/img/hero-poster.webp')}" width="992" height="717" alt="Блок Aquaservice Max: бокс на DIN-рейке с контроллером, модулем связи, модулями pH и Redox" fetchpriority="high">
       <canvas aria-hidden="true"></canvas>
       ${push({ text: 'Бассейн 1: вода в техпомещении. Дренажный насос включён', anim: true })}
@@ -91,7 +91,7 @@ const inside = `
 <section class="inside" id="vnutri" data-inside>
   <div class="inside-pin">
     <div class="inside-canvas">
-      <img class="inside-poster" src="${u('/assets/img/inside-poster.webp')}" width="960" height="669" alt="Блок Aquaservice Max в разборе: корпус, модули на DIN-рейке и прозрачная крышка" loading="lazy">
+      <img class="inside-poster" data-glow src="${u('/assets/img/inside-poster.webp')}" width="960" height="669" alt="Блок Aquaservice Max в разборе: корпус, модули на DIN-рейке и прозрачная крышка" loading="lazy">
       <canvas aria-hidden="true"></canvas>
       ${Object.entries(CALLOUTS).map(([k, t]) => `<span class="callout" data-anchor="${k}"><i></i><span>${t}</span></span>`).join('')}
     </div>
@@ -135,7 +135,7 @@ const map = `
       <p class="lead">Нажмите на точку на схеме, чтобы увидеть, что блок делает с этим узлом.</p>
     </div>
     <div class="map" data-map>
-      <div class="map-img rv-ph">
+      <div class="map-img rv-ph" data-glow>
         ${img('skhema', 'Схема: бассейн, техпомещение с насосом, фильтром, теплообменником, канистрами химии и блоком Aquaservice, сауна за стеной', { sizes: '(max-width: 1440px) 100vw, 1312px' })}
         ${NODES.map((n, i) => `<button class="hs${n.main ? ' hs--main' : ''}" type="button" style="left:${n.x}%;top:${n.y}%" data-n="${i + 1}" aria-expanded="false" aria-controls="hs${i}" aria-label="${n.t}">${plus}</button>`).join('')}
       </div>
@@ -160,7 +160,7 @@ const installer = `
 <section class="section" id="montazhnikam">
   <div class="container split">
     <div class="split-media">
-      <figure class="ph ph--45 rv-ph">
+      <figure class="ph ph--45 rv-ph" data-glow>
         ${img('montazhnik', 'Монтажник проверяет блок Aquaservice в щите техпомещения и смотрит параметры в телефоне', { sizes: '(max-width: 1023px) 100vw, 40vw' })}
         <span class="tag badge">Иллюстрация</span>
       </figure>
@@ -175,8 +175,9 @@ const installer = `
 
 // ---------- 6. приложение ----------
 const app = `
-<section class="section deep" id="prilozhenie">
-  <div class="container app-grid">
+<section class="section" id="prilozhenie">
+  <div class="container">
+  <div class="panel app-grid" data-glow="off">
     <div>
       ${label('Удалённый доступ')}
       <h2>Авария приходит раньше звонка клиента</h2>
@@ -194,13 +195,14 @@ const app = `
       <figure class="rv rv-d2">${screens.alarm()}<figcaption>Авария: вода в техпомещении</figcaption></figure>
     </div>
   </div>
+  </div>
 </section>`;
 
 // ---------- 7. клиенту ----------
 const client = `
 <section class="section section--stone">
   <div class="container client">
-    <figure class="ph rv-ph">
+    <figure class="ph rv-ph" data-glow>
       ${img('vladelec-zima', 'Владелец бассейна смотрит в телефон, за окном зима, вода в бассейне тёплая', { sizes: '(max-width: 1023px) 100vw, 50vw' })}
       ${push({ text: 'Вода нагрета: 28 °C. Всё в порядке', dot: 'ok', time: '18:05' })}
       <span class="tag badge">Иллюстрация</span>
@@ -208,7 +210,7 @@ const client = `
     <div>
       ${label('Для заказчика')}
       <h2>Владелец видит свой бассейн в телефоне</h2>
-      <p class="lead" style="margin-top:24px">Отправьте заказчику ссылку. Там простыми словами про тёплую воду к приезду и аварии в телефоне, и смету согласовать легче.</p>
+      <p class="lead" style="margin-top:24px">Заказчику не нужно разбираться в щите. Температура воды, химия и аварии видны у него в телефоне, поэтому объяснить, за что он платит, проще.</p>
       <ul class="checks">
         <li>Вода тёплая к приезду: нагрев по расписанию или кнопкой в телефоне</li>
         <li>Химия в норме без ежедневных замеров <small>· Max</small></li>
@@ -217,18 +219,16 @@ const client = `
         <li>Сауна включается по дороге домой</li>
       </ul>
       <div class="btn-row">
-        <button class="btn" type="button" data-copy="${u('/vladelcam')}">Скопировать ссылку для заказчика</button>
-        <a class="btn btn--ghost" href="${u('/vladelcam')}">Страница для владельцев ${arr()}</a>
+        <a class="btn" href="${u('/vladelcam')}">Что получает владелец ${arr()}</a>
       </div>
-      <span class="copied" role="status"></span>
     </div>
   </div>
 </section>`;
 
 // ---------- 8. линейка ----------
 export const tierCard = (t, i) => `
-<article class="tier rv${i ? ' rv-d' + i : ''}">
-  <div class="tier-scene"><img src="${u(`/assets/img/${t.img[0]}.webp`)}" width="${t.img[1]}" height="${t.img[2]}" style="width:${((t.img[1] / 835) * 100).toFixed(1)}%" alt="Блок Aquaservice ${t.name}, бокс на ${t.box}" loading="lazy"></div>
+<article class="tier${t.id === 'max' ? ' tier--max' : ''} rv${i ? ' rv-d' + i : ''}"${t.id === 'max' ? ' data-glow' : ''}>
+  <div class="tier-scene"><img src="${u(`/assets/img/${t.img[0]}.webp`)}" width="${t.img[1]}" height="${t.img[2]}" style="--w:${(t.img[1] / 835).toFixed(3)}" alt="Блок Aquaservice ${t.name}, бокс на ${t.box}" loading="lazy"></div>
   ${badge(t.tag, i === 2 ? 'brand' : 'water')}
   <h3>${t.name}</h3>
   <p class="tier-sub">${t.text}</p>
@@ -244,7 +244,7 @@ const lineup = `
   <div class="container">
     <div class="head head--split">
       <div>${label('Линейка')}<h2>Basic, Plus и Max</h2></div>
-      <p class="lead">Одна программа и одно меню во всех трёх. Выбирайте по тому, что нужно автоматизировать на объекте. Модуль связи и панель 7″ ставятся к любому блоку.</p>
+      <p class="lead">Одна программа и одно меню во всех трёх. Разница в том, сколько оборудования бассейна берёт на себя блок. Модуль связи и панель 7″ ставятся к любому.</p>
     </div>
     <div class="tiers-grid">${TIERS.map(tierCard).join('')}</div>
     <p style="margin-top:40px"><a class="link-arrow link-arrow--brand" href="${u('/bloki')}">Сравнить подробно и посмотреть, что в боксе ${arr()}</a></p>
@@ -261,7 +261,7 @@ const connect = `
       <div class="btn-row"><a class="btn" href="${u('/dokumenty')}">Схема подключения ${arr('doc')}</a><a class="btn btn--ghost" href="${u('/dokumenty')}">Инструкция</a></div>
     </div>
     <div class="split-media">
-      <figure class="ph ph--45 rv-ph">
+      <figure class="ph ph--45 rv-ph" data-glow>
         ${img('ruki', 'Монтажник подключает провода к клеммам блока на DIN-рейке', { sizes: '(max-width: 1023px) 100vw, 40vw' })}
         <span class="tag badge">Иллюстрация</span>
       </figure>
@@ -273,7 +273,7 @@ const connect = `
 export const objCards = (n = 3) => Array.from({ length: n }, (_, i) => `
 <figure class="obj rv${i % 3 ? ' rv-d' + (i % 3) : ''}">
   <div class="obj-ph">[[Фото бассейна и щита с блоком]]</div>
-  <figcaption><b>[[Город, муниципальный бассейн «Название»]]</b><span>[[объём]] м³ · [[переливной]] · [[Max]] · [[что автоматизировали]]</span></figcaption>
+  <figcaption><b>[[Город, муниципальный бассейн «Название»]]</b><span>[[объём]] м³ · [[переливной]] · [[Max]] · [[какие опции]]</span></figcaption>
 </figure>`).join('');
 const objects = `
 <section class="section" id="obekty">
@@ -282,7 +282,7 @@ const objects = `
       <div>${label('Объекты')}<h2>Где уже стоят блоки</h2></div>
       <p class="lead">Частные и муниципальные бассейны. По каждому: что за бассейн, какой блок и что он делает.</p>
     </div>
-    <div class="obj-band rv-ph">
+    <div class="obj-band rv-ph" data-glow>
       ${img('municipal', 'Муниципальный крытый бассейн с дорожками', { sizes: '(max-width: 1440px) 100vw, 1312px' })}
       <div class="obj-band-text"><b>До 500 м³</b><span>Блок рассчитан на частные и муниципальные бассейны, скиммерные и переливные</span></div>
       <span class="tag badge">Иллюстрация</span>
@@ -301,15 +301,17 @@ const STEPS5 = [
   ['Приложение', 'Если стоит модуль связи, объект появляется у вас в телефоне.'],
 ];
 const steps = `
-<section class="section section--tile" id="kak-zakazat">
+<section class="section" id="kak-zakazat">
   <div class="container">
+  <div class="panel" data-glow="off">
     <div class="head">${label('Как заказать')}<h2>От заявки до объекта в телефоне</h2></div>
     <ol class="steps" data-steps>${STEPS5.map(([h, p], i) => `<li class="step"><span class="step-node"></span><span class="step-n">Шаг ${i + 1}</span><h4>${h}</h4><p>${p}</p></li>`).join('')}</ol>
-    <div class="guarantee" style="background:#fff">
+    <div class="guarantee">
       <b>12<small>месяцев</small></b>
       <p>Гарантия на блок. [[Кто отвечает за программу, сборку и периферию]]</p>
-      <a class="btn" href="#zayavka">Оставить заявку</a>
+      <a class="btn btn--light" href="#zayavka">Оставить заявку</a>
     </div>
+  </div>
   </div>
 </section>`;
 
@@ -327,7 +329,7 @@ const QA = [
 ];
 const questions = `
 <section class="section" id="voprosy">
-  <div class="container faq-grid">
+  <div class="container faq-grid" data-glow="off">
     <div>${label('Вопросы')}<h2>Что спрашивают монтажники</h2></div>
     ${faq(QA)}
   </div>

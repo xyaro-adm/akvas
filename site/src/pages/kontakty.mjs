@@ -10,7 +10,7 @@ export default {
 <section class="page-hero">
   <div class="container">
     ${label('Контакты')}
-    <h1>Свяжитесь с нами</h1>
+    <h1 data-glow="soft">Свяжитесь с нами</h1>
     <p class="lead">Подберём блок под объект и пришлём расчёт.</p>
   </div>
 </section>
