@@ -28,7 +28,7 @@ for (const f of ['favicon.ico', 'apple-touch-icon.png']) cpSync(join(src, 'asset
 
 // версия для сброса кэша css/js
 const hash = createHash('md5');
-for (const f of ['assets/css/site.css', 'assets/js/site.js']) hash.update(readFileSync(join(src, f)));
+for (const f of ['assets/css/site.css', 'assets/js/site.js', 'assets/js/scene.js', 'assets/js/block3d.js']) hash.update(readFileSync(join(src, f)));
 const v = hash.digest('hex').slice(0, 8);
 
 // REL=1: /bloki#max → ../bloki/index.html#max, /assets/x.css → ../assets/x.css

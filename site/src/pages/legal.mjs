@@ -1,15 +1,15 @@
 import cfg from '../config.mjs';
-import { u, eyebrow } from '../layout.mjs';
+import { u, label } from '../layout.mjs';
 
 const op = `[[${cfg.legal.name}, ИНН ${cfg.legal.inn}, ОГРН ${cfg.legal.ogrn}, адрес: ${cfg.address}]]`;
 const site = cfg.siteUrl.replace('https://', '');
 
 const wrap = (title, html) => `
-<section class="page-hero section--dark page-hero--short">
-  <div class="container">${eyebrow('Документ')}<h1>${title}</h1></div>
+<section class="page-hero">
+  <div class="container">${label('Документ')}<h1>${title}</h1></div>
 </section>
 <section class="section">
-  <div class="container narrow legal">
+  <div class="container legal">
     <p class="note">[[Шаблон. Перед запуском заполнить реквизиты и показать юристу.]]</p>
     ${html}
   </div>
@@ -18,7 +18,7 @@ const wrap = (title, html) => `
 export const politika = {
   path: '/politika',
   form: false,
-  title: 'Политика обработки персональных данных | Aquaservice',
+  title: 'Политика обработки персональных данных · Aquaservice',
   description: 'Политика в отношении обработки персональных данных на сайте aquaservice.pro.',
   body: wrap(
     'Политика обработки персональных данных',
@@ -49,7 +49,7 @@ export const politika = {
 export const soglasie = {
   path: '/soglasie',
   form: false,
-  title: 'Согласие на обработку персональных данных | Aquaservice',
+  title: 'Согласие на обработку персональных данных · Aquaservice',
   description: 'Согласие на обработку персональных данных при отправке заявки на сайте aquaservice.pro.',
   body: wrap(
     'Согласие на обработку персональных данных',
@@ -70,15 +70,15 @@ export const soglasie = {
 export const notFound = {
   path: '/404',
   form: false,
-  title: 'Страница не найдена | Aquaservice',
+  title: 'Страница не найдена · Aquaservice',
   description: 'Страница не найдена.',
   body: `
-<section class="page-hero section--dark">
+<section class="page-hero nf">
   <div class="container">
-    ${eyebrow('Ошибка 404')}
-    <h1>Такой страницы <mark>нет</mark></h1>
-    <p class="lead">Возможно, её перенесли. Начните с главной или посмотрите блоки.</p>
-    <div class="actions"><a class="btn btn--accent" href="${u('/')}">На главную</a><a class="btn btn--ghost" href="${u('/bloki')}">Блоки управления</a></div>
+    ${label('Ошибка 404')}
+    <h1>Такой страницы нет</h1>
+    <p class="lead">Возможно, она переехала. Начните с главной или посмотрите блоки.</p>
+    <div class="btn-row"><a class="btn btn--l" href="${u('/')}">На главную</a><a class="btn btn--l btn--ghost" href="${u('/bloki')}">Блоки</a></div>
   </div>
 </section>`,
 };

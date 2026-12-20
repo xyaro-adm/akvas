@@ -3,7 +3,7 @@ import cfg from './config.mjs';
 export const u = (p = '/') => (cfg.base + p).replace(/\/{2,}/g, '/') || '/';
 export const abs = (p = '/') => cfg.siteUrl + p;
 
-const NAV = [
+export const NAV = [
   ['/bloki', 'Блоки'],
   ['/vladelcam', 'Владельцам'],
   ['/obekty', 'Объекты'],
@@ -11,149 +11,187 @@ const NAV = [
   ['/kontakty', 'Контакты'],
 ];
 
-// ---------- значки ----------
-const I = {
-  filter: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v5.5M12 14.5V20M4 12h5.5M14.5 12H20"/>',
-  heat: '<path d="M12 3c2.2 3 5.5 5.2 5.5 9.5a5.5 5.5 0 0 1-11 0c0-2.2 1-3.6 2.2-4.6 0 2 1 3.4 2.3 3.4 0-3.2-1.2-5.4 1-8.3z"/>',
-  drop: '<path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/><path d="M8.5 15h7"/>',
-  ph: '<circle cx="12" cy="12" r="9"/><text x="12" y="15.5" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="currentColor" stroke="none">pH</text>',
-  rx: '<circle cx="12" cy="12" r="9"/><text x="12" y="15.5" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="currentColor" stroke="none">Rx</text>',
-  flask: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>',
-  button: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/>',
-  flood: '<path d="M3 16c2 0 2-1.8 4.5-1.8S10 16 12 16s2-1.8 4.5-1.8S19 16 21 16M3 20c2 0 2-1.8 4.5-1.8S10 20 12 20s2-1.8 4.5-1.8S19 20 21 20"/><path d="M12 3v8M9 8l3 3 3-3"/>',
-  rotate: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.3h-4.3"/><circle cx="12" cy="12" r="2"/>',
-  sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
-  bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>',
-  panel: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
-  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-  play: '<path d="M8 5v14l11-7z" fill="currentColor"/>',
-  doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
-  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+// ---------- мелочи ----------
+const ARR = {
+  right: '<path d="M3 8h10M9 4l4 4-4 4"/>',
+  down: '<path d="M8 3v10M4 9l4 4 4-4"/>',
+  ext: '<path d="M6 3h7v7M13 3L4 12"/>',
+  doc: '<path d="M8 2v9M4.5 7.5L8 11l3.5-3.5M3 14h10"/>',
 };
-export const icon = (name, cls = 'ico') =>
-  `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name]}</svg>`;
+export const arr = (dir = 'right') =>
+  `<svg class="arr arr--${dir}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ARR[dir]}</svg>`;
 
-export const eyebrow = (t) => `<p class="eyebrow">${t}</p>`;
+export const label = (t) => `<p class="label">${t}</p>`;
+export const badge = (t, mod = '') => `<span class="badge${mod ? ' badge--' + mod : ''}">${t}</span>`;
+export const tiers = (on) => `<span class="tiers">${['Basic', 'Plus', 'Max'].map((t) => `<span class="badge${on.includes(t) ? ' badge--water' : ' off'}">${t}</span>`).join('')}</span>`;
 
-// ---------- иллюстрация блока ----------
-const deviceSymbol = `
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="device" viewBox="0 0 280 190">
-  <rect x="2" y="2" width="276" height="186" rx="8" fill="#EEF1F6" stroke="#C3CBD8" stroke-width="2"/>
-  <rect x="2" y="2" width="276" height="30" rx="8" fill="#DCE2EC"/>
-  <rect x="2" y="158" width="276" height="30" rx="8" fill="#DCE2EC"/>
-  ${Array.from({ length: 12 }, (_, i) => `<rect x="${14 + i * 21.5}" y="10" width="14" height="14" rx="2" fill="#C3CBD8"/><rect x="${14 + i * 21.5}" y="166" width="14" height="14" rx="2" fill="#C3CBD8"/>`).join('')}
-  <rect x="24" y="50" width="160" height="58" rx="4" fill="#1D2B22"/>
-  <rect x="29" y="55" width="150" height="48" rx="2" fill="#A9E06E"/>
-  <text x="104" y="75" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="500" fill="#1F3A12">AQUA SERVICE</text>
-  <text class="lcd-blink" x="104" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#1F3A12">ВСЁ В НОРМЕ</text>
-  <rect x="200" y="50" width="56" height="22" rx="4" fill="#fff" stroke="#C3CBD8"/><text x="228" y="65" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A6485">ESC</text>
-  <rect x="200" y="86" width="56" height="22" rx="4" fill="#fff" stroke="#C3CBD8"/><text x="228" y="101" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A6485">OK</text>
-  ${['ALT', '◀', '▶', 'SEL'].map((t, i) => `<rect x="${24 + i * 41}" y="120" width="34" height="22" rx="4" fill="#fff" stroke="#C3CBD8"/><text x="${41 + i * 41}" y="135" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#5A6485">${t}</text>`).join('')}
-  <circle cx="214" cy="131" r="4" fill="#3FD0F0" class="led"/><circle cx="232" cy="131" r="4" fill="#3FD0F0" class="led led2"/><circle cx="250" cy="131" r="4" fill="#C3CBD8"/>
-</symbol></defs></svg>`;
-
-const LABELS_L = ['Фильтрация', 'Нагрев', 'Долив', 'Химия pH · Rx'];
-const LABELS_R = ['Аттракционы', 'Дренаж', 'Модуль связи', 'Смартфон'];
-export const heroDevice = () => {
-  const ys = [92, 162, 232, 302];
-  const line = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} H${(x1 + x2) / 2} V${y2} H${x2}" class="hl"/>`;
-  return `${deviceSymbol}
-<svg class="hero-device hero-device--wide" viewBox="0 0 800 400" role="img" aria-label="Блок Aquaservice управляет фильтрацией, нагревом, доливом, химией, аттракционами, дренажом и связью">
-  ${LABELS_L.map((t, i) => `${line(170, ys[i], 260, 150 + i * 30)}<circle cx="170" cy="${ys[i]}" r="4" class="hd"/><text x="156" y="${ys[i] + 5}" text-anchor="end" class="hlbl">${t.toUpperCase()}</text>`).join('')}
-  ${LABELS_R.map((t, i) => `${line(630, ys[i], 540, 150 + i * 30)}<circle cx="630" cy="${ys[i]}" r="4" class="hd"/><text x="644" y="${ys[i] + 5}" class="hlbl">${t.toUpperCase()}</text>`).join('')}
-  <use href="#device" x="260" y="105" width="280" height="190"/>
-</svg>
-<svg class="hero-device hero-device--narrow" viewBox="0 0 280 190" role="img" aria-label="Блок Aquaservice"><use href="#device"/></svg>
-<ul class="hero-chips">${[...LABELS_L, ...LABELS_R].map((t) => `<li>${t}</li>`).join('')}</ul>`;
+// фото: имя → [большая ширина, малая ширина, ширина/высота]
+const PH = {
+  'blok-max': [1100, 640, 1100 / 1375],
+  'dom-zima': [1920, 960, 16 / 9],
+  leto: [1600, 800, 16 / 9],
+  montazhnik: [1000, 600, 0.8],
+  municipal: [1600, 800, 16 / 9],
+  nasos: [1000, 600, 0.8],
+  perelivnoy: [1600, 800, 16 / 9],
+  ruki: [1000, 600, 0.8],
+  'shchit-bylo': [1600, 800, 16 / 9],
+  'shchit-stalo': [1600, 800, 16 / 9],
+  skhema: [2000, 1000, 16 / 9],
+  'vladelec-zima': [1100, 640, 0.8],
+  voda: [1920, 960, 16 / 9],
+  zatoplenie: [1600, 800, 16 / 9],
+};
+export const img = (name, alt, { sizes = '100vw', cls = '', eager = false } = {}) => {
+  const [big, small, r] = PH[name];
+  const p = (w) => u(`/assets/img/photo/${name}-${w}.webp`);
+  return `<img${cls ? ` class="${cls}"` : ''} src="${p(big)}" srcset="${p(small)} ${small}w, ${p(big)} ${big}w" sizes="${sizes}" width="${big}" height="${Math.round(big / r)}" alt="${alt}"${eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>`;
 };
 
-// ---------- телефон с приложением (условно) ----------
-export const phone = () => `
-<figure class="phone-wrap">
-  <div class="phone" aria-hidden="true">
-    <div class="phone-notch"></div>
-    <div class="phone-screen">
-      <div class="app-top"><span class="app-title">Бассейн</span><span class="app-online">● онлайн</span></div>
-      <div class="app-alert"><b>Авария</b> Сухой ход насоса фильтрации. Насос остановлен</div>
-      <div class="app-grid">
-        <div><small>Вода</small><b>28,0 °C</b></div>
-        <div><small>pH</small><b>7,2</b></div>
-        <div><small>Redox</small><b>680 мВ</b></div>
-        <div><small>Уровень</small><b>норма</b></div>
-      </div>
-      ${[['Фильтрация', 'авто', true], ['Подогрев', 'по расписанию', true], ['Аттракционы', 'выключены', false], ['Дренаж', 'готов', true], ['Сауна', 'канал 1', false]]
-        .map(([n, s, on]) => `<div class="app-row"><span>${n}<small>${s}</small></span><i class="tg${on ? ' on' : ''}"></i></div>`).join('')}
-    </div>
+// уведомление на экране телефона (пример)
+export const push = ({ text, time = 'сейчас', dot = 'alarm', anim = false, cls = '' }) => `
+<div class="push${cls ? ' ' + cls : ''}"${anim ? ' data-anim' : ''} role="img" aria-label="Пример уведомления: ${text.replace(/<[^>]+>/g, '')}">
+  <span class="push-ico"><img src="${u('/assets/img/logo-white.svg')}" alt="" width="24" height="23"></span>
+  <span class="push-top"><b>Aquaservice</b><span>${time}</span></span>
+  <span class="push-text">${dot ? `<i class="dot dot--${dot}"></i>` : ''}${text}</span>
+</div>`;
+
+// экраны приложения (нарисованы условно)
+export const screens = {
+  list: () => `
+<div class="phone" aria-hidden="true"><div class="scr">
+  <div class="scr-h"><b>Объекты</b><span>12 бассейнов</span></div>
+  ${[
+    ['Бассейн 1', 'ФОК, переливной', 'ok', '28,1 °C'],
+    ['Бассейн 2', 'частный, скиммерный', 'alarm', 'авария'],
+    ['Бассейн 3', 'частный, переливной', 'ok', '27,4 °C'],
+    ['Бассейн 4', 'школа, переливной', 'ok', '26,9 °C'],
+    ['Бассейн 5', 'частный, скиммерный', 'warn', 'нет связи'],
+    ['Бассейн 6', 'частный, скиммерный', 'ok', '29,0 °C'],
+  ].map(([n, s, d, v]) => `<div class="scr-card scr-obj"><b>${n}</b><span><i class="dot dot--${d}"></i></span><small>${s}</small><small>${v}</small></div>`).join('')}
+</div></div>`,
+  pool: () => `
+<div class="phone" aria-hidden="true"><div class="scr">
+  <div class="scr-h"><b>Бассейн 1</b><span><i class="dot"></i> на связи</span></div>
+  <div class="scr-card"><small>Вода</small><div class="scr-big">28,1<small> °C</small></div><small>нагрев по расписанию</small></div>
+  <div class="scr-2">
+    <div class="scr-card"><small>pH</small><b>7,2</b></div>
+    <div class="scr-card"><small>Redox</small><b>705<small> мВ</small></b></div>
   </div>
-  <figcaption>Экран показан условно</figcaption>
-</figure>`;
+  <div class="scr-card">
+    ${[['Фильтрация', 'авто', true], ['Нагрев', 'до 28 °C', true], ['Противоток', 'выключен', false], ['Сауна', 'канал 1', false]]
+      .map(([n, s, on]) => `<div class="scr-row"><span>${n}<small>${s}</small></span><i class="tg${on ? ' on' : ''}"></i></div>`).join('')}
+  </div>
+</div></div>`,
+  alarm: () => `
+<div class="phone" aria-hidden="true"><div class="scr">
+  <div class="scr-h"><b>Бассейн 2</b><span>02:14</span></div>
+  <div class="scr-alarm"><b><i class="dot dot--alarm"></i> Вода в техпомещении</b>Сработал поплавок на полу. Дренажный насос включён.</div>
+  <div class="scr-card">
+    <div class="scr-row"><span>Дренажный насос<small>работает 4 мин</small></span><i class="tg on"></i></div>
+    <div class="scr-row"><span>Фильтрация<small>остановлена</small></span><i class="tg"></i></div>
+    <div class="scr-row"><span>Нагрев<small>остановлен</small></span><i class="tg"></i></div>
+  </div>
+  <div class="scr-card"><small>Уведомление ушло</small><p>в приложение и на почту</p></div>
+  <div class="scr-btn">Позвонить владельцу</div>
+</div></div>`,
+};
+
+// ---------- вопросы ----------
+export const faq = (items) => `<div class="faq">${items.map(([q, a]) => `<details><summary>${q}</summary><div class="faq-a"><p>${a}</p></div></details>`).join('')}</div>`;
 
 // ---------- форма заявки ----------
-export const leadForm = ({ title = 'Запросить цену', lead = 'Расскажите про объект: какой бассейн и что нужно автоматизировать. Ответим и пришлём расчёт.', owner = false } = {}) => `
-<section class="section section--dark" id="zayavka">
-  <div class="container form-grid">
-    <div class="form-intro">
-      ${eyebrow('Заявка')}
+const seg = (name, opts, checked = 0) =>
+  `<div class="seg">${opts.map((o, i) => `<label><input type="radio" name="${name}" value="${o}"${i === checked ? ' checked' : ''}><span>${o}</span></label>`).join('')}</div>`;
+const chips = (name, opts, type = 'checkbox') =>
+  `<div class="chips">${opts.map((o) => `<label><input type="${type}" name="${name}" value="${o}"><span>${o}</span></label>`).join('')}</div>`;
+
+export const leadForm = ({ owner = false, tone = 'tile', lbl = 'Заявка', title, lead } = {}) => {
+  title ??= owner ? 'Расскажите про ваш бассейн' : 'Пришлите параметры объекта';
+  lead ??= owner
+    ? 'Подскажем, какой блок подойдёт и во что он обойдётся.'
+    : 'Ответим, какой блок подойдёт, и пришлём расчёт [[в течение рабочего дня]].';
+  const fields = owner
+    ? `
+      <label class="f"><span>Имя</span><input name="name" autocomplete="name" required></label>
+      <label class="f"><span>Телефон</span><input name="contact" type="tel" autocomplete="tel" inputmode="tel" required></label>
+      <label class="f"><span>Город</span><input name="city" autocomplete="address-level2"></label>
+      <label class="f"><span>Объём бассейна, м³ <em>если знаете</em></span><input name="volume" inputmode="decimal"></label>
+      <fieldset class="f wide"><legend>Есть подрядчик по бассейну?</legend>${seg('contractor', ['Есть', 'Нет', 'Не знаю'])}</fieldset>
+      <fieldset class="f wide"><legend>Что хотите</legend>${chips('want', ['Тёплая вода по расписанию', 'Химия без замеров', 'Долив', 'Управление с телефона'])}</fieldset>`
+    : `
+      <label class="f"><span>Имя</span><input name="name" autocomplete="name" required></label>
+      <label class="f"><span>Телефон или почта</span><input name="contact" autocomplete="tel" required></label>
+      <fieldset class="f wide"><legend>Кто вы</legend>${seg('role', ['Строю и монтирую бассейны', 'Обслуживаю бассейны', 'У меня свой бассейн'])}</fieldset>
+      <label class="f"><span>Объём бассейна, м³</span><input name="volume" inputmode="decimal"></label>
+      <fieldset class="f"><legend>Тип</legend>${chips('type', ['Скиммерный', 'Переливной', 'Пока не знаю'], 'radio')}</fieldset>
+      <fieldset class="f wide"><legend>Что автоматизировать</legend>${chips('want', ['Фильтрация и нагрев', 'Долив', 'Химия', 'Аттракционы', 'Управление с телефона'])}</fieldset>`;
+  return `
+<section class="section section--${tone}" id="zayavka">
+  <div class="container form-wrap">
+    <div class="form-side">
+      ${label(lbl)}
       <h2>${title}</h2>
       <p class="lead">${lead}</p>
-      <ul class="contact-list">
-        <li><span>Почта</span><a href="mailto:${cfg.email}">[[${cfg.email}]]</a></li>
-        <li><span>Телефон</span><a href="tel:${cfg.phoneHref}">[[${cfg.phone}]]</a></li>
-        ${cfg.telegram ? `<li><span>Telegram</span><a href="${cfg.telegram}" target="_blank" rel="noopener" data-goal="tg">Написать</a></li>` : '<li><span>Мессенджеры</span>[[Telegram, WhatsApp]]</li>'}
-      </ul>
+      <a class="contact-big" href="tel:${cfg.phoneHref}" data-goal="phone">[[${cfg.phone}]]</a>
+      <a class="contact-line" href="mailto:${cfg.email}">[[${cfg.email}]]</a>
+      <p class="muted">Удобнее в мессенджере?</p>
+      <div class="messengers">${cfg.telegram ? `<a class="btn btn--s btn--ghost" href="${cfg.telegram}" target="_blank" rel="noopener" data-goal="tg">Telegram</a>` : badge('[[Telegram]]', 'line')}${cfg.whatsapp ? `<a class="btn btn--s btn--ghost" href="https://wa.me/${cfg.whatsapp}" target="_blank" rel="noopener" data-goal="wa">WhatsApp</a>` : badge('[[WhatsApp]]', 'line')}${badge('[[Max]]', 'line')}</div>
     </div>
-    <form class="lead-form" data-endpoint="${cfg.formEndpoint}" data-email="${cfg.email}" novalidate>
-      <label>Имя<input name="name" autocomplete="name" required></label>
-      <label>Телефон или почта<input name="contact" autocomplete="tel" required></label>
-      <label>Кто вы
-        <select name="role">
-          ${(owner ? ['Владелец бассейна', 'Строю бассейны', 'Монтирую оборудование', 'Обслуживаю бассейны', 'Другое'] : ['Строю бассейны', 'Монтирую оборудование', 'Обслуживаю бассейны', 'Владелец бассейна', 'Другое']).map((o) => `<option>${o}</option>`).join('')}
-        </select>
-      </label>
-      <label><span>Объём бассейна, м³ <em>необязательно</em></span><input name="volume" inputmode="decimal"></label>
-      <label class="wide"><span>Комментарий <em>необязательно</em></span><textarea name="message" rows="3" placeholder="Например: переливной бассейн, нужна химия и управление с телефона"></textarea></label>
-      <label class="check wide"><input type="checkbox" name="consent" required> <span>Согласен на <a href="${u('/soglasie')}">обработку персональных данных</a> по <a href="${u('/politika')}">политике конфиденциальности</a></span></label>
-      <button class="btn btn--accent wide" type="submit">Отправить заявку</button>
+    <form class="lead-form" data-endpoint="${cfg.formEndpoint}" data-email="${cfg.email}" data-kind="${owner ? 'owner' : 'pro'}" novalidate>
+      ${fields}
+      <label class="f wide"><span>Комментарий <em>необязательно</em></span><textarea name="message" rows="3" placeholder="${owner ? 'Например: бассейн на улице, хотим, чтобы вода грелась к выходным' : 'Например: переливной, 120 м³, нужна химия и управление с телефона'}"></textarea></label>
+      <label class="consent wide"><input type="checkbox" name="consent" required><span>Согласен на <a href="${u('/soglasie')}">обработку персональных данных</a> по <a href="${u('/politika')}">политике конфиденциальности</a></span></label>
+      <button class="btn btn--l wide" type="submit">${owner ? 'Отправить' : 'Получить расчёт'}</button>
       <p class="form-status wide" role="status" aria-live="polite"></p>
     </form>
   </div>
 </section>`;
+};
 
 // ---------- шапка и подвал ----------
 const header = (path, hasForm) => `
-${cfg.preview ? '<div class="preview-bar">Черновик сайта. Жёлтым подсвечены заглушки</div>' : ''}
+${cfg.preview ? '<div class="preview-bar">Черновик сайта. <b>Жёлтым</b> отмечены места, где нужны данные от владельца</div>' : ''}
 <header class="header">
   <div class="container header-in">
-    <a class="logo" href="${u('/')}" aria-label="Aquaservice, на главную"><img src="${u('/assets/img/logo.svg')}" alt="" width="46" height="43"><span>Aquaservice<small>блоки управления бассейном</small></span></a>
+    <a class="logo" href="${u('/')}" aria-label="Aquaservice, на главную"><img class="logo-c" src="${u('/assets/img/logo.svg')}" alt="" width="43" height="40"><img class="logo-w" src="${u('/assets/img/logo-white.svg')}" alt="" width="43" height="40"><span>Aquaservice<small>блоки управления бассейном</small></span></a>
     <button class="burger" aria-label="Меню" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
     <nav class="nav" id="nav">
       ${NAV.map(([h, t]) => `<a href="${u(h)}"${path === h ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
-      <a class="btn btn--small" href="${hasForm ? '#zayavka' : u('/kontakty#zayavka')}">Запросить цену</a>
+      <a class="phone-link" href="tel:${cfg.phoneHref}">[[${cfg.phone}]]</a>
+      <a class="btn btn--s" href="${hasForm ? '#zayavka' : u('/kontakty') + '#zayavka'}">Запросить цену</a>
     </nav>
   </div>
 </header>`;
 
-const footer = () => `
+const footer = (hasForm) => `
 <footer class="footer">
+  <div class="footer-wave" aria-hidden="true"><svg viewBox="0 0 1560 16" preserveAspectRatio="none"><path d="M0 8${Array.from({ length: 26 }, () => ' q15 -7 30 0 t30 0').join('')} V16 H0z" fill="currentColor"/></svg></div>
   <div class="container footer-in">
     <div class="footer-brand">
-      <img src="${u('/assets/img/logo-white.svg')}" alt="Aquaservice" width="64" height="60">
-      <p>Блоки управления бассейном. Сделали для своих объектов, теперь продаём строителям и монтажникам.</p>
+      <img src="${u('/assets/img/logo.svg')}" alt="Aquaservice" width="77" height="72">
+      <p>Блоки управления бассейном. Собственная разработка на российском оборудовании.</p>
     </div>
-    <nav class="footer-nav">
-      ${NAV.map(([h, t]) => `<a href="${u(h)}">${t}</a>`).join('')}
-    </nav>
+    <div class="footer-col">
+      <h4>Продукт</h4>
+      <a href="${u('/bloki')}">Блоки</a><a href="${u('/vladelcam')}">Владельцам</a><a href="${u('/obekty')}">Объекты</a>
+    </div>
+    <div class="footer-col">
+      <h4>Компания</h4>
+      <a href="${u('/dokumenty')}">Документы</a><a href="${u('/kontakty')}">Контакты</a>
+    </div>
     <div class="footer-contacts">
-      <a href="tel:${cfg.phoneHref}">[[${cfg.phone}]]</a>
+      <h4>Связаться</h4>
+      <a class="contact-big" href="tel:${cfg.phoneHref}">[[${cfg.phone}]]</a>
       <a href="mailto:${cfg.email}">[[${cfg.email}]]</a>
-      <span>[[${cfg.address}]]</span>
+      <span class="muted">[[${cfg.address}]]</span><br>
+      <a class="btn" href="${hasForm ? '#zayavka' : u('/kontakty') + '#zayavka'}">Запросить цену</a>
     </div>
   </div>
   <div class="container footer-legal">
     <span>[[${cfg.legal.name}, ИНН ${cfg.legal.inn}, ОГРН ${cfg.legal.ogrn}]]</span>
-    <span><a href="${u('/politika')}">Политика конфиденциальности</a> · <a href="${u('/soglasie')}">Согласие на обработку данных</a></span>
+    <a href="${u('/politika')}">Политика конфиденциальности</a>
+    <a href="${u('/soglasie')}">Согласие на обработку данных</a>
     <span>© ${new Date().getFullYear()} ${cfg.company}</span>
   </div>
 </footer>`;
@@ -174,7 +212,13 @@ const orgLd = {
 const todos = (html) =>
   html.replace(/\[\[([\s\S]+?)\]\]/g, (_, t) => (cfg.preview ? `<span class="todo" title="Заглушка: заменить перед запуском">${t}</span>` : t));
 
-export function render({ path, title, description, body, ld = [], ogImage = '/assets/img/og.png', form = true }) {
+// неразрывный пробел после коротких слов в тексте (не в тегах, скриптах и стилях)
+const SHORT = /(^|[\s(«>])((?:[А-Яа-яЁё]{1,2}|без|для|над|под|при|про|или|что|как|это|все|наш|ваш|его|еды)) (?=[^\s<])/g;
+const nbsp = (html) =>
+  html.replace(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>)|([^<]+)/g, (m, tag, text) =>
+    tag ? tag : text.replace(SHORT, '$1$2\u00a0').replace(SHORT, '$1$2\u00a0').replace(/ (—|–) /g, '\u00a0$1 ').replace(/(\d) (?=(м³|°C|кВт|В|мВ|мес|модул|канал|м\b|₽))/g, '$1\u00a0'));
+
+export function render({ path, title, description, body, ld = [], ogImage = '/assets/img/og.png', form = true, bodyClass = '', scripts = '' }) {
   const canonical = abs(path === '/' ? '/' : path);
   const html = `<!doctype html>
 <html lang="ru">
@@ -187,33 +231,32 @@ ${cfg.preview ? '<meta name="robots" content="noindex, nofollow">' : ''}
 <link rel="canonical" href="${canonical}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Aquaservice">
+<meta property="og:locale" content="ru_RU">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:image" content="${abs(ogImage)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#102A83">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="${u('/favicon.ico')}" sizes="any">
 <link rel="icon" href="${u('/assets/img/logo.svg')}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${u('/apple-touch-icon.png')}">
-<link rel="preload" href="${u('/assets/fonts/oswald-cyrillic-600-normal.woff2')}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="${u('/assets/fonts/inter-cyrillic-400-normal.woff2')}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${u('/assets/fonts/geologica-cyrillic-wght-normal.woff2')}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${u('/assets/fonts/onest-cyrillic-wght-normal.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${u('/assets/css/site.css')}?v=__V__">
+<script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">${JSON.stringify([orgLd, ...ld])}</script>
 </head>
-<body${cfg.preview ? ' class="is-preview"' : ''}>
+<body class="${[cfg.preview ? 'is-preview' : '', bodyClass].filter(Boolean).join(' ')}">
 ${header(path, form)}
 <main>
 ${body}
 </main>
-${footer()}
-<dialog class="video-dialog" aria-label="Ролик">
-  <button class="video-close" aria-label="Закрыть">×</button>
-  <video controls playsinline preload="none" poster="${u('/assets/img/video-poster.webp')}"><source src="${u('/assets/video/aquaservice-promo.mp4')}" type="video/mp4"></video>
-</dialog>
+${footer(form)}
 <script src="${u('/assets/js/site.js')}?v=__V__" defer></script>
+${scripts}
 ${metrika()}
 </body>
 </html>`;
-  return todos(html);
+  return nbsp(todos(html));
 }
