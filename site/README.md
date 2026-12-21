@@ -16,6 +16,16 @@ BASE=/akvas node site/build.mjs      # если сайт открыт не из 
 - `src/pages/*.mjs` — страницы: главная, `/bloki`, `/obekty`, `/dokumenty`, `/kontakty`, политика, согласие, 404.
 - `src/layout.mjs` — шапка, подвал, форма, общий HTML.
 - `src/assets/` — стили, скрипт, шрифты (свои файлы), картинки.
+- `src/lab/` — служебные страницы 3D-модели (в сборку не идут): `block.html` для рендеров версий, `loop.html` для ролика.
+
+## Ролик PRO Cl на `/bloki`
+Снят из нашей 3D-модели, без генерации. Пересобрать после правок модели или панели:
+```
+node site/build.mjs
+node tools/render_loop.cjs /tmp/loop "v=pro-cl&d=95&dy=1.2" 240
+python3 tools/render_loop.py /tmp/loop site/src/assets/video/blok-pro-cl.mp4 site/src/assets/img/blok-pro-cl-loop.webp
+```
+Фон кадра снимается с самой страницы, поэтому ролик сливается с тёмной панелью.
 
 ## Заглушки
 Всё, чего ещё нет, записано как `[[текст]]`. В черновике подсвечено жёлтым, сборка считает их по страницам. Перед запуском в боевой сборке их должно быть 0.

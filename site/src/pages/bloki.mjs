@@ -47,7 +47,10 @@ const details = `
   <div class="container">
     ${TIERS.map((t, i) => {
       const b = BOX[t.id];
-      const media = `<div class="tier-scene rv-ph"${t.id === 'pro-cl' ? '' : ' data-glow'}><img src="${u(`/assets/img/${t.img[0]}.webp`)}" width="${t.img[1]}" height="${t.img[2]}" style="--w:${(t.img[1] / 835).toFixed(3)}" alt="${t.name}, сборка в боксе на ${t.box}" loading="lazy"></div>`;
+      // у старшей версии вместо картинки ролик из той же 3D-модели (tools/render_loop.cjs)
+      const media = t.id === 'pro-cl'
+        ? `<div class="tier-scene tier-scene--video rv-ph"><video autoplay muted loop playsinline preload="none" poster="${u('/assets/img/blok-pro-cl-loop.webp')}" aria-label="${t.name}, сборка в боксе на ${t.box}"><source src="${u('/assets/video/blok-pro-cl.mp4')}" type="video/mp4"></video></div>`
+        : `<div class="tier-scene rv-ph" data-glow><img src="${u(`/assets/img/${t.img[0]}.webp`)}" width="${t.img[1]}" height="${t.img[2]}" style="--w:${(t.img[1] / 835).toFixed(3)}" alt="${t.name}, сборка в боксе на ${t.box}" loading="lazy"></div>`;
       return `<article class="tier-detail${t.id === 'pro-cl' ? ' tier-detail--top panel" data-glow="off' : ''}" id="${t.id}">
         ${media}
         <div>

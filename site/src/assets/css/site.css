@@ -792,6 +792,8 @@ fieldset.f { border: 0; margin: 0; padding: 0; min-width: 0; }
 .tier-detail .tier-scene { margin: 0; aspect-ratio: 16 / 11; box-shadow: var(--card-shadow); }
 .tier-detail .tier-scene img { width: calc(var(--w, 1) * 86%); max-height: 78%; }
 .tier-detail--top .tier-scene { box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.tier-scene--video::before { display: none; }
+.tier-scene--video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tier-detail--top .box-list li { border-top-color: rgba(255,255,255,.14); }
 .tier-detail--top .box-list li::before { background: #8FB5FF; }
 .tier-detail--top .box-list li.plus::before { background: #fff; }
