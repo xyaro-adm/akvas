@@ -3,15 +3,15 @@ import { label, leadForm } from '../layout.mjs';
 
 export default {
   path: '/kontakty',
-  title: 'Контакты · Aquaservice, блоки управления бассейном',
-  description: 'Телефон, почта и реквизиты. Подберём блок управления под ваш бассейн и пришлём расчёт.',
+  title: 'Контакты · Aquaservice, контроллер для бассейна',
+  description: 'Телефон, почта и реквизиты Aquaservice. Подберём контроллер под объект и пришлём расчёт, отгрузка из Липецка в любой регион.',
   ld: [{ '@context': 'https://schema.org', '@type': 'ContactPage', name: 'Контакты Aquaservice', url: cfg.siteUrl + '/kontakty' }],
   body: `
 <section class="page-hero">
   <div class="container">
     ${label('Контакты')}
     <h1 data-glow="soft">Свяжитесь с нами</h1>
-    <p class="lead">Подберём блок под объект и пришлём расчёт.</p>
+    <p class="lead">Подберём версию и опции под объект и пришлём расчёт. Контроллер со склада отгружаем сразу, из Липецка в любой регион.</p>
   </div>
 </section>
 <section class="section">

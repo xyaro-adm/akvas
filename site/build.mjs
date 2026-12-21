@@ -10,7 +10,6 @@ import cfg from './src/config.mjs';
 import { render } from './src/layout.mjs';
 import index from './src/pages/index.mjs';
 import bloki from './src/pages/bloki.mjs';
-import vladelcam from './src/pages/vladelcam.mjs';
 import obekty from './src/pages/obekty.mjs';
 import dokumenty from './src/pages/dokumenty.mjs';
 import kontakty from './src/pages/kontakty.mjs';
@@ -19,7 +18,7 @@ import { politika, soglasie, notFound } from './src/pages/legal.mjs';
 const root = dirname(fileURLToPath(import.meta.url));
 const src = join(root, 'src');
 const dist = process.env.OUT || join(root, 'dist'); // OUT=папка: собрать в другое место
-const pages = [index, bloki, vladelcam, obekty, dokumenty, kontakty, politika, soglasie, notFound];
+const pages = [index, bloki, obekty, dokumenty, kontakty, politika, soglasie, notFound];
 
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
@@ -31,7 +30,7 @@ const hash = createHash('md5');
 for (const f of ['assets/css/site.css', 'assets/js/site.js', 'assets/js/scene.js', 'assets/js/block3d.js']) hash.update(readFileSync(join(src, f)));
 const v = hash.digest('hex').slice(0, 8);
 
-// REL=1: /bloki#max → ../bloki/index.html#max, /assets/x.css → ../assets/x.css
+// REL=1: /bloki#pro → ../bloki/index.html#pro, /assets/x.css → ../assets/x.css
 const relative = (html, path) => {
   const up = path === '/' || path === '/404' ? '' : '../'.repeat(path.split('/').length - 1);
   return html.replace(/(href|src|poster)="\/([^"]*)"/g, (_, attr, t) => {

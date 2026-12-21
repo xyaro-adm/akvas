@@ -201,7 +201,7 @@
       iRail.scrollTo({ left: (max * k) / (iSteps.length - 1), behavior: reduce ? 'auto' : 'smooth' });
     }));
     const setRail = () => {
-      if (mob.matches) { iRail.setAttribute('tabindex', '0'); iRail.setAttribute('role', 'region'); iRail.setAttribute('aria-label', 'Что в коробке: листайте вбок'); }
+      if (mob.matches) { iRail.setAttribute('tabindex', '0'); iRail.setAttribute('role', 'region'); iRail.setAttribute('aria-label', 'Пример сборки: листайте вбок'); }
       else ['tabindex', 'role', 'aria-label'].forEach((a) => iRail.removeAttribute(a));
     };
     mob.addEventListener('change', () => { setRail(); measureRail(); iCur = -1; onInsideRail(); onScrollParts(); });
@@ -297,7 +297,8 @@
   let fabFrame = () => {};
   if (fab) {
     const fbtn = $('.fab-btn', fab), panel = $('.fab-panel', fab);
-    const guard = [...$$('.lead-form > *'), ...$$('.btn, .ba-tag, .link-arrow').filter((b) => !b.closest('.fab, .header, .lead-form'))];
+    // ещё уступает колонке PRO Cl в таблице сравнения, чтобы не закрывать её
+    const guard = [...$$('.lead-form > *'), ...$$('.btn, .ba-tag, .link-arrow').filter((b) => !b.closest('.fab, .header, .lead-form')), ...$$('.cmp td, .cmp thead th:not(:first-child)')];
     const firstBtns = $$('main > section:first-of-type :is(.btn, .trio > a)');
     let kbd = false, typing = false;
     const set = (open, back) => {
@@ -346,6 +347,15 @@
     // мягкое появление после загрузки
     setTimeout(() => fab.classList.add('is-ready'), reduce ? 0 : 500);
   }
+
+  // ---------- таблица сравнения на телефоне листается вбок: затухание у правого края гаснет в конце ----------
+  $$('[data-cmp]').forEach((card) => {
+    const x = $('.cmp-x', card);
+    const upd = () => { card.classList.toggle('is-end', x.scrollWidth - x.clientWidth - x.scrollLeft < 4); fabFrame(); };
+    x.addEventListener('scroll', upd, { passive: true });
+    addEventListener('resize', upd);
+    upd();
+  });
 
   // ---------- ленты на телефоне: карточки листаются вбок, полоски под ними показывают, где вы ----------
   $$('[data-rail]').forEach((rail) => {
@@ -430,11 +440,20 @@
     });
   });
 
-  // ---------- кнопка у блока отмечает его в форме ----------
-  $$('[data-tier]').forEach((a) =>
+  // ---------- кнопка у версии отмечает её в форме, кнопка способа покупки отмечает «Что нужно» ----------
+  ['tier', 'buy'].forEach((name) =>
+    $$(`[data-${name}]`).forEach((a) =>
+      a.addEventListener('click', () => {
+        const r = $(`.lead-form input[name="${name}"][value="${a.dataset[name]}"]`);
+        if (r) r.checked = true;
+      })
+    )
+  );
+  // «Получить условия»: к форме, курсор в поле «Организация»
+  $$('[data-org]').forEach((a) =>
     a.addEventListener('click', () => {
-      const r = $(`.lead-form input[name="tier"][value="${a.dataset.tier}"]`);
-      if (r) r.checked = true;
+      const f = $('.lead-form input[name="org"]');
+      if (f) setTimeout(() => f.focus({ preventScroll: true }), 60);
     })
   );
 
@@ -478,7 +497,7 @@
           status.classList.add('err');
         }
       } else {
-        const names = { name: 'Имя', contact: 'Контакт', role: 'Кто', city: 'Город', volume: 'Объём, м³', type: 'Тип', contractor: 'Подрядчик', tier: 'Блок', opts: 'Опции', message: 'Комментарий', page: 'Страница' };
+        const names = { name: 'Имя', contact: 'Контакт', org: 'Организация', city: 'Город', buy: 'Что нужно', tier: 'Версия', opts: 'Опции', message: 'Об объекте', page: 'Страница' };
         const body = Object.entries(data).map(([k, v]) => `${names[k] || k}: ${v}`).join('\n');
         location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Заявка с сайта Aquaservice')}&body=${encodeURIComponent(body)}`;
         done();

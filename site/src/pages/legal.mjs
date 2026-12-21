@@ -77,8 +77,8 @@ export const notFound = {
   <div class="container">
     ${label('Ошибка 404')}
     <h1 data-glow="soft">Такой страницы нет</h1>
-    <p class="lead">Возможно, она переехала. Начните с главной или посмотрите блоки.</p>
-    <div class="btn-row"><a class="btn btn--l" href="${u('/')}">На главную</a><a class="btn btn--l btn--ghost" href="${u('/bloki')}">Блоки</a></div>
+    <p class="lead">Возможно, она переехала. Начните с главной или посмотрите версии.</p>
+    <div class="btn-row"><a class="btn btn--l" href="${u('/')}">На главную</a><a class="btn btn--l btn--ghost" href="${u('/bloki')}">Версии</a></div>
   </div>
 </section>`,
 };

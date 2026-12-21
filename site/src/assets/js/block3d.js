@@ -7,12 +7,19 @@ import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 const M = 1.75; // ширина одного модуля DIN, см
 const PX = 90;  // пикселей текстуры на сантиметр
 
-// состав блоков: [тип, ширина в модулях]
+// состав версий: [тип, ширина в модулях, 1 — модуль, который добавляет эта версия]. Бокс 12 или 18 модулей,
+// свободное место на рейке закрыто заглушкой (blank). Состав по спискам на /bloki:
+// базовая — контроллер и одно промежуточное реле; Plus — второе реле; PRO — модули pH и Redox и блок питания 24 В;
+// PRO Cl — PRO и блок питания 12 В для датчика хлора (cl); сам датчик стоит на трубе, в боксе его нет.
+// Модуль связи (gsm) — опция к любой версии, на всех картинках он одинаковый.
 const LAYOUTS = {
-  basic: [['ctrl', 7], ['gsm', 3], ['relay', 1], ['relay', 1]],
-  plus: [['ctrl', 7], ['gsm', 3], ['relay', 1], ['relay', 1]],
-  max: [['ctrl', 7], ['gsm', 3], ['ph', 2], ['rx', 2], ['psu', 2], ['relay', 1], ['relay', 1]],
+  aquaservice: [['ctrl', 7], ['gsm', 3], ['relay', 1], ['blank', 1]],
+  plus: [['ctrl', 7], ['gsm', 3], ['relay', 1], ['relay', 1, 1]],
+  pro: [['ctrl', 7], ['gsm', 3], ['ph', 2, 1], ['rx', 2, 1], ['psu', 1, 1], ['relay', 1], ['relay', 1], ['blank', 1]],
+  'pro-cl': [['ctrl', 7], ['gsm', 3], ['ph', 2], ['rx', 2], ['psu', 1], ['cl', 1, 1], ['relay', 1], ['relay', 1]],
 };
+// плашка на корпусе; у базовой версии её нет, слово AQUASERVICE уже стоит у логотипа
+const TAGS = { plus: 'PLUS', pro: 'PRO', 'pro-cl': 'PRO Cl' };
 
 const C = {
   shell: 0xeef1f5,
@@ -103,16 +110,18 @@ function frontCtrl(font, line1, line2) {
   return { map, emit, w, h };
 }
 
-function frontSimple(mods, font, kind) {
+// accent: модуль, который добавляет версия, — фасад фирменного синего цвета, чтобы разница версий читалась на картинке
+function frontSimple(mods, font, kind, accent = false) {
   const w = mods * M, h = 4.5;
   const leds = [];
+  const ink = accent ? '#ffffff' : '#2c3340';
   const map = canvasTex(w, h, (g) => {
-    g.fillStyle = '#e4e7ec';
+    g.fillStyle = accent ? C.navy : '#e4e7ec';
     g.fillRect(0, 0, w, h);
-    g.fillStyle = '#c9ced6';
+    g.fillStyle = accent ? 'rgba(255,255,255,.22)' : '#c9ced6';
     g.fillRect(0, 0, w, 0.08);
     g.fillRect(0, h - 0.08, w, 0.08);
-    g.fillStyle = '#2c3340';
+    g.fillStyle = ink;
     g.textAlign = 'center';
     if (kind === 'gsm') {
       g.font = `700 0.5px ${font}`;
@@ -123,15 +132,15 @@ function frontSimple(mods, font, kind) {
     } else if (kind === 'relay') {
       g.font = `700 0.34px ${font}`;
       g.fillText('K', w / 2, 1.3);
-      g.fillStyle = '#c7ccd4';
+      g.fillStyle = accent ? 'rgba(255,255,255,.22)' : '#c7ccd4';
       rr(g, 0.4, 2.2, w - 0.8, 1.4, 0.1);
       g.fill();
       leds.push([w / 2, 1.75]);
     } else {
-      const t = { ph: 'pH', rx: 'Rx', psu: '24V' }[kind];
+      const t = { ph: 'pH', rx: 'Rx', psu: '24V', cl: '12V' }[kind];
       g.font = `700 0.7px ${font}`;
       g.fillText(t, w / 2, 1.9);
-      g.fillStyle = '#1f2430';
+      g.fillStyle = accent ? '#0a1a55' : '#1f2430';
       g.beginPath();
       g.arc(w / 2, 3.2, 0.42, 0, 7);
       g.fill();
@@ -203,22 +212,25 @@ function stripTex(wcm, font, variant, logo) {
     g.font = `700 0.52px ${font}`;
     g.letterSpacing = '0.03px';
     g.fillText('AQUASERVICE', 2.3, 1.28);
-    g.letterSpacing = '0.06px';
-    g.font = `600 0.42px ${font}`;
-    const v = variant.toUpperCase();
-    const tw = g.measureText(v).width + 0.7;
+    const v = TAGS[variant];
+    if (!v) return;
+    // плашка крупнее надписи у логотипа: название версии должно читаться и на маленькой картинке,
+    // в том числе строчная l с хвостиком в «PRO Cl»
+    g.letterSpacing = '0.05px';
+    g.font = `600 0.62px ${font}`;
+    const tw = g.measureText(v).width + 0.9;
     g.strokeStyle = C.navy;
-    g.lineWidth = 0.05;
-    rr(g, wcm - 0.7 - tw, 0.7, tw, 0.8, 0.4);
+    g.lineWidth = 0.07;
+    rr(g, wcm - 0.7 - tw, 0.5, tw, 1.15, 0.575);
     g.stroke();
     g.textAlign = 'center';
-    g.fillText(v, wcm - 0.7 - tw / 2, 1.27);
+    g.fillText(v, wcm - 0.7 - tw / 2, 1.3);
   });
 }
 
 // ---------- сборка модели ----------
-export async function buildBlock({ variant = 'basic', font = 'sans-serif', logoUrl, lcd = ['AQUA SERVICE', 'pH 7.2  28.0°C'] } = {}) {
-  const layout = LAYOUTS[variant] || LAYOUTS.basic;
+export async function buildBlock({ variant = 'aquaservice', font = 'sans-serif', logoUrl, lcd = ['AQUA SERVICE', 'pH 7.2  28.0°C'], accent = false } = {}) {
+  const layout = LAYOUTS[variant] || LAYOUTS.aquaservice;
   const n = layout.reduce((s, [, m]) => s + m, 0);
   const W = n * M + 4.2, H = 21, D = 6.3;
   const logo = logoUrl ? await logoImage(logoUrl) : null;
@@ -249,13 +261,15 @@ export async function buildBlock({ variant = 'basic', font = 'sans-serif', logoU
   const modsG = new THREE.Group();
   let x = -(n * M) / 2;
   const z0 = 1.35; // задняя плоскость модулей
-  layout.forEach(([kind, m], idx) => {
+  const blanks = []; // свободные места на рейке: [левый край, правый край]
+  layout.forEach(([kind, m, added], idx) => {
+    if (kind === 'blank') { blanks.push([x - 0.03, x + m * M + 0.2]); x += m * M; return; }
     const w = m * M - 0.06;
     const g = new THREE.Group();
     const body = new THREE.Mesh(new RoundedBoxGeometry(w, 9, 4.4, 2, 0.12), modMat);
     body.position.z = z0 + 2.2;
     g.add(body);
-    const f = kind === 'ctrl' ? frontCtrl(font, ...lcd) : frontSimple(m, font, kind);
+    const f = kind === 'ctrl' ? frontCtrl(font, ...lcd) : frontSimple(m, font, kind, accent && !!added);
     const frontMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: f.map, emissiveMap: f.emit, emissive: 0xffffff, emissiveIntensity: 1.1, roughness: kind === 'ctrl' ? 0.35 : 0.55 });
     const sideMat = kind === 'ctrl' ? new THREE.MeshStandardMaterial({ color: 0x30353f, roughness: 0.4 }) : modMat;
     const front = new THREE.Mesh(new RoundedBoxGeometry(w, 4.5, 1.4, 2, 0.1), [sideMat, sideMat, sideMat, sideMat, frontMat, sideMat]);
@@ -308,6 +322,8 @@ export async function buildBlock({ variant = 'basic', font = 'sans-serif', logoU
   const side = (cw - slotW) / 2;
   piece(side, slotH + 0.2, -slotW / 2 - side / 2, 0);
   piece(side, slotH + 0.2, slotW / 2 + side / 2, 0);
+  // заглушка свободного места: прорезь закрыта вровень с крышкой
+  blanks.forEach(([l, r]) => piece(r - l, slotH + 0.2, (l + r) / 2, 0));
   // фирменная планка над прорезью
   const strip = new THREE.Mesh(new THREE.PlaneGeometry(cw - 1, 2.2), new THREE.MeshStandardMaterial({ map: stripTex(cw - 1, font, variant, logo), transparent: true, roughness: 0.4 }));
   strip.position.set(0, slotH / 2 + 2.3, D + ct + 0.01);

@@ -1,4 +1,4 @@
-// Живые 3D-сцены главной: блок Max на первом экране и разбор «что внутри».
+// Живые 3D-сцены главной: старшая версия PRO Cl на первом экране и в разборе «пример сборки».
 // Если WebGL нет, пользователь просит меньше движения или экономит трафик, остаются картинки-постеры.
 import { buildBlock, setExplode, createStage } from './block3d.js';
 
@@ -23,8 +23,9 @@ function ghost(g, o) {
 }
 const lerp = (a, b, k) => a + (b - a) * k;
 
-const fontReady = document.fonts.load('600 20px "Inter Tight"').catch(() => {});
-const makeBlock = async () => { await fontReady; return buildBlock({ variant: 'max', font: '"Inter Tight"', logoUrl: base + 'img/logo-white.svg' }); };
+// с текстом, чтобы подгрузилась и отдельная гарнитура для строчной l («PRO Cl» на плашке)
+const fontReady = document.fonts.load('600 20px "Inter Tight"', 'AQUASERVICE PRO Cl').catch(() => {});
+const makeBlock = async () => { await fontReady; return buildBlock({ variant: 'pro-cl', font: '"Inter Tight"', logoUrl: base + 'img/logo-white.svg' }); };
 
 // рендер только пока сцена на экране и вкладка открыта
 function loop(el, frame) {

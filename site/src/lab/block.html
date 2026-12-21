@@ -1,14 +1,15 @@
 <!doctype html><html><head><meta charset="utf-8">
 <style>
-@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(../assets/fonts/inter-tight-latin-wght-normal.woff2)}
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(../assets/fonts/inter-tight-latin-wght-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(../assets/fonts/inter-tight-l-wght-normal.woff2);unicode-range:U+006C}
 html,body{margin:0;height:100%;background:#eef2f7}html.tr,html.tr body{background:transparent!important}canvas{width:100vw;height:100vh;display:block}
 </style></head><body><canvas id="c"></canvas>
 <script type="module">
 import { buildBlock, setExplode, createStage } from '../assets/js/block3d.js';
 const q = new URLSearchParams(location.search); if (q.get('bg') === 'none') document.documentElement.className = 'tr'; else if (q.get('bg')) document.body.style.background = '#' + q.get('bg');
-await document.fonts.load('600 20px "Inter Tight"');
+await document.fonts.load('600 20px "Inter Tight"', 'AQUASERVICE PRO Cl');
 const st = createStage(document.getElementById('c'), { shadow: q.get('sh') !== '0' });
-const block = await buildBlock({ variant: q.get('v') || 'basic', font: '"Inter Tight"', logoUrl: '../assets/img/logo-white.svg' });
+const block = await buildBlock({ variant: q.get('v') || 'aquaservice', font: '"Inter Tight"', logoUrl: '../assets/img/logo-white.svg', accent: q.get('acc') === '1' });
 st.scene.add(block);
 const { W, H } = block.userData;
 setExplode(block, +(q.get('e') || 0), +(q.get('o') || 0));

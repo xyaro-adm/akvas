@@ -1,11 +1,11 @@
 import cfg from './config.mjs';
+import { TIERS, BUY } from './data.mjs';
 
 export const u = (p = '/') => (cfg.base + p).replace(/\/{2,}/g, '/') || '/';
 export const abs = (p = '/') => cfg.siteUrl + p;
 
 export const NAV = [
-  ['/bloki', 'Блоки'],
-  ['/vladelcam', 'Владельцам'],
+  ['/bloki', 'Версии'],
   ['/obekty', 'Объекты'],
   ['/dokumenty', 'Документы'],
   ['/kontakty', 'Контакты'],
@@ -23,27 +23,22 @@ export const arr = (dir = 'right') =>
 
 export const label = (t) => `<p class="label">${t}</p>`;
 export const badge = (t, mod = '') => `<span class="badge${mod ? ' badge--' + mod : ''}">${t}</span>`;
+// бейджи версий: «Во всех версиях» только если есть каждая; значение вида [[PRO?]] — жёлтая заглушка
 export const tiers = (on) =>
-  on.length === 3
-    ? '<span class="tiers"><span class="badge badge--water">Во всех блоках</span></span>'
-    : `<span class="tiers">${['Basic', 'Plus', 'Max'].map((t) => `<span class="badge${on.includes(t) ? ' badge--water' : ' off'}">${t}</span>`).join('')}</span>`;
+  TIERS.every((t) => on.includes(t.abbr))
+    ? '<span class="tiers"><span class="badge badge--water">Во всех версиях</span></span>'
+    : `<span class="tiers">${TIERS.map(({ abbr }) =>
+        on.includes(abbr) ? badge(abbr, 'water') : on.includes(`[[${abbr}?]]`) ? badge(`[[${abbr}?]]`, 'line') : `<span class="badge off">${abbr}</span>`).join('')}</span>`;
 
 // фото: имя → [большая ширина, малая ширина, ширина/высота]
 const PH = {
-  'blok-max': [1100, 640, 1100 / 1375],
-  'dom-zima': [1920, 960, 16 / 9],
-  leto: [1600, 800, 16 / 9],
   montazhnik: [1000, 600, 0.8],
   municipal: [1600, 800, 16 / 9],
-  nasos: [1000, 600, 0.8],
-  perelivnoy: [1600, 800, 16 / 9],
   ruki: [1000, 600, 0.8],
   'shchit-bylo': [1600, 800, 16 / 9],
   'shchit-stalo': [1600, 800, 16 / 9],
   skhema: [2000, 1000, 16 / 9],
   'vladelec-zima': [1100, 640, 0.8],
-  voda: [1920, 960, 16 / 9],
-  zatoplenie: [1600, 800, 16 / 9],
 };
 export const img = (name, alt, { sizes = '100vw', cls = '', eager = false } = {}) => {
   const [big, small, r] = PH[name];
@@ -100,55 +95,31 @@ export const screens = {
 </div></div>`,
 };
 
+// ---------- как купить: три карточки-ссылки в заявку, кнопка отмечает способ в поле «Что нужно» ----------
+export const buyRow = () => `<div class="buy">
+      ${label('Как купить')}
+      <div class="docs" data-rail>${BUY.map(([h, p, b]) => `<a class="doc" href="#zayavka" data-buy="${h}"><h3>${h}</h3><p>${p}</p><span class="link-arrow link-arrow--brand">${b} ${arr()}</span></a>`).join('')}</div>
+    </div>`;
+
 // ---------- вопросы ----------
 export const faq = (items) => `<div class="faq">${items.map(([q, a]) => `<details><summary>${q}</summary><div class="faq-a"><p>${a}</p></div></details>`).join('')}</div>`;
 
 // ---------- форма заявки ----------
-const seg = (name, opts, checked = 0) =>
-  `<div class="seg">${opts.map((o, i) => `<label><input type="radio" name="${name}" value="${o}"${i === checked ? ' checked' : ''}><span>${o}</span></label>`).join('')}</div>`;
 const chips = (name, opts, type = 'checkbox') =>
   `<div class="chips">${opts.map((o) => `<label><input type="${type}" name="${name}" value="${o}"><span>${o}</span></label>`).join('')}</div>`;
 
 // опора под контактами формы: только факты, которые уже есть на сайте
 const ico = {
   prog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5"/><path d="M9 2.5v2.5M15 2.5v2.5M9 19v2.5M15 19v2.5M2.5 9H5M2.5 15H5M19 9h2.5M19 15h2.5M9.5 12.2l1.7 1.7 3.4-3.6"/></svg>',
-  box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>',
   tool: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5"/><path d="M14.5 6.5 17 4l3 3-2.5 2.5"/></svg>',
-  time: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
 };
-const trust = (owner) => `<ul class="trust" data-glow>
-        <li><i>12</i><b>месяцев</b><span>гарантия на блок</span></li>
-        ${owner
-          ? `<li><i class="ico">${ico.tool}</i><b>Ставит и настраивает мастер</b><span>Обычно тот подрядчик, который строил или обслуживает ваш бассейн</span></li>
-        <li><i class="ico">${ico.time}</i><b>[[Ответим в течение рабочего дня]]</b></li>`
-          : `<li><i class="ico">${ico.prog}</i><b>Программа уже в блоке</b><span>На объекте вы задаёте режимы и расписания в меню</span></li>
-        <li><i class="ico">${ico.box}</i><b>Собранный блок</b><span>Схема подключения и инструкция</span></li>`}
+const trust = `<ul class="trust" data-glow>
+        <li><i>12</i><b>месяцев</b><span>гарантия на контроллер</span></li>
+        <li><i class="ico">${ico.prog}</i><b>Программа уже в контроллере</b><span>На объекте вы задаёте режимы и расписания в меню</span></li>
+        <li><i class="ico">${ico.tool}</i><b>Скидки монтажным и строительным организациям</b><span>Полная техподдержка и обучение подключению</span></li>
       </ul>`;
 
-export const leadForm = ({ owner = false, tone = 'tile', lbl = 'Заявка', title, lead } = {}) => {
-  title ??= owner ? 'Расскажите про ваш бассейн' : 'Пришлите параметры объекта';
-  lead ??= owner
-    ? 'Подскажем, какой блок подойдёт и во что он обойдётся.'
-    : 'Ответим, какой блок подойдёт, и пришлём расчёт [[в течение рабочего дня]].';
-  const pick = `
-      <fieldset class="f wide"><legend>Какой блок интересует</legend>${chips('tier', ['Basic', 'Plus', 'Max', 'Пока не знаю'], 'radio')}</fieldset>
-      <fieldset class="f wide"><legend>Опции</legend>${chips('opts', ['Модуль связи', 'Панель 7″', 'Электроды и насосы дозации'])}</fieldset>`;
-  const fields = owner
-    ? `
-      <label class="f"><span>Имя</span><input name="name" autocomplete="name" required></label>
-      <label class="f"><span>Телефон</span><input name="contact" type="tel" autocomplete="tel" inputmode="tel" required></label>
-      <label class="f"><span>Город</span><input name="city" autocomplete="address-level2"></label>
-      <label class="f"><span>Объём бассейна, м³ <em>если знаете</em></span><input name="volume" inputmode="decimal"></label>
-      <fieldset class="f wide"><legend>Есть подрядчик по бассейну?</legend>${seg('contractor', ['Есть', 'Нет', 'Не знаю'])}</fieldset>
-      ${pick}`
-    : `
-      <label class="f"><span>Имя</span><input name="name" autocomplete="name" required></label>
-      <label class="f"><span>Телефон или почта</span><input name="contact" autocomplete="tel" required></label>
-      <fieldset class="f wide"><legend>Кто вы</legend>${seg('role', ['Строю бассейны', 'Обслуживаю', 'Свой бассейн'])}</fieldset>
-      <label class="f"><span>Объём бассейна, м³</span><input name="volume" inputmode="decimal"></label>
-      <fieldset class="f"><legend>Тип</legend>${chips('type', ['Скиммерный', 'Переливной', 'Не знаю'], 'radio')}</fieldset>
-      ${pick}`;
-  return `
+export const leadForm = ({ tone = 'tile', lbl = 'Заявка', title = 'Посчитаем ваш объект', lead = 'Напишите, что за бассейн и нужна ли сборка или монтаж. Подберём версию и опции, пришлём расчёт и условия для организаций [[в течение рабочего дня]].' } = {}) => `
 <section class="section section--${tone}" id="zayavka">
   <div class="container form-wrap">
     <div class="form-side">
@@ -159,25 +130,30 @@ export const leadForm = ({ owner = false, tone = 'tile', lbl = 'Заявка', t
       <a class="contact-line" href="mailto:${cfg.email}">[[${cfg.email}]]</a>
       <p class="muted">Удобнее в мессенджере?</p>
       <div class="messengers">${cfg.telegram ? `<a class="btn btn--s btn--ghost" href="${cfg.telegram}" target="_blank" rel="noopener" data-goal="tg">Telegram</a>` : badge('[[Telegram]]', 'line')}${cfg.whatsapp ? `<a class="btn btn--s btn--ghost" href="https://wa.me/${cfg.whatsapp}" target="_blank" rel="noopener" data-goal="wa">WhatsApp</a>` : badge('[[WhatsApp]]', 'line')}${badge('[[Max]]', 'line')}</div>
-      ${trust(owner)}
+      ${trust}
     </div>
-    <form class="lead-form" data-endpoint="${cfg.formEndpoint}" data-email="${cfg.email}" data-kind="${owner ? 'owner' : 'pro'}" novalidate>
-      ${fields}
-      <label class="f wide"><span>Комментарий <em>необязательно</em></span><textarea name="message" rows="3" placeholder="${owner ? 'Например: бассейн на улице, хотим, чтобы вода грелась к выходным' : 'Например: переливной, 120 м³, сдача объекта в мае'}"></textarea></label>
+    <form class="lead-form" data-endpoint="${cfg.formEndpoint}" data-email="${cfg.email}" novalidate>
+      <label class="f"><span>Имя</span><input name="name" autocomplete="name" required></label>
+      <label class="f"><span>Телефон или почта</span><input name="contact" autocomplete="tel" required></label>
+      <label class="f"><span>Организация</span><input name="org" autocomplete="organization"></label>
+      <label class="f"><span>Город объекта</span><input name="city" autocomplete="address-level2"></label>
+      <fieldset class="f wide"><legend>Что нужно</legend>${chips('buy', BUY.map(([h]) => h), 'radio')}</fieldset>
+      <fieldset class="f wide"><legend>Какая версия интересует</legend>${chips('tier', [...TIERS.map((t) => t.abbr), 'Пока не знаю'], 'radio')}</fieldset>
+      <fieldset class="f wide"><legend>Опции</legend>${chips('opts', ['Модуль связи', 'Панель 7″', 'Электроды и насосы дозации'])}</fieldset>
+      <label class="f wide"><span>Об объекте <em>необязательно</em></span><textarea name="message" rows="3" placeholder="Например: переливной, 120 м³, какие насосы стоят, сдача в мае"></textarea></label>
       <label class="consent wide"><input type="checkbox" name="consent" required><span>Согласен на <a href="${u('/soglasie')}">обработку персональных данных</a> по <a href="${u('/politika')}">политике конфиденциальности</a></span></label>
-      <button class="btn btn--l wide" type="submit">${owner ? 'Отправить' : 'Получить расчёт'}</button>
+      <button class="btn btn--l wide" type="submit">Получить расчёт</button>
       <p class="form-status wide" role="status" aria-live="polite"></p>
     </form>
   </div>
 </section>`;
-};
 
 // ---------- шапка и подвал ----------
 const header = (path, hasForm) => `
 ${cfg.preview ? '<div class="preview-bar">Черновик сайта. <b>Жёлтым</b> отмечены места, где нужны данные от владельца</div>' : ''}
 <header class="header">
   <div class="container header-in">
-    <a class="logo" href="${u('/')}" aria-label="Aquaservice, на главную"><img class="logo-c" src="${u('/assets/img/logo.svg')}" alt="" width="43" height="40"><img class="logo-w" src="${u('/assets/img/logo-white.svg')}" alt="" width="43" height="40"><span>Aquaservice<small>блоки управления бассейном</small></span></a>
+    <a class="logo" href="${u('/')}" aria-label="Aquaservice, на главную"><img class="logo-c" src="${u('/assets/img/logo.svg')}" alt="" width="43" height="40"><img class="logo-w" src="${u('/assets/img/logo-white.svg')}" alt="" width="43" height="40"><span>Aquaservice<small>контроллер для бассейна</small></span></a>
     <button class="burger" aria-label="Меню" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
     <nav class="nav" id="nav">
       ${NAV.map(([h, t]) => `<a href="${u(h)}"${path === h ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
@@ -194,11 +170,11 @@ const footer = (hasForm) => `
   <div class="footer-in">
     <div class="footer-brand">
       <img src="${u('/assets/img/logo-white.svg')}" alt="Aquaservice" width="77" height="72">
-      <p>Блоки управления бассейном. Собственная разработка на российском оборудовании.</p>
+      <p>Контроллер для бассейна со своей программой. Отгружаем из Липецка в любой регион.</p>
     </div>
     <div class="footer-col">
       <h4>Продукт</h4>
-      <a href="${u('/bloki')}">Блоки</a><a href="${u('/vladelcam')}">Владельцам</a><a href="${u('/obekty')}">Объекты</a>
+      <a href="${u('/bloki')}">Версии</a><a href="${u('/obekty')}">Объекты</a>
     </div>
     <div class="footer-col">
       <h4>Компания</h4>
@@ -239,7 +215,7 @@ const fab = (hasForm) => {
 <div class="fab" data-fab>
   <button class="fab-btn" type="button" aria-label="Связаться: заявка, телефон, мессенджеры" aria-expanded="false" aria-controls="fab-panel">${FAB_ICO.chat}${FAB_ICO.close}</button>
   <div class="fab-panel" id="fab-panel" role="dialog" aria-labelledby="fab-title" aria-hidden="true">
-    <p class="fab-title" id="fab-title">Подберём блок под ваш бассейн</p>
+    <p class="fab-title" id="fab-title">Подберём версию под ваш объект</p>
     <a class="btn fab-cta" href="${hasForm ? '#zayavka' : u('/kontakty') + '#zayavka'}" data-fab-form>Оставить заявку ${arr(hasForm ? 'down' : 'right')}</a>
     <a class="fab-phone" href="tel:${cfg.phoneHref}" data-goal="phone"><i>${FAB_ICO.phone}</i><span><small>Позвонить</small>[[${cfg.phone}]]</span></a>
     <p class="fab-sub">Или напишите в мессенджер</p>
@@ -270,7 +246,7 @@ const nbsp = (html) =>
   html.replace(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>)|([^<]+)/g, (m, tag, text) =>
     tag ? tag : text.replace(SHORT, '$1$2\u00a0').replace(SHORT, '$1$2\u00a0').replace(/ (—|–) /g, '\u00a0$1 ').replace(/(\d) (?=(м³|°C|кВт|В|мВ|мес|модул|канал|м\b|₽))/g, '$1\u00a0'));
 
-export function render({ path, title, description, body, ld = [], ogImage = '/assets/img/og.png', form = true, bodyClass = '', scripts = '' }) {
+export function render({ path, title, description, body, ld = [], ogImage = '/assets/img/og.jpg', form = true, bodyClass = '', scripts = '' }) {
   const canonical = abs(path === '/' ? '/' : path);
   const html = `<!doctype html>
 <html lang="ru">
@@ -295,6 +271,7 @@ ${cfg.preview ? '<meta name="robots" content="noindex, nofollow">' : ''}
 <link rel="apple-touch-icon" href="${u('/apple-touch-icon.png')}">
 <link rel="preload" href="${u('/assets/fonts/inter-tight-cyrillic-wght-normal.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${u('/assets/fonts/inter-tight-latin-wght-normal.woff2')}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${u('/assets/fonts/inter-tight-l-wght-normal.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${u('/assets/css/site.css')}?v=__V__">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">${JSON.stringify([orgLd, ...ld])}</script>
