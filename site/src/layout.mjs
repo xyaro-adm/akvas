@@ -46,10 +46,10 @@ export const img = (name, alt, { sizes = '100vw', cls = '', eager = false } = {}
   return `<img${cls ? ` class="${cls}"` : ''} src="${p(big)}" srcset="${p(small)} ${small}w, ${p(big)} ${big}w" sizes="${sizes}" width="${big}" height="${Math.round(big / r)}" alt="${alt}"${eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>`;
 };
 
-// уведомление на экране телефона (пример)
-export const push = ({ text, time = 'сейчас', dot = 'alarm', anim = false, cls = '' }) => `
+// уведомление на экране телефона (пример); tag — метка над уведомлением, например «Пример экрана»
+export const push = ({ text, time = 'сейчас', dot = 'alarm', anim = false, cls = '', tag = '' }) => `
 <div class="push${cls ? ' ' + cls : ''}"${anim ? ' data-anim' : ''} role="img" aria-label="Пример уведомления: ${text.replace(/<[^>]+>/g, '')}">
-  <span class="push-ico"><img src="${u('/assets/img/logo-white.svg')}" alt="" width="24" height="23"></span>
+  ${tag ? `<span class="push-tag badge">${tag}</span>` : ''}<span class="push-ico"><img src="${u('/assets/img/logo-white.svg')}" alt="" width="24" height="23"></span>
   <span class="push-top"><b>Aquaservice</b><span>${time}</span></span>
   <span class="push-text">${dot ? `<i class="dot dot--${dot}"></i>` : ''}${text}</span>
 </div>`;
@@ -96,12 +96,13 @@ export const screens = {
 };
 
 // ---------- как купить: три карточки-ссылки в заявку, кнопка отмечает способ в поле «Что нужно» ----------
-export const buyRow = () => `<div class="buy">
-      ${label('Как купить')}
-      <div class="docs">${BUY.map(([h, p, b]) => `<a class="doc" href="#zayavka" data-buy="${h}"><h3>${h}</h3><p>${p}</p><span class="link-arrow link-arrow--brand"><span class="buy-cta">${b}</span> ${arr()}</span></a>`).join('')}</div>
+// items: [заголовок = вариант в поле формы, текст, кнопка]; на главной свои тексты и блок со своим заголовком
+export const buyRow = (items = BUY, { lbl = 'Как купить', cls = '' } = {}) => `<div class="buy${cls ? ' ' + cls : ''}">
+      ${lbl ? label(lbl) : ''}
+      <div class="docs">${items.map(([h, p, b]) => `<a class="doc" href="#zayavka" data-buy="${h}"><h3>${h}</h3><p>${p}</p><span class="link-arrow link-arrow--brand"><span class="buy-cta">${b}</span> ${arr()}</span></a>`).join('')}</div>
     </div>`;
 
-// ---------- вопросы ----------
+// ---------- вопросы: открыт один за раз (site.js) ----------
 export const faq = (items) => `<div class="faq">${items.map(([q, a]) => `<details><summary>${q}</summary><div class="faq-a"><p>${a}</p></div></details>`).join('')}</div>`;
 
 // ---------- форма заявки ----------
@@ -116,10 +117,10 @@ const ico = {
 const trust = (phone = true) => `<ul class="trust${phone ? '' : ' trust--desk'}" data-glow>
         <li><i>12</i><b>месяцев</b><span>гарантия на контроллер</span></li>
         <li><i class="ico">${ico.prog}</i><b>Программа уже в контроллере</b><span>На объекте вы задаёте режимы и расписания в меню</span></li>
-        <li><i class="ico">${ico.tool}</i><b>Скидки монтажным и строительным организациям</b><span>Полная техподдержка и обучение подключению</span></li>
+        <li><i class="ico">${ico.tool}</i><b>Скидки и полная техподдержка</b><span>Научим подключать, на вопросы по объектам отвечаем сами</span></li>
       </ul>`;
 
-export const leadForm = ({ tone = 'tile', trustPhone = true, lbl = 'Заявка', title = 'Посчитаем ваш объект', lead = 'Напишите, что за бассейн и нужна ли сборка или монтаж. Подберём версию и опции, пришлём расчёт и условия для организаций [[в течение рабочего дня]].' } = {}) => `
+export const leadForm = ({ tone = 'tile', trustPhone = true, lbl = 'Заявка', title = 'Посчитаем ваш объект', lead = 'Напишите, что за бассейн и нужна ли сборка или монтаж. Подберём версию и опции, пришлём расчёт и условия [[в течение рабочего дня]].' } = {}) => `
 <section class="section section--${tone}" id="zayavka">
   <div class="container form-wrap">
     <div class="form-side">

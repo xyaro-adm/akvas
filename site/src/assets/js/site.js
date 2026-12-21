@@ -67,38 +67,71 @@
     };
     range.addEventListener('input', () => set(+range.value));
     set(+range.value);
-    // подсказка движением при первом показе
+    // стартует на «было» (видны все четыре прибора); при первом показе один раз плавно уходит к «стало»,
+    // дальше ползунок у пользователя. Без анимации (reduce) остаётся на «было»
     if (!reduce) {
+      const to = +(ba.dataset.to || 32);
+      const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
       new IntersectionObserver(([e], o) => {
         if (!e.isIntersecting) return;
         o.disconnect();
-        const t0 = performance.now(), v0 = +range.defaultValue;
-        const step = (t) => {
+        setTimeout(() => {
           if (range.dataset.touched) return;
-          const k = Math.min((t - t0) / 1800, 1);
-          const v = v0 + Math.sin(k * Math.PI * 2) * 16 * (1 - k);
-          range.value = v; set(v);
-          if (k < 1) requestAnimationFrame(step);
-        };
-        setTimeout(() => requestAnimationFrame(step), 600);
+          const t0 = performance.now(), v0 = +range.value;
+          const step = (t) => {
+            if (range.dataset.touched) return;
+            const k = Math.min((t - t0) / 1600, 1);
+            const v = v0 + (to - v0) * ease(k);
+            range.value = v; set(v);
+            if (k < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }, 700);
       }, { threshold: 0.6 }).observe(ba);
-      range.addEventListener('pointerdown', () => (range.dataset.touched = 1));
+      ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => range.addEventListener(ev, () => (range.dataset.touched = 1), { passive: true }));
     }
   });
 
   // ---------- схема с точками ----------
+  // data-open — узел, карточка которого открыта сразу (на главной «Фильтрация»)
   $$('[data-map]').forEach((map) => {
     const box = $('.map-img', map);
+    const def = +(map.dataset.open || 0);
     let open = null;
     const close = () => {
       if (!open) return;
       open.btn.setAttribute('aria-expanded', 'false');
       open.card.classList.remove('on');
       open = null;
+      requestAnimationFrame(() => fabFrame());
     };
     // планшет и телефон: точка или подпись под схемой выбирает узел, его карточка стоит под подписями
     // (подписи не сдвигаются под пальцем, когда карточка меняет высоту); если карточка ниже экрана, подкручиваем к ней
     const pts = $$('.hs', map), chips = $$('.ml-h', map), cards = $$('.hs-card', map);
+    // большой экран: карточка всплывает в пределах схемы и не закрывает ни одной точки.
+    // Пробуем справа и слева от точки, под ней и над ней, потом свободные углы схемы, ближний первым;
+    // если чисто нигде, берём место, где закрыто меньше всего точек
+    const place = (i) => {
+      const btn = pts[i], card = cards[i];
+      const mr = map.getBoundingClientRect(), ir = box.getBoundingClientRect();
+      card.classList.add('on');
+      const cw = card.offsetWidth, ch = card.offsetHeight, m = 12, ring = 26;
+      const L = ir.left - mr.left + m, T = ir.top - mr.top + m, R = ir.right - mr.left - m, B = ir.bottom - mr.top - m;
+      const P = pts.map((p) => { const r = p.getBoundingClientRect(); return { x: r.left - mr.left + r.width / 2, y: r.top - mr.top + r.height / 2 }; });
+      const c = P[i];
+      const cy = (y) => Math.max(T, Math.min(y, B - ch)), cx = (x) => Math.max(L, Math.min(x, R - cw));
+      const near = [[c.x + 30, cy(c.y - ch / 2)], [c.x - 30 - cw, cy(c.y - ch / 2)], [cx(c.x - cw / 2), c.y + 34], [cx(c.x - cw / 2), c.y - 34 - ch]];
+      const corners = [[L, T], [R - cw, T], [L, B - ch], [R - cw, B - ch]]
+        .sort((a, b) => Math.hypot(a[0] + cw / 2 - c.x, a[1] + ch / 2 - c.y) - Math.hypot(b[0] + cw / 2 - c.x, b[1] + ch / 2 - c.y));
+      const cost = ([x, y]) => (x < L - 1 || y < T - 1 || x + cw > R + 1 || y + ch > B + 1 ? 99 : P.filter((p) => p.x > x - ring && p.x < x + cw + ring && p.y > y - ring && p.y < y + ch + ring).length);
+      let best = null, bc = Infinity;
+      for (const pos of [...near, ...corners]) { const k = cost(pos); if (k < bc) { best = pos; bc = k; } if (!k) break; }
+      card.style.left = best[0] + 'px';
+      card.style.top = best[1] + 'px';
+      btn.setAttribute('aria-expanded', 'true');
+      open = { btn, card, i };
+      requestAnimationFrame(() => fabFrame()); // кнопка в углу уступает открытой карточке
+    };
     const select = (i) => {
       pts.forEach((p, k) => { p.classList.toggle('is-sel', k === i); p.setAttribute('aria-expanded', String(k === i)); });
       chips.forEach((c, k) => c.setAttribute('aria-pressed', String(k === i)));
@@ -109,15 +142,19 @@
       if (r.bottom > innerHeight - 24) scrollBy({ top: r.bottom - innerHeight + 96, behavior: reduce ? 'auto' : 'smooth' });
     };
     chips.forEach((c, i) => c.addEventListener('click', () => { if (touchMap.matches) { select(i); reveal(cards[i]); } }));
+    // при смене режима открытый узел сохраняется, иначе открывается узел по умолчанию
     const setMode = () => {
+      const was = open ? open.i : chips.findIndex((c) => c.getAttribute('aria-pressed') === 'true');
+      const k = was < 0 ? def : was;
+      close();
       cards.forEach((c) => { c.style.left = c.style.top = ''; });
-      if (touchMap.matches) { close(); select(Math.max(0, chips.findIndex((c) => c.getAttribute('aria-pressed') === 'true'))); }
-      else { select(-1); }
+      if (touchMap.matches) select(k);
+      else { select(-1); place(k); }
     };
     touchMap.addEventListener('change', setMode);
     setMode();
     pts.forEach((btn, i) => {
-      const card = $('#' + btn.getAttribute('aria-controls'));
+      const card = cards[i];
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (touchMap.matches) {
@@ -127,22 +164,15 @@
         }
         if (open && open.btn === btn) return close();
         close();
-        const mr = map.getBoundingClientRect(), br = btn.getBoundingClientRect(), ir = box.getBoundingClientRect();
-        card.classList.add('on');
-        const cw = card.offsetWidth, ch = card.offsetHeight;
-        let x = br.left - mr.left + br.width / 2 + 24;
-        if (x + cw > ir.right - mr.left - 12) x = br.left - mr.left + br.width / 2 - 24 - cw;
-        let y = br.top - mr.top + br.height / 2 - ch / 2;
-        y = Math.max(ir.top - mr.top + 12, Math.min(y, ir.bottom - mr.top - ch - 12));
-        card.style.left = x + 'px';
-        card.style.top = y + 'px';
-        btn.setAttribute('aria-expanded', 'true');
-        open = { btn, card };
+        place(i);
       });
     });
     document.addEventListener('click', (e) => { if (open && !open.card.contains(e.target)) close(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-    addEventListener('resize', close);
+    // открытая карточка остаётся у своей точки при изменении окна и после загрузки шрифтов
+    const replace = () => { if (open && !touchMap.matches) { const i = open.i; close(); place(i); } };
+    addEventListener('resize', replace);
+    addEventListener('load', replace);
   });
 
   // ---------- шаги-труба и липкая сцена «что внутри» ----------
@@ -292,13 +322,13 @@
   // ---------- круглая кнопка связи в углу ----------
   // Видна на всех страницах. Уступает место форме заявки и кнопкам: когда под ней поле, «Отправить»
   // или кнопка страницы, она уходит и возвращается, когда они уехали. На телефоне появляется,
-  // когда кнопки первого экрана ушли вверх: пока они на экране, второй призыв рядом не нужен.
+  // когда кнопки первого экрана ушли вверх: пока они на экране или ещё ниже, второй призыв не нужен.
   const fab = $('[data-fab]');
   let fabFrame = () => {};
   if (fab) {
     const fbtn = $('.fab-btn', fab), panel = $('.fab-panel', fab);
-    // ещё уступает колонке PRO Cl в таблице сравнения, чтобы не закрывать её
-    const guard = [...$$('.lead-form > *'), ...$$('.btn, .ba-tag, .link-arrow').filter((b) => !b.closest('.fab, .header, .lead-form')), ...$$('.cmp td, .cmp thead th:not(:first-child)')];
+    // ещё уступает пунктам полосы первого экрана, точкам и открытой карточке схемы, колонке PRO Cl в таблице сравнения
+    const guard = [...$$('.lead-form > *'), ...$$('.btn, .ba-tag, .link-arrow, .hero-facts li, .hs, .hs-card').filter((b) => !b.closest('.fab, .header, .lead-form')), ...$$('.cmp td, .cmp thead th:not(:first-child)')];
     const firstBtns = $$('main > section:first-of-type :is(.btn, .trio > a)');
     let kbd = false, typing = false;
     const set = (open, back) => {
@@ -338,8 +368,8 @@
     });
     fabFrame = () => {
       const r = fab.getBoundingClientRect(), m = 10;
-      const hit = (el) => { const g = el.getBoundingClientRect(); return g.width > 0 && g.bottom > r.top - m && g.top < r.bottom + m && g.right > r.left - m && g.left < r.right + m; };
-      const first = mob.matches && firstBtns.some((b) => { const g = b.getBoundingClientRect(); return g.width > 0 && g.bottom > 0 && g.top < innerHeight; });
+      const hit = (el) => { if (el.matches('.hs-card:not(.on)')) return false; const g = el.getBoundingClientRect(); return g.width > 0 && g.bottom > r.top - m && g.top < r.bottom + m && g.right > r.left - m && g.left < r.right + m; };
+      const first = mob.matches && firstBtns.some((b) => { const g = b.getBoundingClientRect(); return g.width > 0 && g.bottom > 0; });
       const over = first || typing && mob.matches || guard.some(hit);
       if (over && fab.classList.contains('open')) set(false);
       fab.classList.toggle('is-away', over);
@@ -408,7 +438,15 @@
     if (reduce) { v.removeAttribute('autoplay'); v.pause(); return; }
     new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause())).observe(v);
   });
+  // ---------- вопросы: открыт один за раз ----------
+  $$('.faq').forEach((faq) => {
+    faq.addEventListener('toggle', (e) => {
+      if (e.target.tagName !== 'DETAILS' || !e.target.open) return;
+      $$('details[open]', faq).forEach((d) => { if (d !== e.target) d.open = false; });
+    }, true);
+  });
 
+  // ---------- вопросы: первые несколько, остальные по кнопке «Ещё» ----------
   // ---------- вопросы: на телефоне первые несколько, остальные по кнопке ----------
   $$('.faq[data-more]').forEach((faq) => {
     const items = $$('details', faq), n = +faq.dataset.more, rest = items.length - n;

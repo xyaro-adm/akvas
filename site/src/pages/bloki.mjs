@@ -1,5 +1,5 @@
-import { TIERS, COMPARE } from '../data.mjs';
-import { u, arr, label, badge, leadForm, screens, push, buyRow } from '../layout.mjs';
+import { TIERS, COMPARE, SPEC, BUY } from '../data.mjs';
+import { u, arr, label, badge, img, leadForm, screens, push, buyRow } from '../layout.mjs';
 
 const hero = `
 <section class="page-hero">
@@ -10,8 +10,59 @@ const hero = `
     <div class="trio">
       ${TIERS.map((t) => `<a href="#${t.id}"${t.id === 'pro-cl' ? ' class="trio--top" data-glow' : ''}><img src="${u(`/assets/img/${t.img[0]}.webp`)}" width="${t.img[1]}" height="${t.img[2]}" style="--w:${(t.img[1] / 835).toFixed(3)}" alt="${t.name}"><span>${t.abbr}</span><small>${t.short}&nbsp;·&nbsp;${t.box}</small></a>`).join('')}
     </div>
-    <p class="tier-note">Синим отмечено, что версия добавляет к предыдущей</p>
-    ${buyRow()}
+  </div>
+</section>`;
+
+// ---------- как купить и как заказать: одним блоком перед заявкой ----------
+// шаги «Поставка» и «Монтаж и настройка» повторяли карточки «Как купить», от них осталась строка про доставку
+const STEPS = [
+  ['Заявка', 'Напишите, какой бассейн и какое оборудование на нём стоит или будет стоять.'],
+  ['Подбор', 'Подберём версию, опции и способ поставки, пришлём расчёт [[в течение рабочего дня]].'],
+  ['Приложение', 'Если стоит модуль связи, объект появляется у вас в телефоне.'],
+];
+const order = `
+<section class="section" id="kak-zakazat">
+  <div class="container">
+    <div class="head">${label('Как заказать')}<h2>От заявки до объекта в телефоне</h2></div>
+    <ol class="steps" data-steps style="--n:${STEPS.length}">${STEPS.map(([h, p], i) => `<li class="step"><span class="step-node"></span><span class="step-n">Шаг ${i + 1}</span><h4>${h}</h4><p>${p}</p></li>`).join('')}</ol>
+    ${buyRow(BUY, { cls: 'buy--full buy--steps' })}
+    <p class="buy-note">Отправим из Липецка в любой регион СДЭК или другой транспортной компанией.</p>
+  </div>
+</section>`;
+
+// ---------- что внутри: липкая 3D-сцена (переехала с главной; 3D ведёт scene.js, шаги — site.js) ----------
+const INSIDE = [
+  { h2: 'Что внутри сборки PRO Cl', p: 'Основа у всех версий одна: контроллер с программой Aquaservice. Датчики и модули добавляете под объект. Щит можно собрать самим или заказать у нас сборку в боксе, тогда останется повесить его и подключить.' },
+  { b: 'Основа', h3: 'Контроллер с программой Aquaservice', p: 'В нём расписания и вся логика аварий. Режимы задаются через меню прямо на контроллере, программировать ничего не нужно.', c: ['ctrl'] },
+  { b: 'Во всех версиях', h3: 'Защита насосов и техпомещения', p: 'Датчики тока следят за насосом фильтрации и мотором аттракциона: при сухом ходе или перегрузке контроллер останавливает насос. Поплавок на полу ловит воду в техпомещении, и контроллер включает дренажный насос.', c: ['relay'] },
+  { b: 'PRO и PRO Cl', h3: 'Химия', p: 'Модули и электроды pH и Redox, перистальтические насосы дозации, клапаны впрыска и арматура для канистр. Контроллер сам меряет воду и добавляет средство, коагулянт тоже. Хлор меряет только PRO Cl. Датчик хлора к PRO Cl можно поставить сразу или позже.', c: ['ph', 'rx', 'cl'] },
+  { b: 'К любой версии', h3: 'Модуль связи', p: 'Бассейн появляется в приложении: параметры, управление и аварии в телефоне. С сотовым модулем Wi-Fi клиента не нужен. Есть и модули под Wi-Fi или кабель, цена у всех одна.', c: ['gsm'] },
+  { b: 'Сборка', h3: 'Что ещё в сборке', list: ['Датчик температуры воды и поплавок затопления', 'В Plus: поплавок уровня, клапан долива, пьезокнопка', 'В PRO и PRO Cl: блок питания и всё для дозации', 'Схема подключения и инструкция'], cta: true },
+];
+const CALLOUTS = { ctrl: 'Контроллер', relay: 'Реле и защита по току', ph: 'pH', rx: 'Redox', cl: 'Питание датчика хлора', gsm: 'Модуль связи' };
+const inside = `
+<section class="inside" id="vnutri" data-inside>
+  <div class="inside-pin">
+    <div class="inside-canvas">
+      <img class="inside-poster" data-glow src="${u('/assets/img/inside-poster.webp')}" width="960" height="669" alt="Сборка Aquaservice PRO Cl в разборе: корпус, модули на DIN-рейке и прозрачная крышка" loading="lazy">
+      <canvas aria-hidden="true"></canvas>
+      ${Object.entries(CALLOUTS).map(([k, t]) => `<span class="callout" data-anchor="${k}"><i></i><span>${t}</span></span>`).join('')}
+    </div>
+    <div class="container">
+      <div class="inside-copy">
+        ${label('Пример сборки')}
+        <div class="inside-steps">
+          ${INSIDE.map((s, i) => `<div class="inside-step${i === 0 ? ' on' : ''}" data-c="${(s.c || []).join(' ')}">
+            ${s.b ? badge(s.b, 'water') : ''}
+            ${s.h2 ? `<h2>${s.h2}</h2>` : `<h3>${s.h3}</h3>`}
+            ${s.p ? `<p>${s.p}</p>` : ''}
+            ${s.list ? `<ul class="box-list">${s.list.map((l) => `<li>${l}</li>`).join('')}</ul>` : ''}
+            ${s.cta ? `<div class="btn-row step-cta"><a class="btn" href="#sravnenie">Сравнить четыре версии ${arr('down')}</a></div>` : ''}
+          </div>`).join('')}
+        </div>
+        <div class="inside-progress" aria-hidden="true">${INSIDE.map((_, i) => `<i${i === 0 ? ' class="on"' : ''}></i>`).join('')}</div>
+      </div>
+    </div>
   </div>
 </section>`;
 
@@ -124,7 +175,7 @@ const options = `
           <h3>Модуль связи</h3>
           <p>Бассейн появляется в приложении на телефоне: температура, химия, насосы и кнопки управления. Об аварии приходит уведомление в приложение и на почту. Модуль бывает сотовый, под Wi-Fi или под кабель, цена одна. Сотовый по умолчанию работает в 2G: эта сеть ловит почти везде. 4G по запросу, SIM-карта ваша.</p>
           ${push({ text: 'Бассейн 2: вода в техпомещении. Дренажный насос включён', time: '02:14' })}
-          <p class="opt-fit"><b>Все версии</b><span>Уведомление и экран условные</span></p>
+          <p class="opt-fit"><b>Все версии</b><span>Пример экрана</span></p>
         </div>
         <div class="opt-phone">${screens.pool()}</div>
       </article>
@@ -145,13 +196,34 @@ const options = `
         <p class="opt-fit"><b>PRO · PRO Cl</b></p>
       </article>
     </div>
-    <p style="margin-top:40px"><a class="link-arrow link-arrow--brand" href="${u('/dokumenty')}">Схема подключения и инструкция ${arr()}</a></p>
+  </div>
+</section>`;
+
+// ---------- подключение: характеристики (переехали с главной), схема и инструкция ----------
+// ссылка «Схема подключения и инструкция» под опциями стала кнопками этого блока
+const specMore = (n) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'характеристика' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'характеристики' : 'характеристик'}`;
+const connect = `
+<section class="section section--tile" id="podklyuchenie">
+  <div class="container split split--rev">
+    <div>
+      <div class="head head--near">${label('Подключение')}<h2>Подключается к тому, что вы уже ставите</h2><p class="lead">Совместимость проверена со стандартными электродами и с насосами дозации трёх типов управления.</p></div>
+      <table class="spec" id="spec"><tbody>${SPEC.map(([k, v], i) => `<tr${i >= 4 ? ' class="spec-x"' : ''}><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
+      <button class="spec-more" type="button" aria-expanded="false" aria-controls="spec">Ещё ${specMore(SPEC.length - 4)}</button>
+      <div class="btn-row"><a class="btn" href="${u('/dokumenty')}">Схема подключения ${arr('doc')}</a><a class="btn btn--ghost" href="${u('/dokumenty')}">Инструкция</a></div>
+    </div>
+    <div class="split-media">
+      <figure class="ph ph--45 rv-ph" data-glow>
+        ${img('ruki', 'Монтажник подключает провода к клеммам контроллера на DIN-рейке', { sizes: '(max-width: 1023px) 100vw, 40vw' })}
+        <span class="tag badge">Иллюстрация</span>
+      </figure>
+    </div>
   </div>
 </section>`;
 
 export default {
   path: '/bloki',
-  title: 'Версии Aquaservice: сравнение блоков управления бассейном',
+  title: 'Aquaservice: сравнение версий контроллера для бассейна',
   description: 'Четыре версии контроллера Aquaservice для бассейна: чем отличаются, что входит в сборку в боксе и что докупается под объект. Цена по запросу.',
-  body: hero + compare + details + options + leadForm({ title: 'Запросить цену', lead: 'Напишите, какая версия интересует и что за объект. Пришлём расчёт [[в течение рабочего дня]].' }),
+  body: hero + inside + compare + details + options + connect + order + leadForm({ title: 'Запросить цену', lead: 'Напишите, какая версия интересует и что за объект. Пришлём расчёт [[в течение рабочего дня]].' }),
+  scripts: `<script type="module" src="${u('/assets/js/scene.js')}?v=__V__"></script>`,
 };
