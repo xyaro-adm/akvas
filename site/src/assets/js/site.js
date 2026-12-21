@@ -441,19 +441,34 @@
   });
 
   // ---------- кнопка у версии отмечает её в форме, кнопка способа покупки отмечает «Что нужно» ----------
+  // на телефоне заголовок формы и контакты занимают весь экран: ведём сразу к полям, как круглая кнопка
+  const toFields = (e) => {
+    const form = $('.lead-form');
+    if (!form || !mob.matches) return;
+    e.preventDefault();
+    form.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  };
   ['tier', 'buy'].forEach((name) =>
     $$(`[data-${name}]`).forEach((a) =>
-      a.addEventListener('click', () => {
+      a.addEventListener('click', (e) => {
         const r = $(`.lead-form input[name="${name}"][value="${a.dataset[name]}"]`);
         if (r) r.checked = true;
+        toFields(e);
       })
     )
   );
-  // «Получить условия»: к форме, курсор в поле «Организация»
+  // «Получить условия»: к полям формы, курсор в «Организацию» сразу в обработчике нажатия, чтобы на iPhone открылась клавиатура
+  // переход по якорю после обработчика снимает фокус, поэтому на всех ширинах прокручиваем сами
   $$('[data-org]').forEach((a) =>
-    a.addEventListener('click', () => {
-      const f = $('.lead-form input[name="org"]');
-      if (f) setTimeout(() => f.focus({ preventScroll: true }), 60);
+    a.addEventListener('click', (e) => {
+      const org = $('.lead-form input[name="org"]');
+      if (!org) return;
+      toFields(e);
+      if (!e.defaultPrevented) {
+        e.preventDefault();
+        $('#zayavka')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      }
+      org.focus({ preventScroll: true });
     })
   );
 

@@ -10,6 +10,7 @@ const hero = `
     <div class="trio">
       ${TIERS.map((t) => `<a href="#${t.id}"${t.id === 'pro-cl' ? ' class="trio--top" data-glow' : ''}><img src="${u(`/assets/img/${t.img[0]}.webp`)}" width="${t.img[1]}" height="${t.img[2]}" style="--w:${(t.img[1] / 835).toFixed(3)}" alt="${t.name}"><span>${t.abbr}</span><small>${t.short}&nbsp;·&nbsp;${t.box}</small></a>`).join('')}
     </div>
+    <p class="tier-note">Синим отмечено, что версия добавляет к предыдущей</p>
     ${buyRow()}
   </div>
 </section>`;
@@ -26,7 +27,7 @@ const compare = `
     <table class="cmp">
       <thead><tr><th scope="col">Возможность</th>${TIERS.map((t) => `<th scope="col"><img src="${u(`/assets/img/${t.img[0]}.webp`)}" width="${t.img[1]}" height="${t.img[2]}" alt="" loading="lazy"><b>${t.abbr}</b></th>`).join('')}</tr></thead>
       <tbody>
-        ${COMPARE.map((r) => (r.length === 1 ? `<tr class="grp"><th scope="rowgroup">${r[0]}</th>${TIERS.map((t) => `<td><span class="cmp-col" aria-hidden="true">${t.abbr}</span></td>`).join('')}</tr>` : `<tr><th scope="row">${r[0]}${r[1] ? `<small>${r[1]}</small>` : ''}</th>${r[0] === 'Цена' && new Set(r.slice(2)).size === 1 ? `<td colspan="4">${cell(r[2])}</td>` : r.slice(2).map((v) => `<td>${cell(v)}</td>`).join('')}</tr>`)).join('')}
+        ${COMPARE.map((r) => (r.length === 1 ? `<tr class="grp"><th scope="rowgroup">${r[0]}</th>${TIERS.map((t) => `<td><span class="cmp-col" aria-hidden="true">${t.abbr}</span></td>`).join('')}</tr>` : `<tr${r[0] === 'Цена' && new Set(r.slice(2)).size === 1 ? ' class="cmp-all"' : ''}><th scope="row">${r[0]}${r[1] ? `<small>${r[1]}</small>` : ''}</th>${r[0] === 'Цена' && new Set(r.slice(2)).size === 1 ? `<td colspan="4">${cell(r[2])}</td></tr><tr class="cmp-each"><th scope="row">${r[0]}</th>${r.slice(2).map((v) => `<td>${cell(v)}</td>`).join('')}` : r.slice(2).map((v) => `<td>${cell(v)}</td>`).join('')}</tr>`)).join('')}
       </tbody>
     </table>
     </div>

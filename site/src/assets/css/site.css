@@ -204,7 +204,7 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.25; letter-spacin
 
 /* ---------- первый экран главной ---------- */
 .hero { position: relative; margin-top: calc(var(--header-h) * -1); padding-top: var(--header-h); overflow: hidden; }
-.hero-in { display: grid; grid-template-columns: 7fr 5fr; gap: 24px; align-items: center; min-height: min(calc(100vh - var(--header-h) - 180px), 860px); padding-top: 32px; padding-bottom: 32px; }
+.hero-in { display: grid; grid-template-columns: 7fr 5fr; gap: 24px; align-items: center; min-height: min(calc(100vh - var(--header-h) - 180px), 700px); padding-top: 32px; padding-bottom: 32px; }
 .hero-text { position: relative; z-index: 2; }
 .hero-text .display { margin-bottom: 28px; max-width: 8.6em; font-size: clamp(2.75rem, 1.5rem + 4.6vw, 5.75rem); }
 .hero-text .lead { margin-bottom: 40px; max-width: 29em; }
@@ -226,6 +226,15 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.25; letter-spacin
 .hero-facts b small { font: 400 .34em/1 var(--font-text); letter-spacing: 0; color: var(--ink-600); margin-left: .15em; }
 .hero-facts b small.pre { margin: 0 .25em 0 0; }
 .hero-facts span { display: block; font-size: var(--fs-small); color: var(--ink-600); max-width: 17em; }
+/* ноутбуки с окном ниже 800 px (1366×657, 1536×730, 1280×720): заголовок по высоте окна, отступы меньше, чтобы ряд цифр остался в экране */
+@media (min-width: 1024px) and (max-height: 800px) {
+  .hero-in { padding-top: 12px; padding-bottom: 16px; }
+  .hero-text .display { font-size: min(clamp(2.75rem, 1.5rem + 4.6vw, 5.75rem), 11.5vh); margin-bottom: 20px; }
+  .hero-text .lead { margin-bottom: 24px; }
+  .stage { max-width: clamp(360px, calc((100vh - var(--header-h) - 220px) / 1.05), 700px); }
+  .hero-facts li { padding-top: 16px; padding-bottom: 20px; }
+  .hero-facts b { margin-bottom: 6px; }
+}
 @media (max-width: 1023px) {
   .hero-in { grid-template-columns: 1fr; min-height: 0; padding-top: 40px; gap: 0; }
   .stage { justify-self: center; max-width: 640px; aspect-ratio: 5 / 4; }
@@ -352,7 +361,7 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.25; letter-spacin
 .hs-card p { font-size: var(--fs-small); color: var(--ink-600); }
 .tiers { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
 .tiers .badge.off { opacity: .4; text-decoration: line-through; }
-.map-hint { margin-top: 16px; font-size: 14px; color: var(--ink-600); }
+.map-hint, .tier-note { margin-top: 16px; font-size: 14px; color: var(--ink-600); }
 .map-list { display: none; }
 @media (max-width: 1023px) {
   .hs-card { display: none; }
@@ -395,6 +404,7 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.25; letter-spacin
   .offer p { margin-top: 12px; }
   .offer .btn-row { margin-top: 16px; gap: 8px; }
   .offer .btn { width: 100%; }
+  .offer .offer-doc { display: none; }
 }
 
 /* ---------- показания ---------- */
@@ -710,8 +720,12 @@ fieldset.f { border: 0; margin: 0; padding: 0; min-width: 0; }
 @media (max-width: 767px) {
   .buy { margin-top: 24px; }
   .buy .label { margin-bottom: 8px; }
-  .buy .doc { gap: 6px; padding: 16px 16px 18px; }
-  .buy .doc .link-arrow { padding-top: 6px; }
+  .buy .docs { grid-template-columns: 1fr; gap: 0; padding: 4px 20px; border-radius: var(--r-xl); background: var(--card); box-shadow: var(--card-shadow); }
+  .buy .doc { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0; border-radius: 0; background: none; box-shadow: none; }
+  .buy .doc + .doc { border-top: 1px solid var(--line); }
+  .buy .doc:hover { transform: none; }
+  .buy .doc p, .buy .buy-cta { display: none; }
+  .buy .doc .link-arrow { margin: 0; padding: 0; }
 }
 
 /* сравнение: белая карточка, шапка липкая и непрозрачная, колонка PRO Cl выделена на всю высоту */
@@ -728,6 +742,7 @@ fieldset.f { border: 0; margin: 0; padding: 0; min-width: 0; }
 .cmp tbody td { text-align: center; padding: 16px 8px; vertical-align: middle; font-size: var(--fs-small); font-variant-numeric: tabular-nums; transition: background var(--dur-1); }
 .cmp tbody td:last-child { background: var(--top-tint); }
 .cmp tbody td[colspan] { background: linear-gradient(90deg, transparent 75%, var(--top-tint) 75%); }
+.cmp tr.cmp-each { display: none; }
 .cmp tbody tr:last-child > * { border-bottom: 0; }
 .cmp tbody tr:last-child td:last-child { border-radius: 0 0 20px 20px; }
 .cmp tbody tr:not(.grp) > * { transition: background var(--dur-1); }
@@ -968,6 +983,7 @@ html:not(.js) .fab { display: none; } /* без скриптов панель н
   .stage .push-ico img { width: 21px; }
   .hero-facts li { padding: 14px 12px 16px 0; }
   .hero-facts b { font-size: 2rem; margin-bottom: 6px; }
+  .hero-facts b small { font-size: 13px; }
 
   /* общий ритм */
   .head, .head.head--near { margin-bottom: 28px; }
@@ -1083,4 +1099,22 @@ html:not(.js) .fab { display: none; } /* без скриптов панель н
   .footer-legal { margin-top: 36px; }
   .form-side .lead { margin: 16px 0 24px; }
   .trust { margin-top: 24px; }
+}
+
+/* ---------- правки перед показом ---------- */
+/* телефоны не переносим ни в шапке, ни в форме, ни в подвале */
+a[href^="tel:"] { white-space: nowrap; }
+/* липкая шапка таблицы встаёт под шапку сайта, пока та видна (при прокрутке вверх) */
+@media (min-width: 768px) {
+  .cmp thead th { transition: top 280ms var(--ease-in-out); }
+  :root:has(.header:not(.is-hidden)) .cmp thead th { top: var(--header-h); }
+}
+@media (max-width: 767px) {
+  .cmp tr.cmp-all { display: none; }
+  .cmp tr.cmp-each { display: table-row; }
+  /* форма: «Организация» и «Город объекта» в один ряд, остальные поля во всю ширину */
+  .lead-form { grid-template-columns: 1fr 1fr; column-gap: 12px; }
+  .lead-form > :not(.f--pair) { grid-column: 1 / -1; }
+  /* на главной карточка доверия у формы повторяет то, что уже есть выше */
+  .trust--desk { display: none; }
 }

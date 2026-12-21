@@ -98,7 +98,7 @@ export const screens = {
 // ---------- как купить: три карточки-ссылки в заявку, кнопка отмечает способ в поле «Что нужно» ----------
 export const buyRow = () => `<div class="buy">
       ${label('Как купить')}
-      <div class="docs" data-rail>${BUY.map(([h, p, b]) => `<a class="doc" href="#zayavka" data-buy="${h}"><h3>${h}</h3><p>${p}</p><span class="link-arrow link-arrow--brand">${b} ${arr()}</span></a>`).join('')}</div>
+      <div class="docs">${BUY.map(([h, p, b]) => `<a class="doc" href="#zayavka" data-buy="${h}"><h3>${h}</h3><p>${p}</p><span class="link-arrow link-arrow--brand"><span class="buy-cta">${b}</span> ${arr()}</span></a>`).join('')}</div>
     </div>`;
 
 // ---------- вопросы ----------
@@ -113,13 +113,13 @@ const ico = {
   prog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5"/><path d="M9 2.5v2.5M15 2.5v2.5M9 19v2.5M15 19v2.5M2.5 9H5M2.5 15H5M19 9h2.5M19 15h2.5M9.5 12.2l1.7 1.7 3.4-3.6"/></svg>',
   tool: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5"/><path d="M14.5 6.5 17 4l3 3-2.5 2.5"/></svg>',
 };
-const trust = `<ul class="trust" data-glow>
+const trust = (phone = true) => `<ul class="trust${phone ? '' : ' trust--desk'}" data-glow>
         <li><i>12</i><b>месяцев</b><span>гарантия на контроллер</span></li>
         <li><i class="ico">${ico.prog}</i><b>Программа уже в контроллере</b><span>На объекте вы задаёте режимы и расписания в меню</span></li>
         <li><i class="ico">${ico.tool}</i><b>Скидки монтажным и строительным организациям</b><span>Полная техподдержка и обучение подключению</span></li>
       </ul>`;
 
-export const leadForm = ({ tone = 'tile', lbl = 'Заявка', title = 'Посчитаем ваш объект', lead = 'Напишите, что за бассейн и нужна ли сборка или монтаж. Подберём версию и опции, пришлём расчёт и условия для организаций [[в течение рабочего дня]].' } = {}) => `
+export const leadForm = ({ tone = 'tile', trustPhone = true, lbl = 'Заявка', title = 'Посчитаем ваш объект', lead = 'Напишите, что за бассейн и нужна ли сборка или монтаж. Подберём версию и опции, пришлём расчёт и условия для организаций [[в течение рабочего дня]].' } = {}) => `
 <section class="section section--${tone}" id="zayavka">
   <div class="container form-wrap">
     <div class="form-side">
@@ -130,14 +130,14 @@ export const leadForm = ({ tone = 'tile', lbl = 'Заявка', title = 'Пос�
       <a class="contact-line" href="mailto:${cfg.email}">[[${cfg.email}]]</a>
       <p class="muted">Удобнее в мессенджере?</p>
       <div class="messengers">${cfg.telegram ? `<a class="btn btn--s btn--ghost" href="${cfg.telegram}" target="_blank" rel="noopener" data-goal="tg">Telegram</a>` : badge('[[Telegram]]', 'line')}${cfg.whatsapp ? `<a class="btn btn--s btn--ghost" href="https://wa.me/${cfg.whatsapp}" target="_blank" rel="noopener" data-goal="wa">WhatsApp</a>` : badge('[[WhatsApp]]', 'line')}${badge('[[Max]]', 'line')}</div>
-      ${trust}
+      ${trust(trustPhone)}
     </div>
     <form class="lead-form" data-endpoint="${cfg.formEndpoint}" data-email="${cfg.email}" novalidate>
       <label class="f"><span>Имя</span><input name="name" autocomplete="name" required></label>
       <label class="f"><span>Телефон или почта</span><input name="contact" autocomplete="tel" required></label>
-      <label class="f"><span>Организация</span><input name="org" autocomplete="organization"></label>
-      <label class="f"><span>Город объекта</span><input name="city" autocomplete="address-level2"></label>
-      <fieldset class="f wide"><legend>Что нужно</legend>${chips('buy', BUY.map(([h]) => h), 'radio')}</fieldset>
+      <label class="f f--pair"><span>Организация</span><input name="org" autocomplete="organization"></label>
+      <label class="f f--pair"><span>Город объекта</span><input name="city" autocomplete="address-level2"></label>
+      <fieldset class="f wide"><legend>Что нужно</legend>${chips('buy', [...BUY.map(([h]) => h), 'Пока не знаю'], 'radio')}</fieldset>
       <fieldset class="f wide"><legend>Какая версия интересует</legend>${chips('tier', [...TIERS.map((t) => t.abbr), 'Пока не знаю'], 'radio')}</fieldset>
       <fieldset class="f wide"><legend>Опции</legend>${chips('opts', ['Модуль связи', 'Панель 7″', 'Электроды и насосы дозации'])}</fieldset>
       <label class="f wide"><span>Об объекте <em>необязательно</em></span><textarea name="message" rows="3" placeholder="Например: переливной, 120 м³, какие насосы стоят, сдача в мае"></textarea></label>
