@@ -32,7 +32,8 @@ const srv = http.createServer((q, r) => {
   await pg.evaluate((s) => { const e = document.querySelector(s); e.classList.add('in'); e.querySelectorAll('img,video').forEach((m) => { m.style.transition = 'none'; m.style.transform = 'none'; }); }, SEL);
   await pg.waitForTimeout(300);
   await el.screenshot({ path: path.join(out, 'ref.png') });
-  await pg.evaluate((s) => document.querySelectorAll(`${s} img, ${s} video`).forEach((m) => (m.style.visibility = 'hidden')), SEL);
+  // прячем картинку или ролик; класс ролика снимаем, чтобы вернулась CSS-тень под контроллером
+  await pg.evaluate((s) => { const e = document.querySelector(s); e.classList.remove('tier-scene--video'); e.querySelectorAll('img,video').forEach((m) => (m.style.visibility = 'hidden')); }, SEL);
   await el.screenshot({ path: path.join(out, 'bg.png') });
   const box = await el.boundingBox();
   fs.writeFileSync(path.join(out, 'box.json'), JSON.stringify(box));
