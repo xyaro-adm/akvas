@@ -1,0 +1,110 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<!-- Картинка превью ссылки (og:image) 1200×630. Снимает tools/render_og.cjs → site/src/assets/img/og.jpg.
+     Смысл как у первого экрана главной v4: что это и что делает. Без версий, цен и брендов компонентов.
+     Проверка читаемости: Telegram показывает карточку шириной 350–450 px, заголовок от 72 px держится на ней.
+     ?l=a — текст слева, контроллер справа, «сам управляет бассейном» фирменным синим (по умолчанию, он и стоит в og.jpg);
+     ?l=b — заголовок по центру, контроллер выходит снизу; ?l=c — текст слева, контроллер на тёмно-синей полосе.
+     Ракурс правится в адресе: cx, cy (центр контроллера на карточке), d (дальше — мельче), rx, ry, door (прозрачность дверцы, 0 — без неё). -->
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--bg); }
+.og { position: relative; width: 1200px; height: 630px; overflow: hidden; isolation: isolate;
+  background: linear-gradient(180deg, #F7F9FE 0%, #EDF2FB 100%); }
+/* одно свечение за контроллером, как .bg-fx на сайте */
+.og-glow { position: absolute; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(var(--light),.26) 0%, rgba(var(--light),.225) 20%, rgba(var(--light),.155) 40%, rgba(var(--light),.08) 60%, rgba(var(--light),.028) 80%, rgba(var(--light),0) 100%); }
+.og::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: .035; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .06 0 0 0 0 .1 0 0 0 0 .3 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* логотип и имя, как в шапке сайта, крупнее */
+.og-logo { position: absolute; z-index: 2; left: 64px; top: 56px; display: flex; align-items: center; gap: 18px; color: var(--ink-900); }
+.og-logo img { height: 64px; width: auto; }
+.og-logo span { font: 600 30px/1.1 var(--font-text); letter-spacing: -.02em; }
+.og-logo small { display: block; margin-top: 3px; font: 400 21px/1.2 var(--font-text); letter-spacing: -.005em; color: var(--ink-600); }
+
+.og-text { position: absolute; z-index: 2; left: 64px; }
+.og h1 { font-family: var(--font-display); font-weight: 600; color: var(--ink-900); letter-spacing: -.05em; line-height: .98; text-wrap: nowrap; margin: 0; }
+.og-sub { margin: 26px 0 0; font: 500 30px/1.3 var(--font-text); letter-spacing: -.01em; color: var(--ink-600); }
+.og .accent { background: linear-gradient(100deg, #102A83 0%, #2F64E0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em; }
+
+/* холст 3D на всю карточку: контроллер ставится в точку (cx, cy) сдвигом кадра камеры, тень не обрезается */
+.og-model { position: absolute; inset: 0; z-index: 1; width: 1200px; height: 630px; display: block; }
+/* тёмно-синяя панель из дизайн-системы (.panel): белый контроллер на ней читается и в маленьком превью */
+.og-panel { position: absolute; z-index: 0; border-radius: var(--r-panel); background: var(--navy); box-shadow: var(--navy-shadow); display: none; }
+
+/* A: текст слева в три строки, контроллер справа ниже первой строки */
+.l-a .og-logo { top: 48px; }
+.l-a .og-text { top: 160px; }
+.l-a h1 { font-size: 80px; }
+.l-a .og-glow { left: 610px; top: 130px; width: 640px; height: 520px; }
+
+/* B: заголовок по центру в две строки, контроллер выходит снизу */
+.l-b .og-logo { left: 50%; transform: translateX(-50%); top: 36px; }
+.l-b .og-logo img { height: 56px; }
+.l-b .og-logo span { font-size: 27px; }
+.l-b .og-logo small { font-size: 19px; }
+.l-b .og-text { left: 0; right: 0; top: 118px; text-align: center; }
+.l-b h1 { font-size: 80px; }
+.l-b .og-glow { left: 200px; top: 330px; width: 800px; height: 520px; }
+
+/* C: текст слева, контроллер на тёмно-синей панели справа */
+.l-c .og-logo { top: 52px; }
+.l-c .og-text { top: 180px; }
+.l-c h1 { font-size: 72px; }
+.l-c .og-panel { display: block; left: 820px; top: 0; width: 420px; height: 630px; border-radius: 0 0 0 var(--r-panel); }
+.l-c .og-glow { display: none; }
+</style></head><body>
+<div class="og" id="og">
+  <div class="og-glow"></div>
+  <div class="og-logo"><img src="../assets/img/logo.svg" alt=""><span>Aquaservice<small>контроллер для бассейна</small></span></div>
+  <div class="og-text">
+    <h1 id="h1"></h1>
+    <p class="og-sub" id="sub"></p>
+  </div>
+  <div class="og-panel"></div>
+  <canvas class="og-model" id="c"></canvas>
+</div>
+<script type="module">
+import { buildBlock, setExplode, createStage } from '../assets/js/block3d.js';
+const q = new URLSearchParams(location.search);
+const L = q.get('l') || 'a';
+document.getElementById('og').classList.add('l-' + L);
+// переносы строк заданы руками: на картинке заголовок должен лечь ровно так
+const TEXT = {
+  a: ['Контроллер, который<br><span class="accent">сам управляет<br>бассейном</span>', 'Фильтрация, нагрев, долив и химия воды'],
+  b: ['Контроллер, который <span class="accent">сам</span><br><span class="accent">управляет бассейном</span>', ''],
+  c: ['Контроллер, который<br>сам управляет<br>бассейном', 'Фильтрация, нагрев, долив и химия воды'],
+}[L];
+document.getElementById('h1').innerHTML = TEXT[0];
+const sub = document.getElementById('sub');
+if (TEXT[1]) sub.textContent = TEXT[1]; else sub.remove();
+await document.fonts.load('600 80px "Inter Tight"', 'Контроллер AQUASERVICE PRO Cl');
+await document.fonts.load('400 20px "Inter Tight"', 'контроллер');
+await document.fonts.ready;
+
+// контроллер PRO Cl из нашей 3D-модели, дверца закрыта: сквозь дымчатый пластик видны экран и модули
+// cx, cy — где на карточке центр контроллера; d — расстояние камеры (больше — мельче); door — прозрачность дверцы, 0 — без дверцы
+const VIEW = {
+  a: { cx: 950, cy: 414, d: 103, ry: -0.42, rx: 0.1, door: 0.1 },
+  b: { cx: 600, cy: 548, d: 90, ry: -0.22, rx: 0.1, door: 0.1 },
+  c: { cx: 950, cy: 404, d: 100, ry: -0.42, rx: 0.1, door: 0.1 },
+}[L];
+const num = (k) => (q.has(k) ? +q.get(k) : VIEW[k]);
+const canvas = document.getElementById('c');
+const st = createStage(canvas, { shadow: true });
+st.renderer.setPixelRatio(2); // рисуем вдвое крупнее, на снимке 1× края получаются чище
+st.renderer.setSize(1200, 630, false);
+st.camera.aspect = 1200 / 630;
+st.camera.setViewOffset(1200, 630, 600 - num('cx'), 315 - num('cy'), 1200, 630);
+const block = await buildBlock({ variant: 'pro-cl', font: '"Inter Tight"', logoUrl: '../assets/img/logo-white.svg' });
+st.scene.add(block);
+const { W, H } = block.userData;
+setExplode(block, 0, 0);
+const door = num('door');
+if (!door) block.userData.parts.door.visible = false;
+else block.userData.parts.door.traverse((m) => { if (m.isMesh && m.material.transparent) m.material.opacity = door; });
+block.rotation.set(num('rx'), num('ry'), 0);
+st.blob.scale.set(W * 1.6, W * 0.7, 1); st.blob.position.set(0, -H / 2 - 1.5, 2);
+st.camera.position.set(0, 4, num('d')); st.camera.lookAt(0, 0, 0);
+st.renderer.render(st.scene, st.camera);
+document.title = 'ready';
+</script></body></html>

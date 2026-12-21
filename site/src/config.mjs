@@ -1,6 +1,7 @@
 // Настройки сайта. Всё, что помечено TODO, — заглушки: заменить, когда придут данные.
 export default {
-  siteUrl: 'https://aquaservice.pro',
+  // Адрес сайта для превью ссылок и canonical. На черновике GitHub Pages задаётся при сборке: SITE_URL
+  siteUrl: (process.env.SITE_URL || 'https://aquaservice.pro').replace(/\/$/, ''),
   // Префикс адресов. Пусто для своего домена; для GitHub Pages проекта — '/akvas'. Задаётся при сборке: BASE=/akvas
   base: process.env.BASE ?? '',
   // Черновик: сайт закрыт от поисковиков, заглушки подсвечены, сверху плашка

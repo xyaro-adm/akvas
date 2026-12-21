@@ -25,9 +25,9 @@ mkdirSync(dist, { recursive: true });
 cpSync(join(src, 'assets'), join(dist, 'assets'), { recursive: true });
 for (const f of ['favicon.ico', 'apple-touch-icon.png']) cpSync(join(src, 'assets/img', f), join(dist, f));
 
-// версия для сброса кэша css/js
+// версия для сброса кэша css/js и картинки превью ссылки
 const hash = createHash('md5');
-for (const f of ['assets/css/site.css', 'assets/js/site.js', 'assets/js/scene.js', 'assets/js/block3d.js']) hash.update(readFileSync(join(src, f)));
+for (const f of ['assets/css/site.css', 'assets/js/site.js', 'assets/js/scene.js', 'assets/js/block3d.js', 'assets/img/og.jpg']) hash.update(readFileSync(join(src, f)));
 const v = hash.digest('hex').slice(0, 8);
 
 // REL=1: /bloki#pro → ../bloki/index.html#pro, /assets/x.css → ../assets/x.css

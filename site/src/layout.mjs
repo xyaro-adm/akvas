@@ -247,7 +247,7 @@ const nbsp = (html) =>
   html.replace(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>)|([^<]+)/g, (m, tag, text) =>
     tag ? tag : text.replace(SHORT, '$1$2\u00a0').replace(SHORT, '$1$2\u00a0').replace(/ (—|–) /g, '\u00a0$1 ').replace(/(\d) (?=(м³|°C|кВт|В|мВ|мес|модул|канал|м\b|₽))/g, '$1\u00a0'));
 
-export function render({ path, title, description, body, ld = [], ogImage = '/assets/img/og.jpg', form = true, bodyClass = '', scripts = '' }) {
+export function render({ path, title, description, ogTitle = title, ogDescription = description, body, ld = [], ogImage = '/assets/img/og.jpg', form = true, bodyClass = '', scripts = '' }) {
   const canonical = abs(path === '/' ? '/' : path);
   const html = `<!doctype html>
 <html lang="ru">
@@ -261,10 +261,13 @@ ${cfg.preview ? '<meta name="robots" content="noindex, nofollow">' : ''}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Aquaservice">
 <meta property="og:locale" content="ru_RU">
-<meta property="og:title" content="${title}">
-<meta property="og:description" content="${description}">
+<meta property="og:title" content="${ogTitle}">
+<meta property="og:description" content="${ogDescription}">
 <meta property="og:url" content="${canonical}">
-<meta property="og:image" content="${abs(ogImage)}">
+<meta property="og:image" content="${abs(ogImage)}?v=__V__">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Контроллер Aquaservice для бассейна">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F3F6FC">
 <link rel="icon" href="${u('/favicon.ico')}" sizes="any">
