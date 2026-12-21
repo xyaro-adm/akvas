@@ -32,111 +32,111 @@
          <g class="Group">
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id4">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 856,3588 C 1079,3499 1248,3499 1361,3588"/>
+            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="round" stroke-linecap="butt" d="M 856.0,3588.0 C 1079.0,3499.0 1246.2,3500.1 1360.5,3587.5 C 1495.1,3690.4 1659.5,3693.4 1846.0,3593.5 C 2027.5,3496.3 2186.6,3510.8 2350.5,3603.5 C 2512.9,3695.4 2704.2,3691.4 2886.5,3604.0 C 3067.7,3517.1 3246.5,3523.6 3454.5,3610.5 C 3633.1,3685.1 3825.4,3683.2 4004.0,3607.0 C 4217.1,3516.1 4413.0,3497.0 4612.0,3590.0"/>
            </g>
           </g>
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id5">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 1846,3593 C 1658,3690 1496,3688 1360,3587"/>
+            
            </g>
           </g>
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id6">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 2351,3604 C 2196,3497 2026,3494 1846,3594"/>
+            
            </g>
           </g>
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id7">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 2887,3603 C 2700,3680 2520,3680 2350,3603"/>
+            
            </g>
           </g>
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id8">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 3455,3611 C 3253,3511 3062,3508 2886,3605"/>
+            
            </g>
           </g>
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id9">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 4004,3607 C 3821,3672 3637,3673 3454,3610"/>
+            
            </g>
           </g>
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id10">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 4612,3590 C 4413,3497 4211,3503 4004,3607"/>
+            
            </g>
           </g>
          </g>
          <g class="Group">
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id11">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 856,3474 C 1079,3385 1248,3385 1361,3474"/>
+            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="round" stroke-linecap="butt" d="M 856.0,3474.0 C 1079.0,3385.0 1246.2,3386.1 1360.5,3473.5 C 1495.1,3576.4 1659.5,3579.4 1846.0,3479.5 C 2027.5,3382.3 2186.6,3396.8 2350.5,3489.5 C 2512.9,3581.4 2704.2,3577.9 2886.5,3490.5 C 3067.7,3403.6 3246.5,3410.1 3454.5,3497.0 C 3633.1,3571.6 3825.4,3569.2 4004.0,3493.0 C 4217.1,3402.1 4413.0,3383.0 4612.0,3476.0"/>
            </g>
           </g>
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id12">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 1846,3479 C 1658,3576 1496,3574 1360,3473"/>
+            
            </g>
           </g>
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id13">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 2351,3490 C 2196,3383 2026,3380 1846,3480"/>
+            
            </g>
           </g>
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id14">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 2887,3489 C 2700,3566 2520,3566 2350,3489"/>
+            
            </g>
           </g>
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id15">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 3455,3498 C 3253,3398 3062,3395 2886,3492"/>
+            
            </g>
           </g>
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id16">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 4004,3493 C 3821,3558 3637,3559 3454,3496"/>
+            
            </g>
           </g>
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id17">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 4612,3476 C 4413,3383 4211,3389 4004,3493"/>
+            
            </g>
           </g>
          </g>
          <g class="Group">
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id18">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 860,3361 C 1083,3272 1252,3272 1365,3361"/>
+            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="round" stroke-linecap="butt" d="M 860.0,3361.0 C 1083.0,3272.0 1250.2,3272.6 1364.5,3360.0 C 1499.1,3462.9 1663.0,3465.9 1849.5,3366.0 C 2031.0,3268.8 2190.1,3283.8 2354.0,3376.5 C 2516.4,3468.4 2708.2,3464.4 2890.5,3377.0 C 3071.7,3290.1 3250.5,3296.1 3458.5,3383.0 C 3637.1,3457.6 3828.9,3455.7 4007.5,3379.5 C 4220.6,3288.6 4416.0,3270.0 4615.0,3363.0"/>
            </g>
           </g>
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id19">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 1850,3365 C 1662,3462 1500,3460 1364,3359"/>
+            
            </g>
           </g>
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id20">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 2354,3377 C 2199,3270 2029,3267 1849,3367"/>
+            
            </g>
           </g>
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id21">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 2891,3376 C 2704,3453 2524,3453 2354,3376"/>
+            
            </g>
           </g>
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id22">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 3459,3384 C 3257,3284 3066,3281 2890,3378"/>
+            
            </g>
           </g>
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id23">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 4008,3379 C 3825,3444 3641,3445 3458,3382"/>
+            
            </g>
           </g>
           <g class="com.sun.star.drawing.OpenBezierShape">
            <g id="id24">
-            <path fill="none" stroke="rgb(255,255,255)" stroke-width="71" stroke-linejoin="miter" d="M 4615,3363 C 4416,3270 4214,3276 4007,3380"/>
+            
            </g>
           </g>
          </g>
