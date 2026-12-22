@@ -31,15 +31,20 @@ def _font(family, fname, weight):
         f = TTFont(os.path.join(FONT_DIR, fname))
         f = instantiateVariableFont(f, {'wght': weight})
         f.flavor = None
-    else:
+    elif family == 'mono':
         f = TTFont(os.path.join(MONO_DIR, MONO_FILES[weight]))
+    else:  # family = 'путь1|путь2|…' — любые файлы шрифтов (woff2/ttf), fname — один из них
+        f = TTFont(fname)
+        if 'fvar' in f:
+            f = instantiateVariableFont(f, {'wght': weight})
+        f.flavor = None
     buf = io.BytesIO(); f.save(buf); data = buf.getvalue()
     tt = TTFont(io.BytesIO(data))
     return tt, data, set(tt.getBestCmap().keys())
 
 
 def _runs(text, family, weight):
-    files = INTER_FILES if family == 'inter' else ['mono']
+    files = INTER_FILES if family == 'inter' else (['mono'] if family == 'mono' else family.split('|'))
     runs = []
     for ch in text:
         key = None
@@ -121,11 +126,13 @@ def text_poly(text, x=0.0, y=0.0, anchor='start', step=0.12, **kw):
         pen = _FlatPen(gs, (s, 0, 0, -s, x + dx + gx, y + gy), step)
         gs[name].draw(pen)
         outer, holes = [], []
-        for c in pen.contours:
+        areas = [sum(c[i][0] * c[i - 1][1] - c[i - 1][0] * c[i][1] for i in range(len(c))) for c in pen.contours]
+        # направление внешних контуров берём по самому большому контуру глифа: в TrueType-шрифтах
+        # внешние идут по часовой, в шрифтах из CFF — наоборот
+        ref = max(areas, key=abs) if areas else -1
+        for c, area2 in zip(pen.contours, areas):
             p = Polygon(c).buffer(0)
-            area2 = sum(c[i][0] * c[i - 1][1] - c[i - 1][0] * c[i][1] for i in range(len(c)))
-            # в шрифте внешний контур по часовой (y вверх); после флипа Y знак площади меняется
-            (outer if area2 < 0 else holes).append(p)
+            (outer if (area2 < 0) == (ref < 0) else holes).append(p)
         g = unary_union(outer).difference(unary_union(holes)) if holes else unary_union(outer)
         polys.append(g)
     return unary_union(polys), w

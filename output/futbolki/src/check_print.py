@@ -19,6 +19,10 @@ def check(path):
     png = cairosvg.svg2png(bytestring=s.encode(), output_width=int(w * PPM))
     a = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_UNCHANGED)
     rgb = a[..., 2::-1].astype(int); al = a[..., 3]
+    # поле вокруг принта, чтобы морфология у края картинки не давала ложных «просветов»
+    B = int(2 * GAP_MM * PPM) + 4
+    a = cv2.copyMakeBorder(a, B, B, B, B, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
+    rgb = a[..., 2::-1].astype(int); al = a[..., 3]
     union = (al > 127).astype(np.uint8)
     odd = lambda mm: max(3, int(mm * PPM) - (1 - int(mm * PPM) % 2))   # нечётный диаметр не больше порога
     k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (odd(MIN_MM),) * 2)

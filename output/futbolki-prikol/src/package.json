@@ -1,0 +1,12 @@
+{
+  "name": "futbolki-prikol-fonts",
+  "private": true,
+  "description": "Свободные шрифты для принтов-пародий (npm install в этой папке)",
+  "dependencies": {
+    "@fontsource/archivo-black": "^5.0.0",
+    "@fontsource/arimo": "^5.0.0",
+    "@fontsource/cinzel": "^5.0.0",
+    "@fontsource/jost": "^5.0.0",
+    "@fontsource/zilla-slab": "^5.0.0"
+  }
+}
