@@ -163,6 +163,52 @@ def logo_g(x, y, width, color):
             % (x, y, k, -LOGO_BOX[0], -LOGO_BOX[1], body))
 
 
+
+# ---------- логотип в кривых (для печати) ----------
+# Обводки исходного SVG (рамка 200, волны 71 ед.) переводятся в заливки; буквы берутся как есть.
+# «textile» — версия для печати на ткани: те же три волны, толщина 64 вместо 71 ед., крайние волны
+# отодвинуты от средней на 26 ед. Так просвет между волнами при ширине знака 70 мм не меньше 0,7 мм
+# (в оригинале 0,3–0,54 мм — при DTF и шелкографии такие просветы зарастают). Буквы и рамка без изменений.
+LOGO_VARIANTS = {'original': (71.0, 0.0), 'textile': (64.0, 26.0)}
+
+
+@functools.lru_cache(maxsize=None)
+def logo_geom(variant='textile', step=1.0):
+    """Логотип как shapely-геометрия в единицах исходного viewBox (только заливки)."""
+    from fontTools.svgLib.path import parse_path
+    from shapely.geometry import LineString
+    sw, dl = LOGO_VARIANTS[variant]
+    fills, waves = [], []
+    for p in _logo_paths():
+        d = re.search(r'\sd="([^"]+)"', p).group(1)
+        pen = _FlatPen(None, (1, 0, 0, 1, 0, 0), step)
+        parse_path(d, pen)
+        if 'stroke="none"' in p:                       # буквы: заливка evenodd
+            g = Polygon()
+            for c in pen.contours:
+                g = g.symmetric_difference(Polygon(c).buffer(0))
+            fills.append(g)
+        elif 'stroke-width="200"' in p:                # рамка: обводка 200 с острыми углами
+            ring = Polygon(pen.contours[0])
+            fills.append(ring.buffer(100, join_style=2, mitre_limit=10).difference(ring.buffer(-100, join_style=2, mitre_limit=10)))
+        else:                                          # волны: обводка с плоскими концами, скруглённые стыки
+            waves.append(pen.contours[0])
+    ymid = sorted(c[0][1] for c in waves)[1]
+    for c in waves:
+        dy = 0.0 if c[0][1] == ymid else (dl if c[0][1] > ymid else -dl)
+        line = LineString([(x, y + dy) for x, y in c])
+        fills.append(line.buffer(sw / 2, cap_style=2, join_style=1, quad_segs=16))
+    return unary_union(fills).simplify(0.25)
+
+
+def logo_d(x, y, width, variant='textile'):
+    """SVG d логотипа в мм (заливка evenodd), левый верхний угол x, y."""
+    from shapely import affinity
+    k = width / LOGO_BOX[2]
+    g = affinity.affine_transform(logo_geom(variant), (k, 0, 0, k, x - LOGO_BOX[0] * k, y - LOGO_BOX[1] * k))
+    return geom_d(g, nd=4)
+
+
 # ---------- волна из логотипа ----------
 # средняя из трёх волн логотипа: цепочка кубических кривых
 WAVE_D = ('M 856.0,3474.0 C 1079.0,3385.0 1246.2,3386.1 1360.5,3473.5 C 1495.1,3576.4 1659.5,3579.4 1846.0,3479.5 '

@@ -9,8 +9,12 @@ from shapely import affinity
 import kit
 from kit import NAVY, ACCENT, DARK, LIGHT, WHITE
 
-# логотип нигде не мельче, чем на груди: мельче просветы между волнами в нём сливаются при печати
+# для концепций 01, 04, 06 (первый круг): логотип не мельче 85 мм
 LOGO_MIN = 85.0
+# логотип на груди: ширина знака, мм (текстильная версия волн, см. kit.LOGO_VARIANTS)
+CHEST_W = 70.0
+# самая тонкая линия в новых принтах (02, 03), мм
+MIN_LINE = 0.8
 
 OUT = os.environ.get('PRINT_DIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'print'))
 
@@ -77,8 +81,9 @@ class Art:
         if d:
             self.path(role, d, sw=sw, cap=cap)
 
-    def logo(self, role, x, y, w):
-        self.add(role, kit.logo_g(x, y, w, '{c}'))
+    def logo(self, role, x, y, w, variant='textile'):
+        # логотип сразу в кривых: обводки исходника переведены в заливку
+        self.add(role, '<path d="%s" fill="{c}" fill-rule="evenodd"/>' % kit.logo_d(x, y, w, variant))
 
     def svg(self, palette, title, order=None):
         roles = order or []
@@ -273,9 +278,9 @@ def c02_volna():
     t = sw0
     while True:
         t *= 0.74
-        if t < 0.6: break
+        if t < MIN_LINE: break
         widths.append(t)
-    widths.append(0.6)
+    widths.append(MIN_LINE)
     y0 = amp + sw0 / 2 + 0.5
     a = Art(W, 0)
     clip = box(0, -50, W, 500)
@@ -283,8 +288,8 @@ def c02_volna():
         g = wave_line(0, W, y0 + i * pitch).buffer(w / 2, cap_style=2, join_style=1, quad_segs=12).intersection(clip)
         a.geom('p' if i < 3 else 's', g)
     band_bottom = y0 + (len(widths) - 1) * pitch + amp + 1
-    lw = LOGO_MIN
-    gap = 15
+    lw = CHEST_W   # знак того же размера, что на груди: волны главные, логотип как подпись
+    gap = 14
     a.logo('p', (W - lw) / 2, band_bottom + gap, lw)
     a.h = band_bottom + gap + lw * kit.LOGO_RATIO
     return a
@@ -300,31 +305,41 @@ def c03_basseynshchiki():
     cap = size * 0.7275
     a = Art(W, 0)
     ty = 7.0
-    a.text('p', 'AQUA SERVICE · Липецк', W / 2, ty, anchor='middle', size=8.2, weight=600, tracking=0.16)
-    base = ty + 13 + cap
+    base = ty + 15 + cap
     g, w = kit.text_poly(word, x=W / 2, y=base, anchor='middle', weight=800, size=size, tracking=tr)
     a.geom('p', g)
+    # верхняя строка: AQUA SERVICE между двумя линейками на всю ширину слова (шапка, а не обрубок)
+    ts = 8.6
+    tg, _ = kit.text_poly('AQUA SERVICE', x=W / 2, y=ty, anchor='middle', size=ts, weight=650, tracking=0.2)
+    tx0, _, tx1, _ = tg.bounds
+    wx0, _, wx1, _ = g.bounds
+    shift = W / 2 - (tx0 + tx1) / 2                  # центрируем по видимым буквам, без хвоста трекинга
+    tg = affinity.translate(tg, xoff=shift); tx0 += shift; tx1 += shift
+    a.geom('p', tg)
+    ry, rt, rg = ty - ts * 0.7275 / 2, 1.0, 6.0      # линейка по середине прописных
+    a.geom('p', unary_union([box(wx0 + 1.0, ry - rt / 2, tx0 - rg, ry + rt / 2), box(tx1 + rg, ry - rt / 2, wx1 - 1.0, ry + rt / 2)]))
     # отражение в воде: зеркально, чуть сжато, нарезано волнами логотипа и тает книзу
     gap0 = 2.4
-    refl = affinity.scale(g, xfact=1, yfact=-0.8, origin=(0, base))
+    refl = affinity.scale(g, xfact=1, yfact=-0.85, origin=(0, base))
     refl = affinity.translate(refl, yoff=gap0)
-    refl = refl.difference(g.buffer(1.4)).intersection(box(-20, base + gap0 + 0.5, W + 20, base + gap0 + cap * 0.8))
+    refl = refl.difference(g.buffer(1.4)).intersection(box(-20, base + gap0 + 0.5, W + 20, base + gap0 + cap * 0.85))
     def band(y_top, y_bot, shift):
         top = kit.wave_points(-10, W + 10, y_top, amp_scale=0.32, n_rep=4)
         bot = kit.wave_points(-10, W + 10, y_bot, amp_scale=0.32, n_rep=4)
         return affinity.translate(Polygon(top + bot[::-1]), xoff=shift)
-    thick = [2.6, 2.3, 2.0, 1.75, 1.5, 1.3, 1.1, 0.95, 0.8, 0.7, 0.62]
-    gaps = [0.75, 0.85, 0.95, 1.05, 1.2, 1.35, 1.5, 1.65, 1.8, 1.95, 2.1]
+    # полосы толще и их меньше, чем в первом круге: отражение читается и на чёрной, тоньше 0,8 мм ничего нет
+    thick = [2.9, 2.55, 2.2, 1.9, 1.62, 1.38, 1.16, 0.98, 0.84]
+    gaps = [0.8, 0.9, 1.0, 1.12, 1.26, 1.42, 1.6, 1.8, 2.0]
     y = base + gap0
     parts = []
     for jj, (t_, gp) in enumerate(zip(thick, gaps)):
         sh = 1.1 * math.sin(jj * 1.9)
         piece = affinity.translate(refl, xoff=sh).intersection(band(y, y + t_, 0))
-        piece = piece.buffer(-0.27, join_style=2).buffer(0.27, join_style=2)
+        piece = piece.buffer(-MIN_LINE / 2 + 0.01, join_style=2).buffer(MIN_LINE / 2 - 0.01, join_style=2)
         parts.append(piece)
         y += t_ + gp
     r = unary_union(parts)
-    r = unary_union([p for p in getattr(r, 'geoms', [r]) if p.area > 0.6])
+    r = unary_union([p for p in getattr(r, 'geoms', [r]) if p.area > 1.2])
     a.geom('s', r)
     a.h = y + 1
     return a
@@ -533,9 +548,9 @@ CONCEPTS = {
 
 
 def chest_logo(color, name):
-    w = 85.0
+    w = CHEST_W
     h = w * kit.LOGO_RATIO
-    body = kit.logo_g(0, 0, w, color)
+    body = '<path d="%s" fill="%s" fill-rule="evenodd"/>' % (kit.logo_d(0, 0, w, 'textile'), color)
     svg = kit.svg_doc(w, h, '<g id="ink-%s">\n%s\n</g>' % (color.lstrip('#'), body), 'AQUA SERVICE — логотип на грудь', [(INK_NAMES[color], color)])
     open(os.path.join(OUT, name), 'w', encoding='utf-8').write(svg)
 

@@ -1,12 +1,14 @@
-# Проверка принтов под печать: линии и просветы не уже 0,5 мм в масштабе 1:1, число красок, размер.
-# Запуск: python3 check_print.py [../print/*.svg]
+# Проверка принтов под печать в масштабе 1:1: толщина линий, ширина просветов, число красок, размер.
+# Запуск: python3 check_print.py [--line 0.6] [--gap 0.7] [../print/*.svg]
+# Пороги по умолчанию: линия от 0,6 мм, просвет от 0,7 мм (DTF и шелкография: просветы уже ~0,7 мм зарастают).
 import sys, glob, os, re, io
 import numpy as np
 import cv2
 import cairosvg
 
-PPM = 20          # пикселей на мм
-MIN_MM = 0.5
+PPM = 25          # пикселей на мм
+MIN_MM = 0.6      # линия
+GAP_MM = 0.7      # просвет
 MIN_AREA_MM2 = 0.6  # меньшие кусочки — это углы и острия букв, их не считаем
 
 
@@ -18,8 +20,9 @@ def check(path):
     a = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_UNCHANGED)
     rgb = a[..., 2::-1].astype(int); al = a[..., 3]
     union = (al > 127).astype(np.uint8)
-    d = int(MIN_MM * PPM) | 1
-    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (d, d))
+    odd = lambda mm: max(3, int(mm * PPM) - (1 - int(mm * PPM) % 2))   # нечётный диаметр не больше порога
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (odd(MIN_MM),) * 2)
+    kg = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (odd(GAP_MM),) * 2)
     probs = []
     for ink in inks:
         c = np.array([int(ink[i:i + 2], 16) for i in (0, 2, 4)])
@@ -29,11 +32,11 @@ def check(path):
         big = [st[i, 4] / PPM ** 2 for i in range(1, n) if st[i, 4] / PPM ** 2 > MIN_AREA_MM2]
         if big:
             probs.append('#%s: %d мест тоньше %.1f мм (макс. %.1f мм²)' % (ink, len(big), MIN_MM, max(big)))
-    gaps = (cv2.morphologyEx(union, cv2.MORPH_CLOSE, k) & (1 - union))
+    gaps = (cv2.morphologyEx(union, cv2.MORPH_CLOSE, kg) & (1 - union))
     n, lab, st, _ = cv2.connectedComponentsWithStats(gaps)
     big = [st[i, 4] / PPM ** 2 for i in range(1, n) if st[i, 4] / PPM ** 2 > MIN_AREA_MM2]
     if big:
-        probs.append('просветы уже %.1f мм: %d мест (макс. %.1f мм²)' % (MIN_MM, len(big), max(big)))
+        probs.append('просветы уже %.1f мм: %d мест (макс. %.1f мм²)' % (GAP_MM, len(big), max(big)))
     if os.environ.get('DEBUG_DIR'):
         vis = cv2.cvtColor(union * 200, cv2.COLOR_GRAY2BGR)
         for ink in inks:
@@ -56,6 +59,12 @@ def check(path):
 
 
 if __name__ == '__main__':
-    files = sys.argv[1:] or sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'print', '*.svg')))
+    args = sys.argv[1:]
+    for opt in ('--line', '--gap'):
+        if opt in args:
+            i = args.index(opt); v = float(args[i + 1]); del args[i:i + 2]
+            if opt == '--line': MIN_MM = v
+            else: GAP_MM = v
+    files = args or sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'print', '*.svg')))
     ok = all([check(f) for f in files])
     sys.exit(0 if ok else 1)
