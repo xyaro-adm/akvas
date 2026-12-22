@@ -1,0 +1,13 @@
+# Кадры шапки (Higgsfield, Seedream 5.5, 4K, 22.12.2026). Скачать: PHOTOS=папка, curl -o NN.png URL
+01.png https://d8j0ntlcm91z4.cloudfront.net/user_377iCWtNwOX5Ijmwh5QXOb2YbXh/hf_20261222_105758_d0fa1cd0-0e88-4d5f-a4d5-38e96256a51c.png
+02.png https://d8j0ntlcm91z4.cloudfront.net/user_377iCWtNwOX5Ijmwh5QXOb2YbXh/hf_20261222_105758_4bcd60eb-5686-4b5f-a8aa-f002262896e0.png
+03.png https://d8j0ntlcm91z4.cloudfront.net/user_377iCWtNwOX5Ijmwh5QXOb2YbXh/hf_20261222_105759_37588912-9c7e-4c69-ac48-4dfceedeea58.png
+04.png https://d8j0ntlcm91z4.cloudfront.net/user_377iCWtNwOX5Ijmwh5QXOb2YbXh/hf_20261222_105759_61f3b52c-00c7-47eb-ae5a-6b1fb8bbe4cd.png
+05.png https://d8j0ntlcm91z4.cloudfront.net/user_377iCWtNwOX5Ijmwh5QXOb2YbXh/hf_20261222_105800_ce2cb3d5-94f4-46ae-a826-a0cc858a3c2d.png
+06.png https://d8j0ntlcm91z4.cloudfront.net/user_377iCWtNwOX5Ijmwh5QXOb2YbXh/hf_20261222_105800_24659ffc-dfd9-4edf-ab48-a397fd4b6ccd.png
+07.png https://d8j0ntlcm91z4.cloudfront.net/user_377iCWtNwOX5Ijmwh5QXOb2YbXh/hf_20261222_105800_95ebac95-e2ef-41c2-97d3-ddae3f4275dc.png
+08.png https://d8j0ntlcm91z4.cloudfront.net/user_377iCWtNwOX5Ijmwh5QXOb2YbXh/hf_20261222_105800_29f9cec5-a5f2-4e68-8991-a3b57be4df88.png
+09.png https://d8j0ntlcm91z4.cloudfront.net/user_377iCWtNwOX5Ijmwh5QXOb2YbXh/hf_20261222_105801_61be4327-0acc-4514-8443-8299168ac0a0.png
+10.png https://d8j0ntlcm91z4.cloudfront.net/user_377iCWtNwOX5Ijmwh5QXOb2YbXh/hf_20261222_105802_c84cef8a-5efd-4b39-b46b-4097be41f323.png
+11.png https://d8j0ntlcm91z4.cloudfront.net/user_377iCWtNwOX5Ijmwh5QXOb2YbXh/hf_20261222_105801_99551e6a-6828-4a2f-b1be-72e955652237.png
+12.png https://d8j0ntlcm91z4.cloudfront.net/user_377iCWtNwOX5Ijmwh5QXOb2YbXh/hf_20261222_105801_5db43dbe-fcca-420b-8714-fbd28c2cd155.png
