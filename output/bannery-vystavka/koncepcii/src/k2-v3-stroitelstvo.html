@@ -1,0 +1,78 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>K2 v3 · Строительство</title>
+<link rel="stylesheet" href="common.css"><style>
+  .bg { background: radial-gradient(90% 50% at 50% 60%, rgba(41,121,255,.46) 0%, rgba(41,121,255,0) 70%), linear-gradient(180deg, #11308F 0%, #0A1C57 58%, #081A4F 100%); }
+  .caus { position:absolute; inset:0; background: url(assets/caustics.png) center/100% 100%; mix-blend-mode: screen; opacity:.2;
+    -webkit-mask: linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,.1) 30%, rgba(0,0,0,.5) 58%, #000 100%); }
+  .logo { position:absolute; left: 382.5mm; top: 50mm; height: 80mm; }
+  .head { position:absolute; left:0; width:850mm; top: 168mm; margin:0; text-align:center; color:#fff;
+    font-size: 118mm; line-height:.9; font-weight: 640; letter-spacing: -.05em; }
+  .sub { position:absolute; left:70mm; width:710mm; top: 398mm; margin:0; text-align:center; color: rgba(255,255,255,.86);
+    font-size: 27mm; line-height:1.17; font-weight: 440; letter-spacing: -.012em; }
+  /* призыв: QR слева, текст справа, группа по центру */
+  .cta { position:absolute; left:0; width:850mm; top: 846mm; height: 130mm; display:flex; justify-content:center; align-items:center; gap: 26mm; }
+  .qr-plate { width:130mm; height:130mm; border-radius: 11mm; background:#fff; display:grid; place-items:center; overflow:hidden;
+    box-shadow: 0 24mm 40mm -22mm rgba(0,0,0,.55); }
+  .qr-plate img { width:130mm; height:130mm; display:block; }
+  .cta-t { flex:none; color:#fff; font-size: 31mm; line-height:1.06; font-weight: 640; letter-spacing:-.03em; }
+  .cta-t .c { margin-top: 12mm; font-size: 22mm; font-weight: 520; letter-spacing:-.01em; color: var(--on-deep-2); white-space:nowrap; }
+  .qrc { position:absolute; width: 190mm; text-align:center; font-size: 14.5mm; line-height:1.18; font-weight: 480; color: var(--on-deep-2); }
+  /* «Контроллер»: пункты ровным списком с иконками */
+  .list { position:absolute; left:0; width:850mm; top: 488mm; display:flex; justify-content:center; }
+  .list ul { margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap: 8mm; }
+  .list li { display:flex; align-items:center; gap: 16mm; height: 42mm; color:#fff; font-size: 27.5mm; font-weight: 520; letter-spacing:-.015em; white-space:nowrap; }
+  .ic { flex:none; width:42mm; height:42mm; border-radius:50%; background: #2F64E0; color:#fff; display:grid; place-items:center;
+    box-shadow: 0 0 0 1.4mm rgba(169,194,224,.28); }
+  .ic svg { width: 30mm; height: 30mm; display:block; }
+  .proof { position:absolute; left:0; width:850mm; top: 800mm; text-align:center; color: var(--on-deep-2); font-size: 24mm; font-weight: 540; letter-spacing:-.01em; }
+  .glow { position:absolute; border-radius:50%; background: radial-gradient(closest-side, rgba(130,175,255,.5), rgba(130,175,255,.14) 55%, rgba(130,175,255,0)); }
+  .box { position:absolute; display:block; filter: drop-shadow(0 26mm 30mm rgba(0,0,0,.45)); }
+  /* «Строительство»: фото крупно, подпись под каждым */
+  .photo { position:absolute; overflow:hidden; border-radius: 7mm; box-shadow: 0 0 0 1.6mm rgba(255,255,255,.88), 0 30mm 50mm -30mm rgba(0,0,0,.6); }
+  .photo img { width:100%; height:100%; object-fit:cover; display:block; filter: brightness(1.06) saturate(1.05); }
+  .cap { position:absolute; color:#fff; font-size: 16mm; line-height:1.18; font-weight: 500; letter-spacing:-.005em; }
+  .cap.s { font-size: 14.5mm; }
+</style></head><body>
+<div class="page"><div class="bg"></div><div class="caus"></div><div class="vis"><img class="logo" src="../../../../site/src/assets/img/logo-white.svg" alt="AQUA SERVICE"><h1 class="head imp">20 лет строим<br>бассейны</h1><p class="sub imp">Строим, монтируем оборудование и обслуживаем.<br>Контроллер сделали для своих объектов</p><div class="photo" style="left:50mm;top:480mm;width:369mm;height:290mm"><img src="../../foto-v2/baza-otdyha-voda.jpg" style="object-position:30% 46%" alt=""></div><div class="cap imp " style="left:52mm;top:779mm;width:365mm">Бассейн на базе отдыха</div><div class="photo" style="left:431mm;top:480mm;width:369mm;height:290mm"><img src="../../foto-v2/sport-25m.jpg" style="object-position:44% 60%" alt=""></div><div class="cap imp " style="left:433mm;top:779mm;width:365mm">Муниципальный бассейн, ванна 25×16 м, 650 м³</div><div class="cta imp"><div class="qr-plate"><img src="../../../qr/qr-aquaservice-pro-blue.svg" alt="QR aquaservice.pro"></div><div class="cta-t"><div>Наши объекты</div><div class="c">+7 905 017-00-01 · aquaservice.pro</div></div></div><div class="photo" style="left:50mm;top:996mm;width:242mm;height:162mm"><img src="../../foto-v2/montazh-plenka.jpg" style="object-position:58% 50%" alt=""></div><div class="cap imp s" style="left:52mm;top:1166mm;width:238mm">Монтаж плёнки в чаше</div><div class="photo" style="left:304mm;top:996mm;width:242mm;height:162mm"><img src="../../foto-v2/tehpom-filtry.jpg" style="object-position:50% 46%" alt=""></div><div class="cap imp s" style="left:306mm;top:1166mm;width:238mm">Техпомещение: фильтры и обвязка</div><div class="photo" style="left:558mm;top:996mm;width:242mm;height:162mm"><img src="../../foto-v2/shchit-front.jpg" style="object-position:50% 24%" alt=""></div><div class="cap imp s" style="left:560mm;top:1166mm;width:238mm">Щит управления с контроллером Aquaservice</div><svg class="abs schema" style="left:0;top:1240mm;width:850mm;height:760mm" viewBox="0 -60 850 760">
+  <defs>
+    <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v9" stroke="#A9C2E0" stroke-width="1.3" opacity=".55"/></pattern>
+    <linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B8CFA" stop-opacity=".62"/><stop offset="1" stop-color="#2F64E0" stop-opacity=".32"/></linearGradient>
+    <clipPath id="wclip"><path d="M96.0,16.0 C109.8,12.9 120.1,13.0 127.2,15.9 C135.5,19.4 145.6,19.5 157.2,16.2 C168.4,12.9 178.2,13.3 188.3,16.5 C198.3,19.6 210.2,19.5 221.4,16.5 C232.6,13.6 243.7,13.8 256.5,16.7 C267.5,19.3 279.4,19.2 290.4,16.6 C303.6,13.5 315.7,12.9 328.0,16.0 C341.8,12.9 352.1,13.0 359.2,15.9 C367.5,19.4 377.6,19.5 389.2,16.2 C400.4,12.9 410.2,13.3 420.3,16.5 C430.3,19.6 442.2,19.5 453.4,16.5 C464.6,13.6 475.7,13.8 488.5,16.7 C499.5,19.3 511.4,19.2 522.4,16.6 C535.6,13.5 547.7,12.9 560.0,16.0 L560,320 L420,320 L320,190 L96,190 Z"/></clipPath>
+    <radialGradient id="scr" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#9FC2FF" stop-opacity=".55"/><stop offset="1" stop-color="#9FC2FF" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-10,0 H78 M578,0 H860" stroke="#A9C2E0" stroke-width="3" opacity=".7"/>
+    <path d="M78,0 L78,208 L312,208 L412,338 L578,338 L578,0 L560,0 L560,6 L560,6 L560,320 L420,320 L320,190 L96,190 L96,6 L96,0 Z" fill="url(#hatch)" stroke="#A9C2E0" stroke-width="2.6" opacity=".85"/>
+    <path d="M96.0,16.0 C109.8,12.9 120.1,13.0 127.2,15.9 C135.5,19.4 145.6,19.5 157.2,16.2 C168.4,12.9 178.2,13.3 188.3,16.5 C198.3,19.6 210.2,19.5 221.4,16.5 C232.6,13.6 243.7,13.8 256.5,16.7 C267.5,19.3 279.4,19.2 290.4,16.6 C303.6,13.5 315.7,12.9 328.0,16.0 C341.8,12.9 352.1,13.0 359.2,15.9 C367.5,19.4 377.6,19.5 389.2,16.2 C400.4,12.9 410.2,13.3 420.3,16.5 C430.3,19.6 442.2,19.5 453.4,16.5 C464.6,13.6 475.7,13.8 488.5,16.7 C499.5,19.3 511.4,19.2 522.4,16.6 C535.6,13.5 547.7,12.9 560.0,16.0 L560,320 L420,320 L320,190 L96,190 Z" fill="url(#wat)" stroke="none"/>
+    <image href="assets/caustics.png" x="96" y="0" width="464" height="330" preserveAspectRatio="xMidYMid slice" clip-path="url(#wclip)" opacity=".5" style="mix-blend-mode:screen"/>
+    <path d="M96.0,16.0 C109.8,12.9 120.1,13.0 127.2,15.9 C135.5,19.4 145.6,19.5 157.2,16.2 C168.4,12.9 178.2,13.3 188.3,16.5 C198.3,19.6 210.2,19.5 221.4,16.5 C232.6,13.6 243.7,13.8 256.5,16.7 C267.5,19.3 279.4,19.2 290.4,16.6 C303.6,13.5 315.7,12.9 328.0,16.0 C341.8,12.9 352.1,13.0 359.2,15.9 C367.5,19.4 377.6,19.5 389.2,16.2 C400.4,12.9 410.2,13.3 420.3,16.5 C430.3,19.6 442.2,19.5 453.4,16.5 C464.6,13.6 475.7,13.8 488.5,16.7 C499.5,19.3 511.4,19.2 522.4,16.6 C535.6,13.5 547.7,12.9 560.0,16.0" stroke="#C3D8FF" stroke-width="3.4"/>
+    <path d="M60,-2 h18 M578,-2 h18" stroke="#A9C2E0" stroke-width="5" stroke-dasharray="3 3" opacity=".8"/>
+    <path d="M132,0 V-34 a14,14 0 0 1 28,0 V70 M152,0 V-34 a14,14 0 0 1 28,0 V70" stroke="#A9C2E0" stroke-width="3" opacity=".9"/>
+    <path d="M140,28 h28 M140,52 h28" stroke="#A9C2E0" stroke-width="2.4" opacity=".7"/>
+    <!-- техпомещение -->
+    <path d="M640,40 V540 H835" stroke="#A9C2E0" stroke-width="2.6" opacity=".6"/>
+    <path d="M640,540 h195" stroke="url(#hatch)" stroke-width="14" opacity=".9"/>
+    <rect x="662" y="250" width="78" height="280" rx="38" stroke="#A9C2E0" stroke-width="3" fill="rgba(91,140,250,.16)"/>
+    <path d="M674,530 v8 M728,530 v8" stroke="#A9C2E0" stroke-width="3"/>
+    <circle cx="790" cy="504" r="26" stroke="#A9C2E0" stroke-width="3" fill="rgba(91,140,250,.16)"/>
+    <path d="M790,478 h26 v-8" stroke="#A9C2E0" stroke-width="3"/>
+    <!-- трубы: донный слив → насос → фильтр → возврат в чашу -->
+    <path d="M500,338 V504 H764" stroke="#6F9BFF" stroke-width="7"/>
+    <path d="M816,470 V390 H740" stroke="#6F9BFF" stroke-width="7"/>
+    <path d="M701,250 V130 H578" stroke="#6F9BFF" stroke-width="7"/>
+    <circle cx="500" cy="332" r="7" fill="#6F9BFF" stroke="none"/><circle cx="571" cy="130" r="7" fill="#6F9BFF" stroke="none"/>
+    <!-- щит управления на стене техпомещения -->
+    <circle cx="793" cy="182" r="76" fill="url(#scr)" stroke="none"/>
+    <rect x="764" y="140" width="58" height="84" rx="5" fill="#EEF3FB" stroke="none"/>
+    <rect x="771" y="150" width="44" height="17" rx="2" fill="#2F64E0" stroke="none"/>
+    <path d="M774,182 h10 M790,182 h10 M774,194 h10 M790,194 h10" stroke="#9AA6B8" stroke-width="4"/>
+    <circle cx="822" cy="140" r="7" fill="#FF5A1F" stroke="#0A1C57" stroke-width="2.4"/>
+    <path d="M793,224 V474" stroke="#A9C2E0" stroke-width="2" stroke-dasharray="5 5" opacity=".8"/>
+  </g></svg></div></div>
+<script>/* проверка: текст (.imp) не ниже 1200 мм видимого поля; разрешение фото по факту */
+window.__check = () => { const mm = 96 / 25.4, vis = document.querySelector('.vis').getBoundingClientRect().top; const bad = [];
+  document.querySelectorAll('.imp').forEach((e) => { const b = (e.getBoundingClientRect().bottom - vis) / mm; if (b > 1200 + 1) bad.push((e.className + ' ' + e.textContent.slice(0, 24)).trim() + ' ' + Math.round(b)); });
+  const dpi = [...document.querySelectorAll('.photo img')].map((i) => { const r = i.getBoundingClientRect(); const w = r.width / mm, h = r.height / mm;
+    const k = Math.max(w / i.naturalWidth, h / i.naturalHeight); return i.src.split('/').pop() + ' ' + Math.round(w) + '×' + Math.round(h) + ' мм ' + Math.round(25.4 / k) + ' dpi'; });
+  const box = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round((r.top - vis) / mm), Math.round((r.bottom - vis) / mm)]; };
+  const caps = [...document.querySelectorAll('.cap')].map((e) => Math.round((e.getBoundingClientRect().bottom - vis) / mm));
+  return { bad, dpi, y: { caps: caps.length ? Math.max(...caps) : null, head: box('.head'), sub: box('.sub'), list: box('.list ul'), proof: box('.proof'), cta: box('.cta'), qrc: box('.qrc') } }; };</script></body></html>

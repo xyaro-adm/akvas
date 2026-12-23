@@ -1,0 +1,44 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>K2 v3 · Контроллер</title>
+<link rel="stylesheet" href="common.css"><style>
+  .bg { background: radial-gradient(90% 50% at 50% 60%, rgba(41,121,255,.46) 0%, rgba(41,121,255,0) 70%), linear-gradient(180deg, #11308F 0%, #0A1C57 58%, #081A4F 100%); }
+  .caus { position:absolute; inset:0; background: url(assets/caustics.png) center/100% 100%; mix-blend-mode: screen; opacity:.2;
+    -webkit-mask: linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,.1) 30%, rgba(0,0,0,.5) 58%, #000 100%); }
+  .logo { position:absolute; left: 382.5mm; top: 50mm; height: 80mm; }
+  .head { position:absolute; left:0; width:850mm; top: 168mm; margin:0; text-align:center; color:#fff;
+    font-size: 118mm; line-height:.9; font-weight: 640; letter-spacing: -.05em; }
+  .sub { position:absolute; left:70mm; width:710mm; top: 398mm; margin:0; text-align:center; color: rgba(255,255,255,.86);
+    font-size: 27mm; line-height:1.17; font-weight: 440; letter-spacing: -.012em; }
+  /* призыв: QR слева, текст справа, группа по центру */
+  .cta { position:absolute; left:0; width:850mm; top: 846mm; height: 130mm; display:flex; justify-content:center; align-items:center; gap: 26mm; }
+  .qr-plate { width:130mm; height:130mm; border-radius: 11mm; background:#fff; display:grid; place-items:center; overflow:hidden;
+    box-shadow: 0 24mm 40mm -22mm rgba(0,0,0,.55); }
+  .qr-plate img { width:130mm; height:130mm; display:block; }
+  .cta-t { flex:none; color:#fff; font-size: 31mm; line-height:1.06; font-weight: 640; letter-spacing:-.03em; }
+  .cta-t .c { margin-top: 12mm; font-size: 22mm; font-weight: 520; letter-spacing:-.01em; color: var(--on-deep-2); white-space:nowrap; }
+  .qrc { position:absolute; width: 190mm; text-align:center; font-size: 14.5mm; line-height:1.18; font-weight: 480; color: var(--on-deep-2); }
+  /* «Контроллер»: пункты ровным списком с иконками */
+  .list { position:absolute; left:0; width:850mm; top: 488mm; display:flex; justify-content:center; }
+  .list ul { margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap: 8mm; }
+  .list li { display:flex; align-items:center; gap: 16mm; height: 42mm; color:#fff; font-size: 27.5mm; font-weight: 520; letter-spacing:-.015em; white-space:nowrap; }
+  .ic { flex:none; width:42mm; height:42mm; border-radius:50%; background: #2F64E0; color:#fff; display:grid; place-items:center;
+    box-shadow: 0 0 0 1.4mm rgba(169,194,224,.28); }
+  .ic svg { width: 30mm; height: 30mm; display:block; }
+  .proof { position:absolute; left:0; width:850mm; top: 800mm; text-align:center; color: var(--on-deep-2); font-size: 24mm; font-weight: 540; letter-spacing:-.01em; }
+  .glow { position:absolute; border-radius:50%; background: radial-gradient(closest-side, rgba(130,175,255,.5), rgba(130,175,255,.14) 55%, rgba(130,175,255,0)); }
+  .box { position:absolute; display:block; filter: drop-shadow(0 26mm 30mm rgba(0,0,0,.45)); }
+  /* «Строительство»: фото крупно, подпись под каждым */
+  .photo { position:absolute; overflow:hidden; border-radius: 7mm; box-shadow: 0 0 0 1.6mm rgba(255,255,255,.88), 0 30mm 50mm -30mm rgba(0,0,0,.6); }
+  .photo img { width:100%; height:100%; object-fit:cover; display:block; filter: brightness(1.06) saturate(1.05); }
+  .cap { position:absolute; color:#fff; font-size: 16mm; line-height:1.18; font-weight: 500; letter-spacing:-.005em; }
+  .cap.s { font-size: 14.5mm; }
+</style></head><body>
+<div class="page"><div class="bg"></div><div class="caus"></div><div class="vis"><img class="logo" src="../../../../site/src/assets/img/logo-white.svg" alt="AQUA SERVICE"><h1 class="head imp">Контроллер<br>для бассейна</h1><p class="sub imp">Фильтрация, нагрев, долив и химия.<br>Управление с телефона</p><div class="list"><ul class="imp"><li><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="15"/><path d="M24 15.5v9l6.5 4"/></svg></span><span>Фильтрация и нагрев по расписанию</span></li><li><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 8.5c-5.8 7-10.2 12.8-10.2 18.4a10.2 10.2 0 0 0 20.4 0C34.2 21.3 29.8 15.5 24 8.5z"/><path d="M24 22.5v9.5M19.2 27.2h9.6"/></svg></span><span>Долив воды</span></li><li><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 8.5h10M21.3 8.5v10.8L12.4 35a3.4 3.4 0 0 0 3 5h17.2a3.4 3.4 0 0 0 3-5l-8.9-15.7V8.5"/><path d="M15.8 30.5h16.4"/></svg></span><span>Химия: pH, Redox, хлор</span></li><li><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="15"/><rect x="18.3" y="18.3" width="11.4" height="11.4" rx="1.6" fill="currentColor" stroke="none"/></svg></span><span>Сухой ход — остановит насос</span></li><li><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 13c2.5-2.4 5-2.4 7.5 0s5 2.4 7.5 0 5-2.4 7.5 0 5 2.4 7.5 0"/><path d="M9 21c2.5-2.4 5-2.4 7.5 0s5 2.4 7.5 0 5-2.4 7.5 0 5 2.4 7.5 0"/><path d="M8 33h11.5M28.5 33H40"/><path d="M24 27v13.5M19.6 36.2 24 40.6l4.4-4.4"/></svg></span><span>Вода на полу — включит дренаж</span></li><li><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="7" width="18" height="34" rx="4.2"/><path d="M21.4 35.2h5.2"/><circle cx="34.5" cy="11.5" r="5.6" fill="#FF5A1F" stroke="#2F64E0" stroke-width="2.6"/></svg></span><span>Аварии сразу в телефоне</span></li></ul></div><div class="proof imp">Сделали для своих бассейнов. Строим их 20 лет</div><div class="glow" style="left:-40mm;top:1138mm;width:930mm;height:930mm"></div><img class="box" src="assets/box-pro-cl-front.png" style="left:73mm;top:1078mm;width:720mm" alt=""><div class="cta imp"><div class="qr-plate"><img src="../../../qr/qr-aquaservice-pro-blue.svg" alt="QR aquaservice.pro"></div><div class="cta-t"><div>Контроллер работает на стенде.<br>Попробуйте</div><div class="c">+7 905 017-00-01 · aquaservice.pro</div></div></div><div class="qrc imp" id="qrc">Комплектации и схема подключения</div><script>/* подпись под QR, по центру плашки */ { const q = document.querySelector('.qr-plate').getBoundingClientRect(), mm = 96 / 25.4, v = document.querySelector('.vis').getBoundingClientRect();
+      const c = document.getElementById('qrc'); c.style.left = ((q.left + q.width / 2 - v.left) / mm - 95) + 'mm'; c.style.top = ((q.bottom - v.top) / mm + 7) + 'mm'; }</script></div></div>
+<script>/* проверка: текст (.imp) не ниже 1200 мм видимого поля; разрешение фото по факту */
+window.__check = () => { const mm = 96 / 25.4, vis = document.querySelector('.vis').getBoundingClientRect().top; const bad = [];
+  document.querySelectorAll('.imp').forEach((e) => { const b = (e.getBoundingClientRect().bottom - vis) / mm; if (b > 1200 + 1) bad.push((e.className + ' ' + e.textContent.slice(0, 24)).trim() + ' ' + Math.round(b)); });
+  const dpi = [...document.querySelectorAll('.photo img')].map((i) => { const r = i.getBoundingClientRect(); const w = r.width / mm, h = r.height / mm;
+    const k = Math.max(w / i.naturalWidth, h / i.naturalHeight); return i.src.split('/').pop() + ' ' + Math.round(w) + '×' + Math.round(h) + ' мм ' + Math.round(25.4 / k) + ' dpi'; });
+  const box = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round((r.top - vis) / mm), Math.round((r.bottom - vis) / mm)]; };
+  const caps = [...document.querySelectorAll('.cap')].map((e) => Math.round((e.getBoundingClientRect().bottom - vis) / mm));
+  return { bad, dpi, y: { caps: caps.length ? Math.max(...caps) : null, head: box('.head'), sub: box('.sub'), list: box('.list ul'), proof: box('.proof'), cta: box('.cta'), qrc: box('.qrc') } }; };</script></body></html>

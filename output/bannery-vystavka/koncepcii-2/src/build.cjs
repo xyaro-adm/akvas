@@ -4,13 +4,17 @@
 // node build.cjs sheet                         → листы-сравнения первого круга ../<папка>/list-sravnenie.png
 // node build.cjs sheet2 [d1|d2]                → лист второго круга ../<папка>/list-sravnenie-2.png (1Б + 2-I…2-IV)
 // без списка вариантов собирается второй круг: 1b 2i 2ii 2iii 2iv
+// node build.cjs d2 v3 · node build.cjs sheet3 → третий круг: d2-v3-kontroller, d2-v3-stroitelstvo, d2-krupno/list-v3.png
+//   фото третьего круга: lib.cjs, константа FOTO3 ('foto' → 'foto-v2') или FOTO3=foto-v2 node build.cjs d2 v3
 // node build.cjs pdf [d1|d2] [вар]             → черновые PDF 850×2160 мм из тех же HTML (проверка, не для печати)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../../../..');
 const SRC = __dirname, OUT = path.resolve(__dirname, '..');
 const DIRS = { d1: require('./d1.cjs'), d2: require('./d2.cjs') };
-const VARS = ['1a', '1b', '1c', '2a', '2b', '2c', '2i', '2ii', '2iii', '2iv'];
+const VARS = ['1a', '1b', '1c', '2a', '2b', '2c', '2i', '2ii', '2iii', '2iv', 'v3-kontroller', 'v3-stroitelstvo'];
+// третий круг (раздел 00, только D2): node build.cjs d2 v3 → d2-v3-kontroller.png и d2-v3-stroitelstvo.png
+const ROUND3 = ['v3-kontroller', 'v3-stroitelstvo'];
 // второй круг (23.12): 1Б после критика и четыре новых ролл-апа 2; старые 1А, 1В, 2А–2В не пересобираем
 const ROUND2 = ['1b', '2i', '2ii', '2iii', '2iv'];
 const PXMM = 3; // плотность PNG для экрана
@@ -99,6 +103,48 @@ figcaption i{display:block;font-style:normal;color:#4F5A68;font-size:18px;margin
   console.log('ok sheet', d);
 }
 
+// третий круг: лист с двумя ролл-апами и их видом с 5 м (1 px ≈ 3 мм) → ../d2-krupno/list-v3.png
+async function sheet3(b) {
+  const dir = '/output/bannery-vystavka/koncepcii-2/d2-krupno/';
+  const H = 1500, W = Math.round(H * 850 / 2000), h5 = Math.round(2000 / 3), w5 = Math.round(850 / 3);
+  const R = [['v3-kontroller', 'Ролл-ап «Контроллер»', 'Контроллер для бассейна'], ['v3-stroitelstvo', 'Ролл-ап «Строительство»', '20 лет строим бассейны']];
+  const big = R.map(([v, n, h]) => `<figure><img src="${dir}d2-${v}.png?${Date.now()}" style="width:${W}px;height:${H}px"><figcaption><b>${n}</b>${h}</figcaption></figure>`).join('');
+  const small = R.map(([v]) => `<img src="${dir}d2-${v}.png?${Date.now()}" style="width:${w5}px;height:${h5}px">`).join('');
+  const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="/output/bannery-vystavka/koncepcii-2/src/common.css">
+<style>body{width:auto;height:auto;background:#E9ECF2;padding:70px 70px 60px;font-family:'Inter Tight'}
+h1{margin:0 0 6px;font-size:54px;letter-spacing:-.03em;color:#0C1424;font-weight:680}
+p.l{margin:0 0 40px;font-size:24px;color:#4F5A68;max-width:2200px;line-height:1.35}
+.row{display:flex;gap:44px;align-items:flex-start}
+figure{margin:0}
+img{display:block;box-shadow:0 2px 3px rgba(12,20,36,.15),0 28px 50px -24px rgba(12,20,36,.35);background:#fff}
+figcaption{margin-top:20px;font-size:22px;line-height:1.3;color:#0C1424}
+figcaption b{display:block;font-size:19px;color:#102A83;font-weight:650;letter-spacing:.02em;margin-bottom:4px}
+.far{margin-left:36px;padding:28px 34px 34px;background:#fff;border-radius:6px}
+.far h2{margin:0 0 6px;font-size:28px;color:#0C1424;font-weight:680;letter-spacing:-.02em}
+.far p{margin:0 0 22px;font-size:18px;color:#4F5A68;line-height:1.35;max-width:${w5 * 2 + 24}px}
+.far .two{display:flex;gap:24px}
+.far .two img{image-rendering:auto;box-shadow:0 1px 2px rgba(12,20,36,.25)}
+.sc{margin-top:26px;font-size:18px;color:#4F5A68}
+.ruler{position:relative;width:24px;height:${H}px;border-left:2px solid #4F5A68;flex:none;margin-right:-20px}
+.ruler span{position:absolute;left:6px;font-size:16px;color:#4F5A68;transform:translateY(-50%)}
+.ruler span:before{content:'';position:absolute;left:-8px;top:50%;width:10px;border-top:2px solid #4F5A68}
+</style></head><body>
+<h1>Направление D2 «Крупно» · третий круг: понятно с первого взгляда</h1>
+<p class="l">Заголовок прямо называет предмет, картинка его показывает. Слева контроллер: шесть дел с иконками, оранжевым только аварии, крупный бокс PRO Cl. Справа стройка: пять наших объектов, два больших кадра и три поменьше. Ролл-апы не ссылаются друг на друга, каждый понятен сам по себе.</p>
+<div class="row"><div class="ruler">${[2.0, 1.9, 1.4, 1.3, 1.0, 0.9].map((m) => `<span style="top:${((2.1 - m) / 2.0) * H}px">${m.toFixed(1).replace('.', ',')} м</span>`).join('')}</div>${big}
+<div class="far"><h2>Вид с 5 м</h2><p>Тест 3 секунд: оба ролл-апа уменьшены до 1 px ≈ 3 мм (${w5} × ${h5} px), примерно так их видно из прохода. Читаются заголовки, видно бокс контроллера и бассейны.</p><div class="two">${small}</div></div></div>
+<div class="sc">Масштаб один, видимое поле 850 × 2000 мм. Слева высота от пола при кассете 100 мм: заголовок на 1,7–1,9 м; призыв, QR и контакты на 1,0–1,3 м; подписи к фото не ниже 0,9 м, ниже только фото и бокс.</div>
+</body></html>`;
+  const f = path.join(SRC, 'html', 'd2-sheet-v3.html');
+  fs.writeFileSync(f, html);
+  const p = await b.newPage({ viewport: { width: 70 * 2 + 24 + 2 * W + 2 * 44 + 36 + 68 + 2 * w5 + 24, height: 400 }, deviceScaleFactor: 1 });
+  await p.goto(`http://localhost:${srv.address().port}/output/bannery-vystavka/koncepcii-2/src/html/d2-sheet-v3.html`, { waitUntil: 'networkidle' });
+  await p.evaluate(() => document.fonts.ready);
+  await p.screenshot({ path: path.join(OUT, 'd2-krupno', 'list-v3.png'), fullPage: true });
+  await p.close();
+  console.log('ok sheet v3');
+}
+
 async function pdf(b, d, list) {
   for (const v of list) {
     const p = await b.newPage();
@@ -114,13 +160,15 @@ srv.listen(0, async () => {
   const args = process.argv.slice(2);
   const b = await chromium.launch();
   try {
-    if (args[0] === 'sheet' || args[0] === 'sheet2') {
+    if (args[0] === 'sheet3') {
+      await sheet3(b);
+    } else if (args[0] === 'sheet' || args[0] === 'sheet2') {
       for (const d of (args.length > 1 ? args.slice(1) : Object.keys(DIRS))) await sheet(b, d, args[0] === 'sheet2');
     } else if (args[0] === 'pdf') {
       const ds = args.filter((a) => DIRS[a]), vs = args.filter((a) => VARS.includes(a));
       for (const d of ds.length ? ds : Object.keys(DIRS)) await pdf(b, d, vs.length ? vs : ROUND2);
     } else {
-      const ds = args.filter((a) => DIRS[a]), vs = args.filter((a) => VARS.includes(a));
+      const ds = args.filter((a) => DIRS[a]), vs = args.includes('v3') ? ROUND3 : args.filter((a) => VARS.includes(a));
       for (const d of ds.length ? ds : Object.keys(DIRS)) await buildDir(b, d, vs.length ? vs : ROUND2);
     }
   } finally { await b.close(); srv.close(); }

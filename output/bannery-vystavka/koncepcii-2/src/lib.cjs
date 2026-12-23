@@ -163,4 +163,48 @@ function wave(x0, x1, y, { amp = 1, rep = 1, cont = false } = {}) {
 // стрелка вправо (в шрифте сайта её нет в подмножестве, рисуем)
 const ARR = (w = 2.6) => `<svg class="arr" viewBox="0 0 26 16" aria-hidden="true"><path d="M1.5 8h21M16 1.8 22.5 8 16 14.2" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
-module.exports = { P, np, PHONE, SITE, T, F, T2, F2, wave, ARR };
+// ===================== третий круг (teksty.md, раздел 00): «Контроллер» и «Строительство», каждый понятен сам по себе =====================
+// ИСТОЧНИК ФОТО — одна строка. Когда придут восстановленные кадры, поставить 'foto-v2' (или запустить с FOTO3=foto-v2).
+// Если какого-то файла в новой папке нет, берётся тот же файл из foto/.
+const FOTO3 = process.env.FOTO3 || 'foto-v2';
+const fs3 = require('fs'), path3 = require('path');
+const ROOT3 = path3.resolve(__dirname, '../../../..');
+P.foto3 = (f) => {
+  const dir = fs3.existsSync(path3.join(ROOT3, 'output/bannery-vystavka', FOTO3, f)) ? FOTO3 : 'foto';
+  return `/output/bannery-vystavka/${dir}/${f}`;
+};
+// телефон от Миши (23.12), неразрывно
+const PHONE3 = '+7&nbsp;905&nbsp;017&#8209;00&#8209;01';
+const T3 = {
+  kontroller: {
+    head: 'Контроллер<br>для&nbsp;бассейна',
+    sub: 'Фильтрация, нагрев, долив и химия.<br>Управление с телефона',
+    // ic — иконка, al — аварийный пункт (оранжевый акцент)
+    points: [
+      ['Фильтрация и нагрев по расписанию', 'clock'],
+      ['Долив воды', 'drop'],
+      ['Химия: pH, Redox, хлор', 'flask'],
+      ['Сухой ход — остановит насос', 'pump', true],
+      ['Вода на полу — включит дренаж', 'floor', true],
+      ['Аварии сразу в телефоне', 'phone', true],
+    ],
+    proof: 'Сделали для своих бассейнов.<br>Строим их 20 лет',
+    cta: 'Контроллер работает<br>на стенде. Попробуйте',
+    qr: 'Комплектации и схема подключения',
+  },
+  stroitelstvo: {
+    head: '20&nbsp;лет строим<br>бассейны',
+    sub: 'Строим, монтируем оборудование и обслуживаем.<br>Контроллер сделали для своих объектов',
+    qr: 'Наши объекты',
+  },
+};
+// фото «Строительства»: подписи маркетолога дословно
+const F3 = {
+  baza: { f: 'baza-otdyha-voda.jpg', cap: 'Бассейн на базе отдыха' },
+  sport: { f: 'sport-25m.jpg', cap: 'Муниципальный бассейн, ванна 25×16 м, 650 м³' },
+  plenka: { f: 'montazh-plenka.jpg', cap: 'Монтаж плёнки в чаше' },
+  filtry: { f: 'tehpom-filtry.jpg', cap: 'Техпомещение: фильтры и обвязка' },
+  shchit: { f: 'shchit-front.jpg', cap: 'Щит управления с контроллером Aquaservice' },
+};
+
+module.exports = { P, np, PHONE, SITE, T, F, T2, F2, T3, F3, PHONE3, wave, ARR };
