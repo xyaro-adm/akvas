@@ -1,5 +1,7 @@
-// 3D-модель блока Aquaservice: бокс на DIN-рейку, внутри контроллер, модуль связи, реле.
-// Единицы — сантиметры. Модель собирается из простых тел, надписи рисуются на canvas.
+// 3D-модель блока Aquaservice: бокс на одну или две DIN-рейки, внутри контроллер, модуль связи, реле и модули химии.
+// Единицы — сантиметры. Бокс и модули собираются из простых тел, надписи рисуются на canvas.
+// Контроллер — сетка настоящего прибора из заводского STEP (assets/3d/pr200.bin), логотип и название
+// прибора из неё вырезаны. Если файл не загрузился, контроллер рисуется упрощённо, как раньше.
 import * as THREE from './vendor/three.module.min.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
@@ -7,17 +9,27 @@ import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 const M = 1.75; // ширина одного модуля DIN, см
 const PX = 90;  // пикселей текстуры на сантиметр
 
-// состав версий: [тип, ширина в модулях, 1 — модуль, который добавляет эта версия]. Бокс 12 или 18 модулей,
-// свободное место на рейке закрыто заглушкой (blank). Состав по спискам на /bloki:
-// базовая — контроллер и одно промежуточное реле; Plus — второе реле; PRO — модули pH и Redox и блок питания 24 В;
-// PRO Cl — PRO и блок питания 12 В для датчика хлора (cl); сам датчик стоит на трубе, в боксе его нет.
+// состав версий по рядам DIN-рейки: [тип, ширина в модулях, 1 — модуль, который добавляет эта версия].
+// Базовая и Plus — бокс на 18 модулей в один ряд; PRO и PRO Cl (со станцией дозации) — бокс на 24 модуля,
+// две рейки по 12. Ряды собраны, как у электрика: сверху контроллер, модуль связи и реле, которыми он включает
+// насосы; снизу химия — модули pH и Redox, блок питания 24 В и у PRO Cl блок питания 12 В датчика хлора (cl);
+// сам датчик стоит на трубе, в боксе его нет. Свободное место на рейке закрыто заглушкой (blank), как в настоящем боксе.
+// Состав по спискам на /bloki: базовая — контроллер и одно промежуточное реле; Plus — второе реле;
+// PRO — модули pH и Redox и блок питания 24 В; PRO Cl — PRO и блок питания 12 В.
 // Модуль связи (gsm) — опция к любой версии, на всех картинках он одинаковый.
 const LAYOUTS = {
-  aquaservice: [['ctrl', 7], ['gsm', 3], ['relay', 1], ['blank', 1]],
-  plus: [['ctrl', 7], ['gsm', 3], ['relay', 1], ['relay', 1, 1]],
-  pro: [['ctrl', 7], ['gsm', 3], ['ph', 2, 1], ['rx', 2, 1], ['psu', 1, 1], ['relay', 1], ['relay', 1], ['blank', 1]],
-  'pro-cl': [['ctrl', 7], ['gsm', 3], ['ph', 2], ['rx', 2], ['psu', 1], ['cl', 1, 1], ['relay', 1], ['relay', 1]],
+  aquaservice: [[['ctrl', 7], ['gsm', 3], ['relay', 1], ['blank', 7]]],
+  plus: [[['ctrl', 7], ['gsm', 3], ['relay', 1], ['relay', 1, 1], ['blank', 6]]],
+  pro: [
+    [['ctrl', 7], ['gsm', 3], ['relay', 1], ['relay', 1]],
+    [['ph', 2, 1], ['rx', 2, 1], ['psu', 1, 1], ['blank', 7]],
+  ],
+  'pro-cl': [
+    [['ctrl', 7], ['gsm', 3], ['relay', 1], ['relay', 1]],
+    [['ph', 2], ['rx', 2], ['psu', 1], ['cl', 1, 1], ['blank', 6]],
+  ],
 };
+const ROW = 12.5; // шаг между рейками в двухрядном боксе, см
 // плашка на корпусе; у базовой версии её нет, слово AQUASERVICE уже стоит у логотипа
 const TAGS = { plus: 'PLUS', pro: 'PRO', 'pro-cl': 'PRO Cl' };
 
@@ -228,12 +240,181 @@ function stripTex(wcm, font, variant, logo) {
   });
 }
 
+// ---------- контроллер из STEP ----------
+// pr200.bin: [u32 длина шапки][шапка JSON][координаты u16, квантованы в габарит][индексы u16 по группам].
+// Шапка: bbox в мм, groups — [материал, вершин, индексов], plugs — габариты съёмных клеммников.
+const PR_URL = new URL('../3d/pr200.bin', import.meta.url);
+let prLoad = null;
+function loadPR() {
+  prLoad ??= fetch(PR_URL)
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('pr200.bin ' + r.status))))
+    .then((buf) => {
+      const hl = new DataView(buf).getUint32(0, true);
+      const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl)));
+      const [x0, y0, z0, x1, y1, z1] = head.bbox;
+      const lo = [x0, y0, z0], k = [(x1 - x0) / 65535, (y1 - y0) / 65535, (z1 - z0) / 65535];
+      let off = 4 + hl;
+      const pos = head.groups.map(([, nv]) => { const a = new Uint16Array(buf, off, nv * 3); off += nv * 6; return a; });
+      const geo = {};
+      head.groups.forEach(([name, nv, ni], gi) => {
+        const q = pos[gi], p = new Float32Array(nv * 3);
+        for (let i = 0; i < nv * 3; i++) p[i] = lo[i % 3] + q[i] * k[i % 3];
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+        g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, off, ni), 1));
+        off += ni * 2;
+        g.computeVertexNormals();
+        geo[name] = g;
+      });
+      return { bbox: head.bbox, plugs: head.plugs || [], geo };
+    });
+  return prLoad;
+}
+
+// знакосинтезирующий ЖКИ 16×2, как у прибора: знак 5×7 точек в ячейке 5×8.
+// Таблица: символ и 7 строк по 5 точек (цифра в base32). Чего нет в таблице, растрируется из шрифта страницы.
+const LCD_GLYPHS = '0ehjlphe14c4444e2eh1248v3v2421he426aiv225vgu11he668guhhe7v1248888ehhehhe9ehhf12c,0000c48.00000cc-000v000:0cc0cc0°ciic000%op248j3/01248g0+044v440а00e1fhfб78guhheв00uhuhuг00vggggд006aavhе00ehvgeж00llellз00eh6heи00hjlphйa4hjlphк00ikokiл007999hм00hrlhhн00hhvhhо00ehhheп00vhhhhр00uhuggс00eggheт00v4444у00hhf1eф04elle4х00ha4ahц00iiiv1ч00hhf11ш00llllvщ00lllv1ъ00o8e9eы00hhplpь00gguhuэ00eh7heю00iltliя00fhf9hАehhvhhhБvgguhhuВuhhuhhuГvggggggД6aaaavhЕvgguggvИhhjlphhКhikokihЛ799999hМhrllhhhНhhhvhhhОehhhhheПvhhhhhhРuhhugggСehgggheТv444444Уhhhf1heХhha4ahh';
+const GLYPH = new Map();
+for (let i = 0; i < LCD_GLYPHS.length; i += 8) GLYPH.set(LCD_GLYPHS[i], [...LCD_GLYPHS.slice(i + 1, i + 8)].map((c) => parseInt(c, 32)));
+const LATIN = { A: 'А', B: 'В', C: 'С', E: 'Е', H: 'Н', K: 'К', M: 'М', O: 'О', P: 'Р', T: 'Т', X: 'Х', a: 'а', c: 'с', e: 'е', o: 'о', p: 'р', x: 'х', y: 'у' };
+function glyph(ch, font) {
+  ch = LATIN[ch] || ch;
+  if (ch === ' ') return [0, 0, 0, 0, 0, 0, 0];
+  if (GLYPH.has(ch)) return GLYPH.get(ch);
+  const c = document.createElement('canvas');
+  c.width = 50; c.height = 70;
+  const g = c.getContext('2d');
+  g.fillStyle = '#000';
+  g.font = `600 64px ${font}`;
+  g.textAlign = 'center';
+  g.fillText(ch, 25, 64);
+  const d = g.getImageData(0, 0, 50, 70).data, rows = [];
+  for (let r = 0; r < 7; r++) {
+    let v = 0;
+    for (let i = 0; i < 5; i++) {
+      let s = 0;
+      for (let y = r * 10; y < r * 10 + 10; y++) for (let x = i * 10; x < i * 10 + 10; x++) s += d[(y * 50 + x) * 4 + 3];
+      if (s / 25500 > 0.35) v |= 16 >> i;
+    }
+    rows.push(v);
+  }
+  GLYPH.set(ch, rows);
+  return rows;
+}
+
+// экран 60×14 мм: зелёная подсветка, тёмные точки знаков, бледные места незажжённых точек
+function lcdTex(lines, font) {
+  const w = 60, h = 14, S = 20; // мм, пикселей на мм
+  const c = document.createElement('canvas');
+  c.width = w * S; c.height = h * S;
+  const g = c.getContext('2d');
+  g.scale(S, S);
+  const grd = g.createLinearGradient(0, 0, 0, h);
+  grd.addColorStop(0, '#b8f560');
+  grd.addColorStop(1, '#9ae646');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, w, h);
+  const p = 0.6, dot = 0.52, cw = 6 * p, rh = 9.4 * p; // шаг точки, точка, шаг знака и строки
+  const x0 = (w - 16 * cw + p) / 2, y0 = (h - rh - 8 * p) / 2;
+  lines.slice(0, 2).forEach((line, r) => {
+    [...line.padEnd(16).slice(0, 16)].forEach((ch, col) => {
+      const rows = glyph(ch, font);
+      for (let j = 0; j < 8; j++)
+        for (let i = 0; i < 5; i++) {
+          const on = j < 7 && rows[j] & (16 >> i);
+          g.fillStyle = on ? '#123008' : 'rgba(30,80,0,0.06)';
+          g.fillRect(x0 + col * cw + i * p, y0 + r * rh + j * p, dot, dot);
+        }
+    });
+  });
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+// верх съёмного клеммника 2×5,08: два винта в гнёздах
+function plugTex() {
+  return canvasTex(1.02, 1.83, (g, w, h) => {
+    g.fillStyle = '#cfd4db';
+    g.fillRect(0, 0, w, h);
+    for (const x of [w / 4, (3 * w) / 4]) {
+      g.fillStyle = '#20242b';
+      rr(g, x - 0.2, h / 2 - 0.27, 0.4, 0.54, 0.05);
+      g.fill();
+      g.fillStyle = '#8f98a6';
+      g.beginPath();
+      g.arc(x, h / 2, 0.15, 0, 7);
+      g.fill();
+      g.strokeStyle = '#4b525e';
+      g.lineWidth = 0.035;
+      g.beginPath();
+      g.moveTo(x - 0.1, h / 2);
+      g.lineTo(x + 0.1, h / 2);
+      g.stroke();
+    }
+  });
+}
+
+// контроллер в группе модуля: ширина w, задняя плоскость модулей z0, лицо вровень с соседями (z0 + 5.8)
+function prController(pr, w, z0, font, lcd) {
+  const [x0, y0, , x1, y1, z1] = pr.bbox;
+  const s = 0.1, sx = w / (x1 - x0); // мм → см, по ширине чуть ужато под 7 модулей
+  const grp = new THREE.Group();
+  grp.scale.set(sx, s, s);
+  // по высоте центр корпуса (без клеммников) на оси бокса
+  grp.position.set(-((x0 + x1) / 2) * sx, -(89.7 / 2) * s, z0 + 5.8 - z1 * s);
+  const mats = {
+    body: new THREE.MeshStandardMaterial({ color: 0xd9dde3, roughness: 0.55, side: THREE.DoubleSide }),
+    key: new THREE.MeshStandardMaterial({ color: 0xf4f5f7, roughness: 0.42, side: THREE.DoubleSide }),
+    ink: new THREE.MeshStandardMaterial({ color: 0x2b3038, roughness: 0.5, side: THREE.DoubleSide }),
+    mark: new THREE.MeshStandardMaterial({ color: 0x7d8694, roughness: 0.5, side: THREE.DoubleSide }),
+    led: new THREE.MeshStandardMaterial({ color: 0xa89c92, roughness: 0.3, side: THREE.DoubleSide }),
+  };
+  for (const [name, m] of Object.entries(mats)) if (pr.geo[name]) grp.add(new THREE.Mesh(pr.geo[name], m));
+  // экран: в STEP окно ЖКИ 60×14 мм на глубине 45,8 мм
+  const t = lcdTex(lcd, font);
+  // экран светится сам: цвет текстуры без освещения и тонокоррекции, иначе зелёный выцветает до салатового
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(60, 14), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
+  scr.position.set(38, 53.35, 45.85);
+  grp.add(scr);
+  // клеммники по габаритам из STEP
+  const top = new THREE.MeshStandardMaterial({ map: plugTex(), roughness: 0.6 });
+  const side = new THREE.MeshStandardMaterial({ color: 0xcfd4db, roughness: 0.6 });
+  for (const [a, b, c, d, e, f] of pr.plugs) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(d - a, e - b, f - c), [side, side, side, side, top, side]);
+    m.position.set((a + d) / 2, (b + e) / 2, (c + f) / 2);
+    grp.add(m);
+  }
+  return grp;
+}
+
+// наклейка со знаком Аквасервиса, как на дверце настоящего щита
+const STICKER_URL = new URL('../img/logo.svg', import.meta.url).href;
+async function stickerTex() {
+  const img = await logoImage(STICKER_URL);
+  const r = img.naturalWidth ? img.naturalHeight / img.naturalWidth : 4801 / 5101;
+  const w = 4.4, h = w * r + 0.3;
+  const map = canvasTex(w + 0.3, h, (g, cw, ch) => {
+    g.fillStyle = '#ffffff';
+    rr(g, 0, 0, cw, ch, 0.12);
+    g.fill();
+    if (img.naturalWidth) g.drawImage(img, 0.15, 0.15, w, w * r);
+  });
+  return { map, w: w + 0.3, h };
+}
+
 // ---------- сборка модели ----------
-export async function buildBlock({ variant = 'aquaservice', font = 'sans-serif', logoUrl, lcd = ['AQUA SERVICE', 'pH 7.2  28.0°C'], accent = false } = {}) {
-  const layout = LAYOUTS[variant] || LAYOUTS.aquaservice;
-  const n = layout.reduce((s, [, m]) => s + m, 0);
-  const W = n * M + 4.2, H = 21, D = 6.3;
-  const logo = logoUrl ? await logoImage(logoUrl) : null;
+export async function buildBlock({ variant = 'aquaservice', font = 'sans-serif', logoUrl, lcd = [' Малый бассейн', 'Насос-1-Норма'], accent = false } = {}) {
+  const rows = LAYOUTS[variant] || LAYOUTS.aquaservice;
+  const n = Math.max(...rows.map((row) => row.reduce((s, [, m]) => s + m, 0))); // модулей в ряду
+  const W = n * M + 4.2, H = 21 + (rows.length - 1) * ROW, D = 6.3;
+  const rowY = rows.map((_, r) => ((rows.length - 1) / 2 - r) * ROW); // центр каждой рейки по высоте
+  const [logo, pr, sticker] = await Promise.all([
+    logoUrl ? logoImage(logoUrl) : null,
+    loadPR().catch((e) => { console.warn('3D: контроллер упрощённый', e); return null; }),
+    stickerTex(),
+  ]);
 
   const root = new THREE.Group();
   const parts = {}; // для разбора на части
@@ -248,67 +429,85 @@ export async function buildBlock({ variant = 'aquaservice', font = 'sans-serif',
   shell.position.z = D / 2;
   const back = new THREE.Group();
   back.add(shell);
-  // DIN-рейка
-  const rail = new THREE.Mesh(new RoundedBoxGeometry(n * M + 1.4, 3.5, 0.75, 2, 0.08), metal);
-  rail.position.z = 0.6 + 0.375;
+  // DIN-рейки
   const railG = new THREE.Group();
-  railG.add(rail);
+  for (const y of rowY) {
+    const rail = new THREE.Mesh(new RoundedBoxGeometry(n * M + 1.4, 3.5, 0.75, 2, 0.08), metal);
+    rail.position.set(0, y, 0.6 + 0.375);
+    railG.add(rail);
+  }
   root.add(back, railG);
   parts.back = back;
   parts.rail = railG;
 
   // модули
   const modsG = new THREE.Group();
-  let x = -(n * M) / 2;
   const z0 = 1.35; // задняя плоскость модулей
-  const blanks = []; // свободные места на рейке: [левый край, правый край]
-  layout.forEach(([kind, m, added], idx) => {
-    if (kind === 'blank') { blanks.push([x - 0.03, x + m * M + 0.2]); x += m * M; return; }
-    const w = m * M - 0.06;
-    const g = new THREE.Group();
-    const body = new THREE.Mesh(new RoundedBoxGeometry(w, 9, 4.4, 2, 0.12), modMat);
-    body.position.z = z0 + 2.2;
-    g.add(body);
-    const f = kind === 'ctrl' ? frontCtrl(font, ...lcd) : frontSimple(m, font, kind, accent && !!added);
-    const frontMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: f.map, emissiveMap: f.emit, emissive: 0xffffff, emissiveIntensity: 1.1, roughness: kind === 'ctrl' ? 0.35 : 0.55 });
-    const sideMat = kind === 'ctrl' ? new THREE.MeshStandardMaterial({ color: 0x30353f, roughness: 0.4 }) : modMat;
-    const front = new THREE.Mesh(new RoundedBoxGeometry(w, 4.5, 1.4, 2, 0.1), [sideMat, sideMat, sideMat, sideMat, frontMat, sideMat]);
-    front.position.z = z0 + 4.4 + 0.7;
-    g.add(front);
-    // кнопки контроллера
-    if (kind === 'ctrl') {
-      const bMat = new THREE.MeshStandardMaterial({ color: 0x4a5361, roughness: 0.4 });
-      for (let r = 0; r < 2; r++)
-        for (let i = 0; i < 3; i++) {
-          const b = new THREE.Mesh(new RoundedBoxGeometry(1.15, 0.9, 0.22, 2, 0.08), [bMat, bMat, bMat, bMat, new THREE.MeshStandardMaterial({ map: f.map, roughness: 0.4 }), bMat]);
-          const bx = -w / 2 + 7.45 + i * 1.5 + 0.625, by = 2.25 - (1.0 + r * 1.35 + 0.5);
-          b.position.set(bx, by, z0 + 5.8 + 0.1);
-          // часть текстуры фасада на лицевой грани кнопки
-          const uv = b.geometry.attributes.uv;
-          const u0 = (7.45 + i * 1.5 + 0.05) / (7 * M), u1 = (7.45 + i * 1.5 + 1.2) / (7 * M);
-          const v0 = 1 - (1.0 + r * 1.35 + 0.95) / 4.5, v1 = 1 - (1.0 + r * 1.35 + 0.05) / 4.5;
-          for (let k = 0; k < uv.count; k++) uv.setXY(k, u0 + uv.getX(k) * (u1 - u0), v0 + uv.getY(k) * (v1 - v0));
-          g.add(b);
-        }
-    }
-    // клеммы сверху и снизу
-    const tMat = new THREE.MeshStandardMaterial({ map: terminalsTex(m, font), roughness: 0.6 });
-    for (const s of [1, -1]) {
-      const t = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.1, 2.1), tMat);
-      t.position.set(0, s * 3.3, z0 + 4.41);
-      if (s < 0) t.rotation.z = Math.PI;
-      g.add(t);
-    }
-    g.position.x = x + (m * M) / 2;
-    g.userData.kind = kind;
-    modsG.add(g);
-    anchors[`${kind}${idx}`] = new THREE.Vector3(g.position.x, 2.25, z0 + 5.8);
-    x += m * M;
+  const blanks = []; // свободные места на рейке: [левый край, правый край, центр ряда]
+  let idx = 0;
+  rows.forEach((row, r) => {
+    const y = rowY[r];
+    let x = -(n * M) / 2;
+    const count = row.filter(([k]) => k !== 'blank').length;
+    let j = 0; // номер модуля в ряду: при разборе модули ряда расходятся от его середины
+    row.forEach(([kind, m, added]) => {
+      const id = idx++;
+      if (kind === 'blank') { blanks.push([x - 0.03, x + m * M + 0.2, y]); x += m * M; return; }
+      const w = m * M - 0.06;
+      const g = new THREE.Group();
+      g.userData.kind = kind;
+      g.userData.sp = j++ - (count - 1) / 2;
+      if (kind === 'ctrl' && pr) {
+        g.add(prController(pr, w, z0, font, lcd));
+        g.position.set(x + (m * M) / 2, y, 0);
+        modsG.add(g);
+        anchors[`${kind}${id}`] = new THREE.Vector3(g.position.x, y + 2.25, z0 + 5.8);
+        x += m * M;
+        return;
+      }
+      const body = new THREE.Mesh(new RoundedBoxGeometry(w, 9, 4.4, 2, 0.12), modMat);
+      body.position.z = z0 + 2.2;
+      g.add(body);
+      const f = kind === 'ctrl' ? frontCtrl(font, ...lcd) : frontSimple(m, font, kind, accent && !!added);
+      const frontMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: f.map, emissiveMap: f.emit, emissive: 0xffffff, emissiveIntensity: 1.1, roughness: kind === 'ctrl' ? 0.35 : 0.55 });
+      const sideMat = kind === 'ctrl' ? new THREE.MeshStandardMaterial({ color: 0x30353f, roughness: 0.4 }) : modMat;
+      const front = new THREE.Mesh(new RoundedBoxGeometry(w, 4.5, 1.4, 2, 0.1), [sideMat, sideMat, sideMat, sideMat, frontMat, sideMat]);
+      front.position.z = z0 + 4.4 + 0.7;
+      g.add(front);
+      // кнопки контроллера
+      if (kind === 'ctrl') {
+        const bMat = new THREE.MeshStandardMaterial({ color: 0x4a5361, roughness: 0.4 });
+        for (let r = 0; r < 2; r++)
+          for (let i = 0; i < 3; i++) {
+            const b = new THREE.Mesh(new RoundedBoxGeometry(1.15, 0.9, 0.22, 2, 0.08), [bMat, bMat, bMat, bMat, new THREE.MeshStandardMaterial({ map: f.map, roughness: 0.4 }), bMat]);
+            const bx = -w / 2 + 7.45 + i * 1.5 + 0.625, by = 2.25 - (1.0 + r * 1.35 + 0.5);
+            b.position.set(bx, by, z0 + 5.8 + 0.1);
+            // часть текстуры фасада на лицевой грани кнопки
+            const uv = b.geometry.attributes.uv;
+            const u0 = (7.45 + i * 1.5 + 0.05) / (7 * M), u1 = (7.45 + i * 1.5 + 1.2) / (7 * M);
+            const v0 = 1 - (1.0 + r * 1.35 + 0.95) / 4.5, v1 = 1 - (1.0 + r * 1.35 + 0.05) / 4.5;
+            for (let k = 0; k < uv.count; k++) uv.setXY(k, u0 + uv.getX(k) * (u1 - u0), v0 + uv.getY(k) * (v1 - v0));
+            g.add(b);
+          }
+      }
+      // клеммы сверху и снизу
+      const tMat = new THREE.MeshStandardMaterial({ map: terminalsTex(m, font), roughness: 0.6 });
+      for (const s of [1, -1]) {
+        const t = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.1, 2.1), tMat);
+        t.position.set(0, s * 3.3, z0 + 4.41);
+        if (s < 0) t.rotation.z = Math.PI;
+        g.add(t);
+      }
+      g.position.set(x + (m * M) / 2, y, 0);
+      modsG.add(g);
+      anchors[`${kind}${id}`] = new THREE.Vector3(g.position.x, y + 2.25, z0 + 5.8);
+      x += m * M;
+    });
   });
   root.add(modsG);
   parts.mods = modsG;
 
-  // лицевая крышка с прорезью под модули
+  // лицевая крышка с прорезью под модули на каждой рейке
   const coverG = new THREE.Group();
   const slotW = n * M + 0.3, slotH = 4.7, cw = W - 0.5, ch = H - 0.5, ct = 0.6;
   const piece = (w, h, px, py) => {
@@ -316,17 +515,19 @@ export async function buildBlock({ variant = 'aquaservice', font = 'sans-serif',
     p.position.set(px, py, D + ct / 2);
     coverG.add(p);
   };
-  const tb = (ch - slotH) / 2;
-  piece(cw, tb, 0, slotH / 2 + tb / 2);
-  piece(cw, tb, 0, -slotH / 2 - tb / 2);
+  // полосы крышки над, между и под прорезями
+  const edges = [ch / 2, ...rowY.flatMap((y) => [y + slotH / 2, y - slotH / 2]), -ch / 2];
+  for (let i = 0; i < edges.length; i += 2) piece(cw, edges[i] - edges[i + 1], 0, (edges[i] + edges[i + 1]) / 2);
   const side = (cw - slotW) / 2;
-  piece(side, slotH + 0.2, -slotW / 2 - side / 2, 0);
-  piece(side, slotH + 0.2, slotW / 2 + side / 2, 0);
+  for (const y of rowY) {
+    piece(side, slotH + 0.2, -slotW / 2 - side / 2, y);
+    piece(side, slotH + 0.2, slotW / 2 + side / 2, y);
+  }
   // заглушка свободного места: прорезь закрыта вровень с крышкой
-  blanks.forEach(([l, r]) => piece(r - l, slotH + 0.2, (l + r) / 2, 0));
-  // фирменная планка над прорезью
+  blanks.forEach(([l, r, y]) => piece(r - l, slotH + 0.2, (l + r) / 2, y));
+  // фирменная планка над верхней прорезью
   const strip = new THREE.Mesh(new THREE.PlaneGeometry(cw - 1, 2.2), new THREE.MeshStandardMaterial({ map: stripTex(cw - 1, font, variant, logo), transparent: true, roughness: 0.4 }));
-  strip.position.set(0, slotH / 2 + 2.3, D + ct + 0.01);
+  strip.position.set(0, rowY[0] + slotH / 2 + 2.3, D + ct + 0.01);
   coverG.add(strip);
   // заглушки винтов
   const screwMat = new THREE.MeshStandardMaterial({ color: 0xe6e9ee, roughness: 0.3 });
@@ -375,6 +576,11 @@ export async function buildBlock({ variant = 'aquaservice', font = 'sans-serif',
   const latch = new THREE.Mesh(new RoundedBoxGeometry(0.7, 3.2, 0.5, 2, 0.2), plastic);
   latch.position.set(W - 0.55, 0, 0.35);
   hinge.add(door, latch);
+  // наклейка в правом нижнем углу дверцы
+  const st = new THREE.Mesh(new THREE.PlaneGeometry(sticker.w, sticker.h), new THREE.MeshStandardMaterial({ map: sticker.map, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -1 }));
+  st.position.set(W - fr - 1.3 - sticker.w / 2, -H / 2 + fr + 1.3 + sticker.h / 2, 0.1);
+  st.renderOrder = 3;
+  hinge.add(st);
   root.add(hinge);
   parts.door = hinge;
 
@@ -383,7 +589,7 @@ export async function buildBlock({ variant = 'aquaservice', font = 'sans-serif',
 
   // базовые позиции для анимаций
   for (const k of ['back', 'rail', 'mods', 'cover']) parts[k].userData.z = parts[k].position.z;
-  root.userData = { W, H, D, parts, anchors, n };
+  root.userData = { W, H, D, parts, anchors, n, rows: rows.length };
   return root;
 }
 
@@ -400,7 +606,7 @@ export function setExplode(block, e, open = 0) {
   parts.door.rotation.y = -Math.max(open, 0) * 1.95;
   parts.mods.children.forEach((g, i, a) => {
     g.userData.x0 ??= g.position.x;
-    g.position.x = g.userData.x0 + (i - (a.length - 1) / 2) * 0.35 * k;
+    g.position.x = g.userData.x0 + (g.userData.sp ?? i - (a.length - 1) / 2) * 0.35 * k;
   });
 }
 

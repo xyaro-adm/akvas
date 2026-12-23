@@ -1,5 +1,6 @@
 import cfg from './config.mjs';
 import { TIERS, BUY } from './data.mjs';
+import { PH_TRACE } from './ph-trace.mjs';
 
 export const u = (p = '/') => (cfg.base + p).replace(/\/{2,}/g, '/') || '/';
 export const abs = (p = '/') => cfg.siteUrl + p;
@@ -39,6 +40,20 @@ const PH = {
   'shchit-stalo': [1600, 800, 16 / 9],
   skhema: [2000, 1000, 16 / 9],
   'vladelec-zima': [1100, 640, 0.8],
+  // настоящие фото с объектов (23.12)
+  'otdyh-01': [1280, 800, 16 / 9],
+  'otdyh-01-k': [1280, 640, 3 / 2],
+  'otdyh-02': [2560, 1280, 21 / 9],
+  'otdyh-02-m': [1200, 600, 4 / 3],
+  'otdyh-vecher': [1280, 640, 3 / 2],
+  'sport-01': [1600, 800, 3 / 2],
+  'sport-02': [1280, 640, 3 / 2],
+  'shchit-front': [1200, 600, 0.8],
+  'shchit-ugol': [768, 480, 0.8],
+  'tehpom-shchit': [576, 400, 0.8],
+  'tehpom-nasosy': [576, 400, 0.8],
+  'montazh-plenka': [1080, 640, 3 / 2],
+  'tehpom-filtry': [900, 600, 3 / 2],
 };
 export const img = (name, alt, { sizes = '100vw', cls = '', eager = false } = {}) => {
   const [big, small, r] = PH[name];
@@ -46,53 +61,116 @@ export const img = (name, alt, { sizes = '100vw', cls = '', eager = false } = {}
   return `<img${cls ? ` class="${cls}"` : ''} src="${p(big)}" srcset="${p(small)} ${small}w, ${p(big)} ${big}w" sizes="${sizes}" width="${big}" height="${Math.round(big / r)}" alt="${alt}"${eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>`;
 };
 
-// уведомление на экране телефона (пример); tag — метка над уведомлением, например «Пример экрана»
-export const push = ({ text, time = 'сейчас', dot = 'alarm', anim = false, cls = '', tag = '' }) => `
-<div class="push${cls ? ' ' + cls : ''}"${anim ? ' data-anim' : ''} role="img" aria-label="Пример уведомления: ${text.replace(/<[^>]+>/g, '')}">
-  ${tag ? `<span class="push-tag badge">${tag}</span>` : ''}<span class="push-ico"><img src="${u('/assets/img/logo-white.svg')}" alt="" width="24" height="23"></span>
-  <span class="push-top"><b>Aquaservice</b><span>${time}</span></span>
+// фото с отдельным кадром для телефона (полоса 21:9 на /obekty → 4:3 на телефоне)
+export const picture = (name, mName, alt, { mq = '(max-width: 767px)', ...opts } = {}) => {
+  const [mb, ms, mr] = PH[mName];
+  const p = (w) => u(`/assets/img/photo/${mName}-${w}.webp`);
+  return `<picture><source media="${mq}" srcset="${p(ms)} ${ms}w, ${p(mb)} ${mb}w" sizes="100vw" width="${mb}" height="${Math.round(mb / mr)}">${img(name, alt, opts)}</picture>`;
+};
+
+// уведомление на экране телефона (пример). В шапке имя бассейна, как у клиента в приложении, иконка нейтральная.
+// tag — метка над уведомлением, например «Пример экрана»
+const POOL_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15c1.5 0 1.5-1.5 3-1.5s1.5 1.5 3 1.5 1.5-1.5 3-1.5 1.5 1.5 3 1.5 1.5-1.5 3-1.5 1.5 1.5 3 1.5M3 19c1.5 0 1.5-1.5 3-1.5s1.5 1.5 3 1.5 1.5-1.5 3-1.5 1.5 1.5 3 1.5 1.5-1.5 3-1.5 1.5 1.5 3 1.5M8 12V5.5a1.5 1.5 0 0 1 3 0M16 12V5.5a1.5 1.5 0 0 0-3 0M8 8h5"/></svg>';
+export const push = ({ text, pool = 'Бассейн 1', time = 'сейчас', dot = 'alarm', anim = false, cls = '', tag = '' }) => `
+<div class="push${cls ? ' ' + cls : ''}"${anim ? ' data-anim' : ''} role="img" aria-label="Пример уведомления. ${pool}: ${text.replace(/<[^>]+>/g, '')}">
+  ${tag ? `<span class="push-tag badge">${tag}</span>` : ''}<span class="push-ico">${POOL_ICO}</span>
+  <span class="push-top"><b>${pool}</b><span>${time}</span></span>
   <span class="push-text">${dot ? `<i class="dot dot--${dot}"></i>` : ''}${text}</span>
 </div>`;
 
-// экраны приложения (нарисованы условно)
+// карточка «Текущие данные» на первом экране (вместо уведомления-сводки: такого приложение не присылает)
+export const nowCard = ({ anim = false } = {}) => `
+<div class="now"${anim ? ' data-anim' : ''} role="img" aria-label="Пример экрана приложения. Бассейн 1 на связи. Вода 28,1 °C, нагрев по расписанию. pH 7,20, Redox 640 мВ. Фильтрация: запущена, авто">
+  <span class="push-tag badge">Пример экрана</span>
+  <span class="now-h"><b>Бассейн 1</b><span><i class="dot"></i>на связи</span></span>
+  <span class="now-ro">
+    <span class="now-w"><small>Вода</small><b>28,1<small> °C</small></b><small>нагрев по расписанию</small></span>
+    <span><small>pH</small><b>7,20</b></span>
+    <span><small>Redox</small><b>640<small> мВ</small></b></span>
+  </span>
+  <span class="now-st"><i class="dot"></i>Фильтрация: запущена, авто</span>
+</div>`;
+
+// ---------- экраны приложения: нарисованы в нашем стиле ----------
+// Разделы, названия параметров и тексты аварий как в приложении; значения в пределах настоящих уставок.
+// Имена объектов условные. Линия pH — оцифровка скриншота с объекта (ph-trace.mjs).
+// data-count — показание досчитывается от близкого значения, data-draw — линия и шкала встают на место (site.js)
+const phone = (inner, cls = '') => `<div class="phone${cls ? ' ' + cls : ''}" aria-hidden="true"><div class="scr">${inner}</div></div>`;
+const val = (v, from) => `<b class="scr-n" data-count="${v}" data-from="${from}">${v}</b>`;
+
+// график pH: ось 7,1–7,3, время 01:00–13:00, пунктир — уставка 7,2
+const phChart = () => {
+  const W = 160, T = 8, B = 150, x = (m) => +((m - 60) * W / 720).toFixed(1), y = (v) => +(B - ((v - 7.1) * (B - T)) / 0.2).toFixed(1);
+  const d = PH_TRACE.map(([m, v], i) => `${i ? 'L' : 'M'}${x(m)} ${y(v)}`).join('');
+  const x0 = x(PH_TRACE[0][0]), x1 = x(PH_TRACE[PH_TRACE.length - 1][0]);
+  return `<svg class="scr-chart" viewBox="0 0 184 170" width="184" height="170">
+    <path class="ph-grid" d="M0 ${T}H${W}M0 ${B}H${W}${[120, 360, 600].map((m) => `M${x(m)} ${T}V${B}`).join('')}"/>
+    <path class="ph-area" d="${d}L${x1} ${B}L${x0} ${B}Z"/>
+    <path class="ph-set" d="M0 ${y(7.2)}H${W}"/>
+    <path class="ph-line" d="${d}" pathLength="1"/>
+    ${[['7,3', 7.3], ['7,2', 7.2], ['7,1', 7.1]].map(([t, v]) => `<text x="${W + 5}" y="${y(v) + 3}">${t}</text>`).join('')}
+    ${[['02:00', 120], ['06:00', 360], ['10:00', 600]].map(([t, m]) => `<text x="${x(m)}" y="166" text-anchor="middle">${t}</text>`).join('')}
+  </svg>`;
+};
+
 export const screens = {
-  list: () => `
-<div class="phone" aria-hidden="true"><div class="scr">
-  <div class="scr-h"><b>Объекты</b><span>12 бассейнов</span></div>
+  // все объекты списком, без числа в шапке
+  list: () => phone(`
+  <div class="scr-h"><b>Объекты</b></div>
   ${[
     ['Бассейн 1', 'ФОК, переливной', 'ok', '28,1 °C'],
     ['Бассейн 2', 'частный, скиммерный', 'alarm', 'авария'],
     ['Бассейн 3', 'частный, переливной', 'ok', '27,4 °C'],
     ['Бассейн 4', 'школа, переливной', 'ok', '26,9 °C'],
-    ['Бассейн 5', 'частный, скиммерный', 'warn', 'нет связи'],
-    ['Бассейн 6', 'частный, скиммерный', 'ok', '29,0 °C'],
-  ].map(([n, s, d, v]) => `<div class="scr-card scr-obj"><b>${n}</b><span><i class="dot dot--${d}"></i></span><small>${s}</small><small>${v}</small></div>`).join('')}
-</div></div>`,
-  pool: () => `
-<div class="phone" aria-hidden="true"><div class="scr">
-  <div class="scr-h"><b>Бассейн 1</b><span><i class="dot"></i> на связи</span></div>
-  <div class="scr-card"><small>Вода</small><div class="scr-big">28,1<small> °C</small></div><small>нагрев по расписанию</small></div>
+    ['Бассейн 5', 'частный, скиммерный', 'warn', 'не на связи'],
+  ].map(([n, s, d, v]) => `<div class="scr-card scr-obj scr-obj--${d}"><b>${n}</b><span>${v}<i class="dot dot--${d}"></i></span><small>${s}</small></div>`).join('')}`),
+
+  // текущие данные: ток насоса шкалой (допуск 2,4–3,1 А на шкале 0–4 А), нагрев, дозация, переключатели
+  pool: () => phone(`
+  <div class="scr-h"><b>Бассейн 1</b><span>текущие данные</span></div>
+  <p class="scr-note">Данные получены 12:46</p>
+  <div class="scr-card">
+    <div class="scr-row"><b>Фильтрация</b><span class="scr-st">Запущена · Авто</span></div>
+    <div class="scr-val">${val('2,6', '2,1')}<small>А, ток насоса</small></div>
+    <div class="gauge" data-draw style="--lo:60%;--hi:77.5%;--at:65%"><span class="gauge-z"></span><span class="gauge-m"><i></i></span></div>
+    <div class="scr-row scr-mm"><small>Мин. 2,4 А · Макс. 3,1 А</small><small>Авария насоса: нет</small></div>
+  </div>
   <div class="scr-2">
-    <div class="scr-card"><small>pH</small><b>7,2</b></div>
-    <div class="scr-card"><small>Redox</small><b>705<small> мВ</small></b></div>
+    <div class="scr-card"><small>pH</small>${val('7,20', '7,12')}<small>уставка 7,2</small></div>
+    <div class="scr-card"><small>Redox</small><b class="scr-n"><span data-count="640" data-from="600">640</span><small> мВ</small></b><small>уставка 620–645</small></div>
   </div>
   <div class="scr-card">
-    ${[['Фильтрация', 'авто', true], ['Нагрев', 'до 28 °C', true], ['Противоток', 'выключен', false], ['Сауна', 'канал 1', false]]
-      .map(([n, s, on]) => `<div class="scr-row"><span>${n}<small>${s}</small></span><i class="tg${on ? ' on' : ''}"></i></div>`).join('')}
+    <div class="scr-row"><span>Нагрев<small>по расписанию · уставка 28,0 °C</small></span><b class="scr-t">28,1 °C</b></div>
   </div>
-</div></div>`,
-  alarm: () => `
-<div class="phone" aria-hidden="true"><div class="scr">
-  <div class="scr-h"><b>Бассейн 2</b><span>02:14</span></div>
-  <div class="scr-alarm"><b><i class="dot dot--alarm"></i> Вода в техпомещении</b>Сработал поплавок на полу. Дренажный насос включён.</div>
   <div class="scr-card">
-    <div class="scr-row"><span>Дренажный насос<small>работает 4 мин</small></span><i class="tg on"></i></div>
-    <div class="scr-row"><span>Фильтрация<small>остановлена</small></span><i class="tg"></i></div>
-    <div class="scr-row"><span>Нагрев<small>остановлен</small></span><i class="tg"></i></div>
-  </div>
-  <div class="scr-card"><small>Уведомление ушло</small><p>в приложение и на почту</p></div>
-  <div class="scr-btn">Позвонить владельцу</div>
-</div></div>`,
+    ${[['Противоток', 'выключен'], ['Сауна', 'канал 1']].map(([n, s]) => `<div class="scr-row"><span>${n}<small>${s}</small></span><i class="tg"></i></div>`).join('')}
+  </div>`),
+
+  // график pH с объекта; название объекта не показываем
+  ph: () => phone(`
+  <div class="scr-h"><b>Графики</b></div>
+  <div class="scr-seg"><span class="on">pH</span><span>Redox</span><span>t °C</span></div>
+  <div class="scr-card scr-ph" data-draw>
+    <div class="scr-row"><small>pH сейчас</small><span class="scr-st">в норме</span></div>
+    <div class="scr-val">${val('7,20', '7,12')}<small>уставка 7,2</small></div>
+    ${phChart()}
+    <div class="scr-row scr-mm"><small>мин 7,17</small><small>макс 7,21</small></div>
+  </div>`),
+
+  // аварии одним списком, как в приложении: текст, объект, дата и время, новые сверху.
+  // Активные жирным, прошлые обычным шрифтом, разделов и статусов в приложении нет.
+  // Тексты только настоящие: «Время доливки превышено» и «Прибор не на связи».
+  // Аварию затопления и «Канистра pH пустая» добавим после ответа отца (вопросы О3, О4)
+  alarms: () => phone(`
+  <div class="scr-h"><b>Аварии</b><span>все объекты</span></div>
+  <div class="scr-card scr-hist">${[
+    ['Время доливки превышено', 'Бассейн 2', '22.12, 12:28', 1],
+    ['Прибор не на связи', 'Бассейн 5', '20.12, 10:27', 1],
+    ['Прибор не на связи', 'Бассейн 3', '14.12, 03:12'],
+    ['Время доливки превышено', 'Бассейн 1', '09.12, 18:05'],
+    ['Прибор не на связи', 'Бассейн 4', '02.12, 22:40'],
+  ].map(([t, o, w, on]) => `<div class="scr-hi${on ? ' scr-hi--on' : ''}"><b>${t}</b><span>${o}</span><small>${w}</small></div>`).join('')}</div>
+  <p class="scr-note scr-note--end">Об аварии приходит уведомление в приложение и на почту</p>`),
 };
 
 // ---------- как купить: три карточки-ссылки в заявку, кнопка отмечает способ в поле «Что нужно» ----------

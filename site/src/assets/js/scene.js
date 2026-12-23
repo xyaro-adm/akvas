@@ -2,7 +2,9 @@
 // «Что внутри сборки» на /bloki ([data-inside]). Скрипт подключают обе страницы, каждая сцена стартует,
 // только если её разметка есть на странице.
 // Если WebGL нет, пользователь просит меньше движения или экономит трафик, остаются картинки-постеры.
-import { buildBlock, setExplode, createStage } from './block3d.js';
+// three.js и модель (block3d.js, ~0,7 МБ) грузятся только когда сцена правда стартует: на телефоне главная
+// обходится постером и их не тянет.
+const lib = () => import('./block3d.js');
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const saveData = navigator.connection && navigator.connection.saveData;
@@ -27,7 +29,7 @@ const lerp = (a, b, k) => a + (b - a) * k;
 
 // с текстом, чтобы подгрузилась и отдельная гарнитура для строчной l («PRO Cl» на плашке)
 const fontReady = document.fonts.load('600 20px "Inter Tight"', 'AQUASERVICE PRO Cl').catch(() => {});
-const makeBlock = async () => { await fontReady; return buildBlock({ variant: 'pro-cl', font: '"Inter Tight"', logoUrl: base + 'img/logo-white.svg' }); };
+const makeBlock = async ({ buildBlock }) => { await fontReady; return buildBlock({ variant: 'pro-cl', font: '"Inter Tight"', logoUrl: base + 'img/logo-white.svg' }); };
 
 // рендер только пока сцена на экране и вкладка открыта
 function loop(el, frame) {
@@ -40,21 +42,37 @@ function loop(el, frame) {
 }
 
 // ---------- первый экран ----------
+// Сцена встаёт ровно на постер hero-poster.webp: тот же ракурс, дверца, тень и камера, что в tools/render_posters.cjs
+// (hero: lab/block.html?o=0.7&ry=-0.42&rx=0.1&d=122&cy=6.5&ly=2.5, fov 28, камера (0, 6.5, 122) → (0, 2.5, 0)).
+// Бокс PRO Cl на 24 модуля высокий, поэтому камера дальше и смотрит чуть выше центра; дверца открыта настежь,
+// чтобы не закрывать контроллер. HERO_FRAME — кадр этой камеры в пикселях постера 992×717 (строка frame из вывода
+// render_posters): кадр вписывается в холст так же, как постер (object-fit: contain и object-position),
+// поэтому при смене картинки на живую сцену ничего не прыгает.
+const HERO_FRAME = [-47.88, -120.12, 1198.16, 855.83];
+const HERO_DOOR = 0.7;
+const posPart = (v, free) => (v.endsWith('%') ? (parseFloat(v) / 100) * free : parseFloat(v) || 0);
 async function hero(stageEl) {
   const canvas = stageEl.querySelector('canvas');
-  const st = createStage(canvas, { fov: 26 });
-  const block = await makeBlock();
+  const poster = stageEl.querySelector('.poster');
+  const L = await lib();
+  const { setExplode } = L;
+  const st = L.createStage(canvas, { fov: 28 });
+  const block = await makeBlock(L);
   st.scene.add(block);
   const { W, H } = block.userData;
-  st.blob.scale.set(W * 1.35, W * 0.6, 1);
-  st.blob.position.set(0, -H / 2 - 2.5, 2);
+  st.blob.scale.set(W * 1.6, W * 0.7, 1);
+  st.blob.position.set(0, -H / 2 - 1.5, 2);
+  st.camera.position.set(0, 6.5, 122);
+  st.camera.lookAt(0, 2.5, 0);
+  setExplode(block, 0, HERO_DOOR);
   const place = () => {
     st.fit();
-    const a = st.camera.aspect;
-    const need = Math.max(49 / a, 40); // ширина с открытой дверцей и высота с антенной
-    const d = need / (2 * Math.tan((st.camera.fov * Math.PI) / 360));
-    st.camera.position.set(0, 5, d);
-    st.camera.lookAt(0, 1.5, 0);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    const s = Math.min(w / 992, h / 717);
+    const [px = '50%', py = '50%'] = (poster ? getComputedStyle(poster).objectPosition : '').split(' ');
+    const x = posPart(px, w - 992 * s) + HERO_FRAME[0] * s, y = posPart(py, h - 717 * s) + HERO_FRAME[1] * s;
+    st.camera.setViewOffset(HERO_FRAME[2] * s, HERO_FRAME[3] * s, -x, -y, w, h);
   };
   place();
   new ResizeObserver(place).observe(canvas);
@@ -68,12 +86,11 @@ async function hero(stageEl) {
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
 
+  // первый кадр совпадает с постером: дверца уже открыта, покачивание начинается с нуля
   const t0 = performance.now();
   let ry = -0.42, rx = 0.1, shown = false;
   loop(stageEl, (t) => {
     const s = (t - t0) / 1000;
-    const open = smooth(clamp((s - 0.6) / 1.6)) * 0.55;
-    setExplode(block, 0, open);
     if (!down) drag *= 0.94; // возвращается к исходному ракурсу
     ry = lerp(ry, -0.42 + mx * 0.28 + drag, 0.06);
     rx = lerp(rx, 0.1 + my * 0.1, 0.06);
@@ -89,8 +106,10 @@ async function inside(sec) {
   const holder = sec.querySelector('.inside-canvas');
   const canvas = holder.querySelector('canvas');
   const callouts = [...holder.querySelectorAll('.callout')];
-  const st = createStage(canvas, { fov: 24 });
-  const block = await makeBlock();
+  const L = await lib();
+  const { setExplode } = L;
+  const st = L.createStage(canvas, { fov: 24 });
+  const block = await makeBlock(L);
   st.scene.add(block);
   const { W, H, anchors } = block.userData;
   st.blob.scale.set(W * 1.2, W * 0.5, 1); // тень чуть шире бокса, по центру
@@ -120,7 +139,7 @@ async function inside(sec) {
   if (copy) ro.observe(copy);
 
   const v = new st.THREE.Vector3();
-  let cx = 0, cd = null, ry = -0.35, shown = false;
+  let cx = 0, cy = 0, cd = null, ry = -0.35, shown = false;
   loop(sec, () => {
     const { p = 0, kinds = [] } = window.__inside || {};
     // шаг 1: дверца открывается, детали расходятся слоями, блок поворачивается боком
@@ -138,11 +157,13 @@ async function inside(sec) {
     cd ??= far;
     // пока дверца открыта, камера чуть левее: блок с дверцей уходит вправо от текста
     cx = lerp(cx, target ? target.x * 0.5 : -W * (side ? 0.16 : 0.13) * open * (1 - e), 0.07);
+    // бокс PRO Cl двухрядный: к модулю нижней рейки камера опускается, к верхней поднимается
+    cy = lerp(cy, target ? target.y * 0.5 : 0, 0.07);
     cd = lerp(cd, target ? far * 0.86 : far, 0.07);
     ry = lerp(ry, -0.35 - e * 0.4 + (p - 0.17) * 0.25, 0.08);
     block.rotation.set(0.14, ry, 0);
-    st.camera.position.set(cx, 7, cd);
-    st.camera.lookAt(cx, 0.5, 0);
+    st.camera.position.set(cx, 7 + cy, cd);
+    st.camera.lookAt(cx, 0.5 + cy, 0);
     st.renderer.render(st.scene, st.camera);
     // подписи к деталям
     const w = canvas.clientWidth, h = canvas.clientHeight;

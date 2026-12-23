@@ -57,6 +57,39 @@
     }).observe(p);
   });
 
+  // ---------- карточка «Текущие данные» на первом экране: появляется один раз и остаётся ----------
+  $$('.now[data-anim]').forEach((c) => {
+    new IntersectionObserver(([e], o) => {
+      if (!e.isIntersecting) return;
+      o.disconnect();
+      setTimeout(() => c.classList.add('is-in'), reduce ? 0 : 1200);
+    }).observe(c);
+  });
+
+  // ---------- экраны приложения: линия pH дорисовывается, метка тока встаёт на место, показания досчитываются ----------
+  // Срабатывает, когда экран на виду (на телефоне — когда его долистали в ленте). Без анимации всё стоит сразу.
+  const fmt = (v, src) => { const d = (src.split(',')[1] || '').length; return v.toFixed(d).replace('.', ','); };
+  const counts = $$('[data-count]');
+  if (!reduce) counts.forEach((el) => (el.textContent = el.dataset.from));
+  const count = (el) => {
+    const to = parseFloat(el.dataset.count.replace(',', '.')), from = parseFloat(el.dataset.from.replace(',', '.'));
+    const t0 = performance.now(), dur = 900;
+    const step = (t) => {
+      const k = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = k < 1 ? fmt(from + (to - from) * e, el.dataset.count) : el.dataset.count;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const drawIO = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    drawIO.unobserve(e.target);
+    if (e.target.matches('[data-count]')) { if (!reduce) count(e.target); }
+    else e.target.classList.add('is-drawn');
+  }), { threshold: 0.6 });
+  $$('[data-draw]').forEach((el) => (reduce ? el.classList.add('is-drawn') : drawIO.observe(el)));
+  if (!reduce) counts.forEach((el) => drawIO.observe(el));
+
   // ---------- было / стало ----------
   $$('[data-ba]').forEach((ba) => {
     const range = $('input[type=range]', ba);
@@ -434,9 +467,19 @@
   glowFrame();
 
   // ---------- видео: играют только на экране ----------
+  // ролик с <source data-src> качается, только когда подходит к экрану: autoplay перебивает preload="none"
   $$('video[autoplay]').forEach((v) => {
     if (reduce) { v.removeAttribute('autoplay'); v.pause(); return; }
-    new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause())).observe(v);
+    let lazy = $$('source[data-src]', v);
+    new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return v.pause();
+      if (lazy.length) {
+        lazy.forEach((s) => { s.src = s.dataset.src; s.removeAttribute('data-src'); });
+        lazy = [];
+        v.load();
+      }
+      v.play().catch(() => {});
+    }, { rootMargin: '300px 0px' }).observe(v);
   });
   // ---------- вопросы: открыт один за раз ----------
   $$('.faq').forEach((faq) => {

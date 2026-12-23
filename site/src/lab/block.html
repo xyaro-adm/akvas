@@ -8,7 +8,8 @@ html,body{margin:0;height:100%;background:#eef2f7}html.tr,html.tr body{backgroun
 import { buildBlock, setExplode, createStage } from '../assets/js/block3d.js';
 const q = new URLSearchParams(location.search); if (q.get('bg') === 'none') document.documentElement.className = 'tr'; else if (q.get('bg')) document.body.style.background = '#' + q.get('bg');
 await document.fonts.load('600 20px "Inter Tight"', 'AQUASERVICE PRO Cl');
-const st = createStage(document.getElementById('c'), { shadow: q.get('sh') !== '0' });
+// fov, cy, ly — угол обзора, высота камеры и точки, куда она смотрит; bw, bh, by — ширина, глубина (в долях W) и высота тени
+const st = createStage(document.getElementById('c'), { shadow: q.get('sh') !== '0', fov: +(q.get('fov') || 28) });
 const block = await buildBlock({ variant: q.get('v') || 'aquaservice', font: '"Inter Tight"', logoUrl: '../assets/img/logo-white.svg', accent: q.get('acc') === '1' });
 st.scene.add(block);
 const { W, H } = block.userData;
@@ -16,9 +17,9 @@ setExplode(block, +(q.get('e') || 0), +(q.get('o') || 0));
 if (q.get('nodoor')) block.userData.parts.door.visible = false;
 if (q.get('gh')) block.userData.parts.cover.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.transparent = true; m.material.opacity = +q.get('gh'); m.material.depthWrite = false; } });
 block.rotation.set(+(q.get('rx') || 0.1), +(q.get('ry') || -0.5), 0);
-if (st.blob) { st.blob.scale.set(W * 1.6, W * 0.7, 1); st.blob.position.set(0, -H / 2 - 1.5, 2); }
+if (st.blob) { st.blob.scale.set(W * +(q.get('bw') || 1.6), W * +(q.get('bh') || 0.7), 1); st.blob.position.set(0, -H / 2 + +(q.get('by') || -1.5), 2); }
 const dist = +(q.get('d') || 78);
-st.camera.position.set(0, 4, dist); st.camera.lookAt(0, 0, 0);
+st.camera.position.set(0, +(q.get('cy') || 4), dist); st.camera.lookAt(0, +(q.get('ly') || 0), 0);
 st.renderer.render(st.scene, st.camera);
 document.title = 'ready';
 </script></body></html>
