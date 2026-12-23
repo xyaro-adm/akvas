@@ -22,3 +22,8 @@ inbox/**/*.pdf
 output/kalendar-2027/maket/*.png
 output/kalendar-2027/print/
 output/futbolki/*.zip
+# тяжёлые пробы и скриншоты плана сайта (итоговые файлы лежат в site/)
+output/2026-12-23-plan-sayt/proby/skriny/
+output/2026-12-23-plan-sayt/proby/ishodniki/**/*.jpg
+output/2026-12-23-plan-sayt/proby/ishodniki/**/*.png
+output/2026-12-23-plan-sayt/proby/ishodniki/**/*.zip
