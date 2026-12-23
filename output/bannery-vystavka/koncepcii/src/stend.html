@@ -1,0 +1,107 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Стенд PoolM: два ролл-апа 850 × 2000 мм и стол с живым контроллером. Единицы — сантиметры.
+     Открывается через render_stend.cjs (статический сервер над корнем проекта): ?r2=<png ролл-апа 2>&r1=<png ролл-апа 1> -->
+<style>
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-cyrillic-wght-normal.woff2);unicode-range:U+0400-045F}
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-latin-wght-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-l-wght-normal.woff2);unicode-range:U+006C}
+html,body{margin:0;height:100%;background:#d9dde3}canvas{width:100vw;height:100vh;display:block}
+</style></head><body><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from '/site/src/assets/js/vendor/three.module.min.js';
+import { RoundedBoxGeometry } from '/site/src/assets/js/vendor/RoundedBoxGeometry.js';
+import { RoomEnvironment } from '/site/src/assets/js/vendor/RoomEnvironment.js';
+import { buildBlock } from '/site/src/assets/js/block3d.js';
+const q = new URLSearchParams(location.search);
+await document.fonts.load('600 20px "Inter Tight"', 'AQUASERVICE PRO Cl Малый бассейн');
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#2a2f38');
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, metalness: 0, ...o });
+const add = (geo, m, x, y, z, { cast = true, recv = true } = {}) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = recv; scene.add(o); return o; };
+const alu = mat('#C9CED6', { metalness: 0.75, roughness: 0.32 });
+
+// пол выставки и ковролин стенда
+add(new THREE.PlaneGeometry(2000, 2000), mat('#5b606a', { roughness: 0.95 }), 0, 0, 0, { cast: false }).rotation.x = -Math.PI / 2;
+add(new THREE.BoxGeometry(400, 0.8, 300), mat('#3d4452', { roughness: 1 }), 0, 0.4, 20, { cast: false });
+// стены октанорм: белые панели 100 × 250 см в алюминиевом профиле
+const WALL_Z = -105, WH = 250;
+for (let i = 0; i < 4; i++) add(new THREE.BoxGeometry(99, WH, 1.2), mat('#F3F4F6', { roughness: 0.9 }), -150 + i * 100, WH / 2, WALL_Z);
+for (let i = 0; i <= 4; i++) add(new THREE.BoxGeometry(4, WH + 2, 4), alu, -200 + i * 100, WH / 2 + 1, WALL_Z);
+for (const y of [1, WH]) add(new THREE.BoxGeometry(404, 3, 4), alu, 0, y, WALL_Z);
+// боковая стена слева
+for (let i = 0; i < 2; i++) add(new THREE.BoxGeometry(1.2, WH, 99), mat('#F3F4F6', { roughness: 0.9 }), -200, WH / 2, WALL_Z + 50 + i * 100);
+for (let i = 0; i <= 2; i++) add(new THREE.BoxGeometry(4, WH + 2, 4), alu, -200, WH / 2 + 1, WALL_Z + i * 100);
+
+// ролл-ап: кассета, лапы, полотно 85 × 200 см видимой части, верхняя планка, стойка сзади
+const loader = new THREE.TextureLoader();
+const tex = (url) => new Promise((ok) => loader.load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); ok(t); }));
+async function rollup(url, x, z, ry) {
+  const g = new THREE.Group();
+  const t = await tex(url);
+  const cas = new THREE.Mesh(new RoundedBoxGeometry(89, 9, 20, 3, 3), alu); cas.position.set(0, 5.5, 0); cas.castShadow = cas.receiveShadow = true; g.add(cas);
+  for (const s of [-1, 1]) { const f = new THREE.Mesh(new RoundedBoxGeometry(4, 1.6, 34, 2, 0.7), alu); f.position.set(s * 36, 0.8, 0); f.castShadow = true; g.add(f); }
+  const banner = new THREE.Mesh(new THREE.PlaneGeometry(85, 200), new THREE.MeshBasicMaterial({ map: t, toneMapped: false, color: new THREE.Color(0.93, 0.93, 0.93) }));
+  banner.position.set(0, 10 + 100, 1); banner.castShadow = true; g.add(banner);
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(85, 200), mat('#e8eaee')); back.rotation.y = Math.PI; back.position.set(0, 110, 0.9); g.add(back);
+  const bar = new THREE.Mesh(new RoundedBoxGeometry(87, 2.6, 2.4, 2, 1), alu); bar.position.set(0, 210.8, 1); bar.castShadow = true; g.add(bar);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 200, 12), alu); pole.position.set(0, 110, -3); pole.castShadow = true; g.add(pole);
+  g.position.set(x, 0.8, z); g.rotation.y = ry; scene.add(g);
+  return g;
+}
+await rollup(q.get('r2'), -128, -55, 0.06);
+await rollup(q.get('r1'), -30, -55, 0.0);
+
+// стол для показа: белая стойка, на ней наклонная панель с живым контроллером PRO Cl
+const TX = 72, TZ = -20, TH = 96;
+add(new RoundedBoxGeometry(100, TH, 56, 4, 1.5), mat('#F5F6F8', { roughness: 0.55 }), TX, TH / 2 + 0.8, TZ);
+add(new THREE.BoxGeometry(100.4, 7, 56.4), mat('#102A83', { roughness: 0.5 }), TX, TH - 6, TZ);
+add(new RoundedBoxGeometry(104, 3, 60, 3, 1.2), mat('#E9ECF1', { roughness: 0.35 }), TX, TH + 2.3, TZ);
+const stand = new THREE.Group();
+const board = new THREE.Mesh(new RoundedBoxGeometry(48, 56, 2.4, 3, 1), mat('#F7F8FA', { roughness: 0.6 })); board.castShadow = board.receiveShadow = true; stand.add(board);
+const block = await buildBlock({ variant: 'pro-cl', font: '"Inter Tight"', logoUrl: '/site/src/assets/img/logo-white.svg' });
+block.userData.parts.door.visible = false;
+block.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+block.position.set(0, 2, 1.2 + block.userData.D / 2); stand.add(block);
+stand.position.set(TX, TH + 3.8 + 30, TZ - 4); stand.rotation.set(-0.18, -0.22, 0, 'YXZ');
+for (const s of [-1, 1]) add(new THREE.BoxGeometry(2, 34, 2), alu, TX + s * 18, TH + 3.8 + 15, TZ - 12);
+scene.add(stand);
+
+// фигура для масштаба, 175 см: условный манекен серым
+const grey = mat('#A3AAB4', { roughness: 0.9 });
+const fig = new THREE.Group();
+const part = (geo, x, y, z, sx = 1, sz = 1) => { const m = new THREE.Mesh(geo, grey); m.position.set(x, y, z); m.scale.set(sx, 1, sz); m.castShadow = m.receiveShadow = true; fig.add(m); };
+for (const s of [-1, 1]) part(new THREE.CapsuleGeometry(6.5, 74, 6, 16), s * 9, 44, 0);
+part(new THREE.CapsuleGeometry(17, 44, 8, 24), 0, 118, 0, 1.05, 0.6);
+for (const s of [-1, 1]) part(new THREE.CapsuleGeometry(4.6, 56, 6, 12), s * 22, 112, 0);
+part(new THREE.CylinderGeometry(5, 5.5, 8, 16), 0, 152, 0);
+part(new THREE.SphereGeometry(10.5, 24, 16), 0, 165, 0, 0.9, 1);
+fig.position.set(+q.get('fx') || 140, 0.8, +q.get('fz') || -74); fig.rotation.y = -0.55; scene.add(fig);
+
+// свет: верхние споты стенда и общий заполняющий
+scene.add(new THREE.HemisphereLight('#ffffff', '#5b606a', 0.9));
+const key = new THREE.DirectionalLight('#ffffff', 2.2); key.position.set(-160, 420, 380); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -320, right: 320, top: 320, bottom: -60, near: 50, far: 1200 }); key.shadow.bias = -0.0004; key.shadow.radius = 5;
+scene.add(key);
+const front = new THREE.DirectionalLight('#ffffff', 0.7); front.position.set(120, 180, 400); scene.add(front);
+for (const x of [-128, -30, 72]) { const s = new THREE.SpotLight('#fff6ea', 60000, 520, 0.55, 0.6, 2); s.position.set(x, 300, 120); s.target.position.set(x, 120, -60); scene.add(s, s.target); }
+
+const cam = new THREE.PerspectiveCamera(+q.get('fov') || 38, canvas.clientWidth / canvas.clientHeight, 5, 3000);
+cam.position.set(+q.get('cx') || -70, +q.get('cy') || 152, +q.get('cz') || 330);
+cam.lookAt(+q.get('lx') || -14, +q.get('ly') || 114, -40);
+renderer.render(scene, cam);
+document.title = 'ready';
+</script></body></html>

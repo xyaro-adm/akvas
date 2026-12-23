@@ -27,3 +27,6 @@ output/2026-12-23-plan-sayt/proby/skriny/
 output/2026-12-23-plan-sayt/proby/ishodniki/**/*.jpg
 output/2026-12-23-plan-sayt/proby/ishodniki/**/*.png
 output/2026-12-23-plan-sayt/proby/ishodniki/**/*.zip
+# плоские PNG ролл-апов пересобираются из src (оставляем листы и рендеры стенда)
+output/bannery-vystavka/koncepcii/k*/k?-[12]?-*.png
+output/bannery-vystavka/koncepcii-2/d*/d?-[12]?.png

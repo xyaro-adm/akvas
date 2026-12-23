@@ -1,0 +1,86 @@
+/* Ролл-апы PoolM: общая база для всех концепций.
+   Холст = печатный файл 850 × 2160 мм: 10 мм сверху под планку, 2000 мм видимого поля, 150 мм снизу уходит в кассету.
+   Всё важное позиционируется внутри .vis (видимое поле 850 × 2000 мм), координаты в мм от верха видимого поля.
+   Шрифт и цвета как на сайте: site/src/assets/css/site.css, output/2026-12-20-dizain-sistema.md */
+
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url(../../../../site/src/assets/fonts/inter-tight-cyrillic-wght-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url(../../../../site/src/assets/fonts/inter-tight-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url(../../../../site/src/assets/fonts/inter-tight-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* строчная l с хвостиком, чтобы «PRO Cl» не читалось как «PRO CI» */
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url(../../../../site/src/assets/fonts/inter-tight-l-wght-normal.woff2) format('woff2'); unicode-range: U+006C; }
+
+:root {
+  --white:#FFFFFF; --ink-900:#0C1424; --ink-600:#4F5A68; --brand:#102A83; --brand-700:#0C2069; --deep-900:#081A4F;
+  --on-deep-2:#A9C2E0; --water-100:#E0EBFF; --water-200:#C3D8FF; --water-400:#5B8CFA; --water-600:#2F64E0;
+  --signal:#FF5A1F; --ok:#0E8A6A; --line: rgba(16,42,131,.12);
+  --m: 60mm;             /* боковое поле: безопасная зона от 50 мм */
+  --col: 730mm;          /* ширина колонки текста */
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { width: 850mm; height: 2160mm; overflow: hidden; font-family: 'Inter Tight', system-ui, sans-serif; color: var(--ink-900);
+  -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+.page { position: relative; width: 850mm; height: 2160mm; overflow: hidden; }
+.bg { position: absolute; inset: 0; }
+.vis { position: absolute; left: 0; top: 10mm; width: 850mm; height: 2000mm; }
+.abs { position: absolute; }
+
+/* заглушка до ответа отца, как на сайте (.todo) */
+.todo { background: #FFF1A8; box-shadow: 0 0 0 1.6mm #FFF1A8; border-radius: 1mm; color: #4A3B00; }
+
+/* ---- общие элементы системы: стоят на одной высоте на обоих ролл-апах ----
+   Высоты от пола при кассете 100 мм: h = 2100 − y.
+   логотип 80–200 (1,90–2,02 м) · заголовок 255–470 (1,63–1,85 м) · подзаголовок 498–571 ·
+   призыв и QR 605–755 (1,35–1,50 м) · средняя зона с 785: пункты до 1210 (≥ 0,89 м) · ниже 1210 только картинки и фон */
+.logo { position: absolute; left: var(--m); top: 80mm; height: 120mm; width: auto; display: block; }
+.label { position: absolute; left: 216mm; top: 80mm; height: 120mm; width: 574mm; display: flex; align-items: center;
+  font-size: 36mm; line-height: 1.08; font-weight: 560; letter-spacing: -.02em; }
+.head { position: absolute; left: var(--m); top: 250mm; width: var(--col); margin: 0;
+  font-size: 120mm; line-height: .9; font-weight: 640; letter-spacing: -.05em; }
+.sub { position: absolute; left: var(--m); top: 498mm; width: 730mm; margin: 0;
+  font-size: 31mm; line-height: 1.18; font-weight: 440; letter-spacing: -.012em; }
+
+/* призыв и QR: одна строка, одна высота на обоих ролл-апах */
+.cta { position: absolute; left: var(--m); top: 605mm; width: var(--col); height: 150mm; display: flex; align-items: center; gap: 28mm; }
+.cta-t { flex: 1; font-size: 39mm; line-height: 1.04; font-weight: 640; letter-spacing: -.03em; }
+.cta-t .arr { display: inline-block; width: .9em; height: .62em; vertical-align: -.02em; margin-left: .28em; }
+.contact-in { margin-top: 13mm; font-size: 23mm; font-weight: 560; letter-spacing: -.01em; }
+.qr { flex: none; display: flex; align-items: center; gap: 12mm; }
+.qr-plate { width: 150mm; height: 150mm; border-radius: 12mm; background: #fff; display: grid; place-items: center; overflow: hidden; }
+.qr-plate img { width: 150mm; height: 150mm; display: block; }
+.qr-cap { width: 118mm; font-size: 17mm; line-height: 1.2; font-weight: 500; letter-spacing: -.005em; }
+
+/* ролл-ап 1: четыре «уведомления» событие → реакция */
+.notifs { position: absolute; left: var(--m); top: 790mm; display: flex; flex-direction: column; gap: 12mm; }
+.nt { display: flex; align-items: center; gap: 15mm; height: 96mm; border-radius: 22mm; padding: 0 22mm 0 15mm; }
+.nt-ic { flex: none; width: 50mm; height: 50mm; border-radius: 12.5mm; display: grid; place-items: center; }
+.nt-ic img { width: 36mm; height: auto; display: block; }
+.nt-t { font-size: 26mm; line-height: 1.1; letter-spacing: -.015em; white-space: nowrap; }
+.nt-t b { font-weight: 650; }
+.nt-t .arr { display: inline-block; width: .95em; height: .6em; margin: 0 .2em 0 0; vertical-align: .04em; }
+
+/* ролл-ап 2: пункты списком с волной из логотипа */
+.pts { position: absolute; display: flex; flex-direction: column; gap: 26mm; }
+.pi { display: flex; gap: 11mm; align-items: flex-start; font-size: 26mm; line-height: 1.12; font-weight: 500; letter-spacing: -.015em; }
+.pi svg { flex: none; width: 30mm; height: 17mm; margin-top: 4mm; }
+
+.photo { position: absolute; overflow: hidden; }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cap { font-size: 16mm; line-height: 1.22; font-weight: 480; letter-spacing: -.005em; }
+
+.box { position: absolute; display: block; }
+
+/* модули средней зоны; цвета задаёт направление */
+.photo.sh::after { content:''; position:absolute; inset:0; background: linear-gradient(0deg, rgba(12,20,36,.5) 0%, rgba(12,20,36,0) 30%); }
+.pc { position:absolute; left:20mm; right:20mm; bottom:18mm; color:#fff; font-size:17mm; font-weight:560; line-height:1.2; letter-spacing:-.005em; text-shadow:0 0 6mm rgba(12,20,36,.45); z-index:1; }
+/* телефон с экраном приложения: экран с сайта, плашка «Пример экрана» как на сайте */
+.phone { position:absolute; }
+.phone img { display:block; width:100%; border-radius: 16% / 7.4%; box-shadow: 0 30mm 50mm -22mm rgba(8,26,79,.6); }
+.phone .tag { position:absolute; left:50%; top:-10mm; transform:translateX(-50%); white-space:nowrap; padding: 4mm 10mm; border-radius: 20mm; background:#fff; color: var(--ink-600);
+  font-size: 15mm; line-height:1.1; font-weight: 560; box-shadow: 0 0 0 .5mm rgba(16,42,131,.14), 0 6mm 14mm -6mm rgba(8,26,79,.45); }
+/* 2Б: цифра на фото */
+.fadeTop { position:absolute; inset:0; background: linear-gradient(180deg, rgba(8,26,79,.86) 0%, rgba(8,26,79,.5) 32%, rgba(8,26,79,0) 58%); }
+.big { position:absolute; left: 34mm; top: 30mm; }
+.big b { display:block; font-size: 230mm; line-height:.78; font-weight: 640; letter-spacing: -.055em; }
+.big b span { font-size: .4em; letter-spacing: -.02em; font-weight: 560; }
+.big small { display:block; margin-top: 16mm; font-size: 40mm; line-height:1; font-weight: 520; letter-spacing:-.02em; }

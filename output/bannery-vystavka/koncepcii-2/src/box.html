@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Рендер 3D-бокса для ролл-апов «концепции-2». Модель сайта (site/src/assets/js/block3d.js), сервер отдаёт корень репозитория.
+     Параметры как у site/src/lab/block.html, плюс:
+     mode=real|id|normal — обычный рендер, заливка деталей разными цветами (для контура) или нормали (для рёбер);
+     l1, l2 — строки экрана контроллера; pr — плотность пикселей холста (по умолчанию 2). -->
+<style>
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-cyrillic-wght-normal.woff2);unicode-range:U+0400-045F}
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-latin-wght-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-l-wght-normal.woff2);unicode-range:U+006C}
+html,body{margin:0;height:100%;background:transparent}canvas{width:100vw;height:100vh;display:block}
+</style></head><body><canvas id="c"></canvas>
+<script type="module">
+import { buildBlock, setExplode, createStage } from '/site/src/assets/js/block3d.js';
+const q = new URLSearchParams(location.search);
+await document.fonts.load('600 20px "Inter Tight"', 'AQUASERVICE PRO Cl Насос');
+const mode = q.get('mode') || 'real';
+const st = createStage(document.getElementById('c'), { shadow: mode === 'real' && q.get('sh') !== '0', fov: +(q.get('fov') || 28) });
+const THREE = st.THREE;
+const lcd = q.get('l1') ? [q.get('l1'), q.get('l2') || ''] : undefined;
+const block = await buildBlock({ variant: q.get('v') || 'pro-cl', font: '"Inter Tight"', logoUrl: '/site/src/assets/img/logo-white.svg', accent: q.get('acc') === '1', ...(lcd ? { lcd } : {}) });
+st.scene.add(block);
+const { W, H } = block.userData;
+setExplode(block, +(q.get('e') || 0), +(q.get('o') || 0));
+// ez — во сколько раз дальше разнести детали по глубине, чем на сайте
+if (q.get('ez')) for (const k of ['back', 'rail', 'mods', 'cover']) block.userData.parts[k].position.z *= +q.get('ez');
+if (q.get('nodoor')) block.userData.parts.door.visible = false;
+block.rotation.set(+(q.get('rx') || 0.1), +(q.get('ry') || -0.5), 0);
+if (st.blob) { st.blob.scale.set(W * +(q.get('bw') || 1.6), W * +(q.get('bh') || 0.7), 1); st.blob.position.set(0, -H / 2 + +(q.get('by') || -1.5), 2); }
+const dist = +(q.get('d') || 78);
+st.camera.position.set(+(q.get('cx') || 0), +(q.get('cy') || 4), dist); st.camera.lookAt(0, +(q.get('ly') || 0), 0);
+
+if (mode !== 'real') {
+  // для контурного рисунка: дверца без стекла (только рамка), всё непрозрачное
+  st.renderer.toneMapping = THREE.NoToneMapping;
+  st.scene.environment = null;
+  let i = 0;
+  const hue = (n) => new THREE.Color().setHSL(((n * 0.6180339) % 1), 0.85, 0.35 + (n % 5) * 0.08);
+  block.traverse((o) => {
+    if (!o.isMesh) return;
+    if (o.material && !Array.isArray(o.material) && o.material.transparent && o.material.opacity < 0.5) { o.visible = false; return; }
+    o.material = mode === 'id' ? new THREE.MeshBasicMaterial({ color: hue(++i), side: THREE.DoubleSide }) : new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
+  });
+}
+const pr = +(q.get('pr') || 2);
+st.renderer.setPixelRatio(pr);
+st.renderer.setSize(innerWidth, innerHeight, false);
+st.camera.aspect = innerWidth / innerHeight; st.camera.updateProjectionMatrix();
+st.renderer.render(st.scene, st.camera);
+// точки деталей на кадре (в пикселях холста): для выносок на чертеже
+block.updateMatrixWorld(true);
+const A = {};
+const put = (k, v) => { const p = v.project(st.camera); A[k] = [Math.round((p.x + 1) / 2 * innerWidth * pr), Math.round((1 - p.y) / 2 * innerHeight * pr)]; };
+block.userData.parts.mods.children.forEach((g, i) => { if (g.userData.kind) put(`${g.userData.kind}${i}`, g.localToWorld(new THREE.Vector3(0, 0, 7))); });
+if (block.userData.anchors.antenna) put('antenna', block.userData.parts.back.localToWorld(block.userData.anchors.antenna.clone()));
+put('cover', block.userData.parts.cover.localToWorld(new THREE.Vector3(0, -H / 2 + 3, 7)));
+put('back', block.userData.parts.back.localToWorld(new THREE.Vector3(W / 2 - 3, -H / 2 + 3, 6)));
+for (const [k, y] of [['T', H / 2 - 4], ['B', -H / 2 + 4]]) {
+  put('axb' + k, block.userData.parts.back.localToWorld(new THREE.Vector3(-W / 2 + 4, y, 6.3)));
+  put('axc' + k, block.userData.parts.cover.localToWorld(new THREE.Vector3(-W / 2 + 4, y, 7)));
+}
+window.__A = A;
+document.title = 'ready';
+</script></body></html>

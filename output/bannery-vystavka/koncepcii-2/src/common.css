@@ -1,0 +1,37 @@
+/* Ролл-апы PoolM 2027, «концепции-2». Общая база двух направлений.
+   Печатный файл 850 × 2160 мм: сверху 10 мм уходит под планку, 2000 мм видимого поля, снизу 150 мм в кассету
+   (так у типовых стендов 85×200, напр. шаблон Wasp 850×2000: 150 мм внизу в механизме).
+   Всё важное — внутри .vis (видимое поле 850 × 2000), координаты в мм от верха видимого поля.
+   Безопасные поля: по 45 мм с боков, сверху 50 мм (тень и зажим планки), снизу 100 мм (кромка кассеты).
+   Высота от пола при кассете 100 мм: h = 2100 − y.
+     заголовок, главное: y 400–700  → 1,40–1,70 м
+     QR:                 y 800–1100 → 1,00–1,30 м
+     ниже y 1500 (0,6 м) только картинки и фон.
+   Шрифт и цвета сайта: site/src/assets/css/site.css, output/2026-12-20-dizain-sistema.md */
+
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url(/site/src/assets/fonts/inter-tight-cyrillic-wght-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url(/site/src/assets/fonts/inter-tight-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url(/site/src/assets/fonts/inter-tight-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* строчная l с хвостиком: «PRO Cl» не читается как «PRO CI» */
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url(/site/src/assets/fonts/inter-tight-l-wght-normal.woff2) format('woff2'); unicode-range: U+006C; }
+
+:root {
+  --brand: #102A83; --brand-700: #0C2069; --deep: #081A4F; --accent: #2F64E0; --sky: #A9C2E0;
+  --ink: #0C1424; --ink-600: #4F5A68; --tile: #F4F6FC; --tile-100: #E8EDF8; --grout: #D6DDEC;
+  --signal: #FF5A1F; --signal-700: #C23A0B; --ok: #0E8A6A;
+  --side: 45mm;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; }
+body { width: 850mm; height: 2160mm; overflow: hidden; font-family: 'Inter Tight', system-ui, sans-serif; color: var(--ink);
+  -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; font-feature-settings: 'kern' 1; }
+.page { position: relative; width: 850mm; height: 2160mm; overflow: hidden; background: #fff; }
+.vis { position: absolute; left: 0; top: 10mm; width: 850mm; height: 2000mm; }
+.abs { position: absolute; }
+img { display: block; }
+svg { display: block; overflow: visible; }
+
+/* заглушка телефона до ответа отца: видно издалека */
+.todo { background: #FFE14D; box-shadow: 0 0 0 1.6mm #FFE14D; border-radius: 1mm; color: #3A2E00; }
+.nowrap { white-space: nowrap; }
+.tnum { font-variant-numeric: tabular-nums; }

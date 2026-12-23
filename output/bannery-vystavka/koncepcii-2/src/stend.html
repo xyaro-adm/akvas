@@ -1,0 +1,101 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Рендер стенда: два ролл-апа 850×2000 рядом со стойкой, на стойке живой контроллер (модель сайта block3d.js),
+     силуэт человека 175 см для масштаба. Единицы сцены — сантиметры. Сервер отдаёт корень репозитория.
+     Параметры: l, r — пути к PNG ролл-апов (слева, справа); cam — 'a' (анфас) или 'b' (три четверти). -->
+<style>
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-cyrillic-wght-normal.woff2);unicode-range:U+0400-045F}
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-latin-wght-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-l-wght-normal.woff2);unicode-range:U+006C}
+html,body{margin:0;height:100%;background:#fff}canvas{width:100vw;height:100vh;display:block}
+</style></head><body><canvas id="c"></canvas>
+<script type="module">
+import { buildBlock, createStage } from '/site/src/assets/js/block3d.js';
+const q = new URLSearchParams(location.search);
+await document.fonts.load('600 20px "Inter Tight"', 'AQUASERVICE PRO Cl Насос');
+const st = createStage(document.getElementById('c'), { shadow: false, fov: 30 });
+const { THREE, scene, camera, renderer } = st;
+renderer.setPixelRatio(+(q.get('pr') || 1));
+renderer.setSize(innerWidth, innerHeight, false);
+camera.far = 5000; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+scene.background = new THREE.Color('#e6eaf0');
+scene.environmentIntensity = 0.9;
+
+const std = (color, rough = 0.8, metal = 0) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
+const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); scene.add(m); return m; };
+// мягкая тень-пятно на полу
+const shadowTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const grd = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  grd.addColorStop(0, 'rgba(10,20,45,0.38)'); grd.addColorStop(0.55, 'rgba(10,20,45,0.16)'); grd.addColorStop(1, 'rgba(10,20,45,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c);
+})();
+const blob = (x, z, w, d, o = 1) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: o })); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.15, z); scene.add(m); };
+
+// пол и задняя стена стенда
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), std('#cfd5de', 0.95)); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+box(1200, 300, 4, std('#eef1f5', 0.9), 0, 150, -70);
+
+// ролл-ап: видимое полотно 85×200 над кассетой высотой 10 см
+const loader = new THREE.TextureLoader();
+async function rollup(url, x, ry = 0) {
+  const g = new THREE.Group();
+  const tex = await loader.loadAsync(url);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const banner = new THREE.Mesh(new THREE.PlaneGeometry(85, 200), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  banner.position.set(0, 110, 0); g.add(banner);
+  const alu = std('#c9ced6', 0.35, 0.85);
+  const cas = new THREE.Mesh(new THREE.BoxGeometry(89, 10, 14), alu); cas.position.set(0, 5.6, -1); g.add(cas);
+  const capL = new THREE.Mesh(new THREE.BoxGeometry(2, 11, 15), std('#3a3f48', 0.6)); capL.position.set(-45, 5.6, -1); g.add(capL);
+  const capR = capL.clone(); capR.position.x = 45; g.add(capR);
+  for (const s of [-1, 1]) { const foot = new THREE.Mesh(new THREE.BoxGeometry(4, 1.2, 40), alu); foot.position.set(s * 33, 0.6, -2); g.add(foot); }
+  const rail = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 86, 16), alu); rail.rotation.z = Math.PI / 2; rail.position.set(0, 210.4, 0.2); g.add(rail);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 205, 12), alu); pole.position.set(0, 107, -3); g.add(pole);
+  g.position.x = x; g.rotation.y = ry; scene.add(g);
+  blob(x, -2, 120, 46, 0.9);
+  return g;
+}
+
+// стойка с живым контроллером
+const counterX = +(q.get('tx') || 112);
+box(100, 100, 50, std('#ffffff', 0.55), counterX, 50, 5);
+box(100.6, 2.4, 50.6, std('#ffffff', 0.4), counterX, 101.2, 5);
+box(101, 10, 51, std('#102A83', 0.6), counterX, 5, 5);
+blob(counterX, 5, 150, 90, 0.9);
+// демо-панель на стойке и бокс на ней
+box(46, 58, 2.5, std('#102A83', 0.55), counterX, 102.4 + 29, -6);
+box(30, 3, 16, std('#0c2069', 0.5), counterX, 104, -3);
+const block = await buildBlock({ variant: 'pro-cl', font: '"Inter Tight"', logoUrl: '/site/src/assets/img/logo-white.svg' });
+block.position.set(counterX, 102.4 + 30, -4.6);
+block.rotation.set(0, 0, 0);
+scene.add(block);
+
+// силуэт человека 175 см
+function person(x, z, ry = 0) {
+  const c = document.createElement('canvas'); c.width = 400; c.height = 1400; const g = c.getContext('2d');
+  g.scale(8, 8); g.translate(25, 175); g.scale(1, -1); // единицы — см, начало у пола по центру
+  g.fillStyle = '#7f8999';
+  g.beginPath(); g.ellipse(0, 163, 8.2, 11, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.roundRect(-5.5, 143, 11, 10, 3); g.fill();
+  g.beginPath();
+  g.moveTo(-21, 142); g.quadraticCurveTo(-22, 147, -14, 148); g.lineTo(14, 148); g.quadraticCurveTo(22, 147, 21, 142);
+  g.lineTo(23.5, 112); g.lineTo(22.5, 82); g.quadraticCurveTo(20, 78, 18, 82); g.lineTo(17.5, 108); g.lineTo(16, 118);
+  g.lineTo(15.5, 96); g.lineTo(13.5, 52); g.lineTo(12.5, 6); g.quadraticCurveTo(15, 1, 11, 0); g.lineTo(3.5, 0); g.lineTo(3.2, 6);
+  g.lineTo(1.2, 86); g.lineTo(-1.2, 86); g.lineTo(-3.2, 6); g.lineTo(-3.5, 0); g.lineTo(-11, 0); g.quadraticCurveTo(-15, 1, -12.5, 6);
+  g.lineTo(-13.5, 52); g.lineTo(-15.5, 96); g.lineTo(-16, 118); g.lineTo(-17.5, 108); g.lineTo(-18, 82); g.quadraticCurveTo(-20, 78, -22.5, 82);
+  g.lineTo(-23.5, 112); g.closePath(); g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(50, 175), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, opacity: 0.92 }));
+  m.position.set(x, 87.5, z); m.rotation.y = ry; scene.add(m);
+  blob(x, z, 70, 34, 0.8);
+}
+
+await rollup(q.get('l'), -110);
+await rollup(q.get('r'), -10);
+person(+(q.get('px') || -205), +(q.get('pz') || 45), 0.1);
+
+const cam = q.get('cam') || 'a';
+if (cam === 'a') { camera.position.set(-25, 140, 650); camera.lookAt(-25, 108, 0); }
+else { camera.position.set(260, 155, 520); camera.lookAt(-20, 108, 0); }
+renderer.render(scene, camera);
+window.__done = true;
+</script></body></html>

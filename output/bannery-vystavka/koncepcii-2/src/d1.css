@@ -1,0 +1,71 @@
+/* Направление D1 «Чертёж»: ролл-ап как лист рабочей документации.
+   Белая «миллиметровка» с сеткой 10/50 мм, рамка и штамп, все рисунки — линии #102A83.
+   Сигнальный #FF5A1F только для аварий (1Б). Шрифт Inter Tight, как на сайте. */
+
+.d1 .vis {
+  background-color: #fff;
+  background-image:
+    linear-gradient(to right, rgba(16,42,131,.16) .45mm, transparent .45mm),
+    linear-gradient(to bottom, rgba(16,42,131,.16) .45mm, transparent .45mm),
+    linear-gradient(to right, rgba(16,42,131,.08) .3mm, transparent .3mm),
+    linear-gradient(to bottom, rgba(16,42,131,.08) .3mm, transparent .3mm);
+  background-size: 50mm 50mm, 50mm 50mm, 10mm 10mm, 10mm 10mm;
+  background-position: 25mm 40mm;
+}
+.d1 .page { background: #fff; }
+.d1 svg.draw { position: absolute; left: 0; top: 0; width: 850mm; height: 2000mm; }
+.d1 svg.draw * { vector-effect: none; }
+
+/* шапка листа: знак и ярлык */
+.d1 .logo { position: absolute; left: 45mm; top: 62mm; height: 122mm; width: auto; }
+.d1 .label { position: absolute; left: 196mm; top: 62mm; height: 122mm; width: 600mm; display: flex; flex-direction: column; justify-content: center;
+  font-size: 31mm; line-height: 1.08; font-weight: 600; letter-spacing: -.02em; color: var(--brand); }
+.d1 .label small { display: block; margin-top: 4mm; font-size: 15mm; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+
+/* заголовок: плотный, тяжёлый, синий */
+.d1 .h { position: absolute; left: 45mm; margin: 0; font-weight: 720; color: var(--brand); letter-spacing: -.048em; line-height: .9; white-space: nowrap; }
+.d1 .sub { position: absolute; left: 45mm; margin: 0; font-size: 31mm; line-height: 1.17; font-weight: 480; letter-spacing: -.012em; color: var(--ink); }
+
+/* пункты: позиции, как в спецификации */
+.d1 .pts { position: absolute; left: 45mm; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 13mm; }
+.d1 .pts li { display: flex; align-items: center; gap: 13mm; font-size: 27mm; line-height: 1.1; font-weight: 520; letter-spacing: -.015em; color: var(--ink); }
+.d1 .pts li i { flex: none; width: 42mm; height: 42mm; border: 2.4mm solid var(--brand); border-radius: 50%; display: grid; place-items: center;
+  font-style: normal; font-size: 23mm; font-weight: 700; color: var(--brand); letter-spacing: 0; background: #fff; }
+.d1 .pts li i.al { border-color: var(--signal); background: var(--signal); color: #fff; }
+.d1 .pts li b { font-weight: 700; }
+.d1 .pts.dash li i { width: 26mm; height: 0; border: 0; border-top: 3mm solid var(--brand); border-radius: 0; }
+.d1 .pts li .arr { display: inline-block; width: .9em; height: .58em; margin: 0 .22em 0 .12em; vertical-align: .02em; color: var(--signal); }
+
+/* призыв и контакт */
+.d1 .cta { position: absolute; left: 45mm; margin: 0; font-size: 41mm; line-height: 1.04; font-weight: 700; letter-spacing: -.03em; color: var(--brand); }
+.d1 .cta .arr { display: inline-block; width: .95em; height: .62em; margin-left: .2em; vertical-align: -.02em; }
+.d1 .contact { position: absolute; left: 45mm; font-size: 27mm; font-weight: 620; letter-spacing: -.012em; color: var(--ink); white-space: nowrap; }
+
+/* QR: белая плашка в рамке вида с метками углов */
+.d1 .qr { position: absolute; width: 192mm; }
+.d1 .qr .pl { position: relative; width: 192mm; height: 192mm; background: #fff; border: 1.2mm solid var(--brand); }
+.d1 .qr .pl img { position: absolute; inset: 4mm; width: calc(100% - 8mm); height: calc(100% - 8mm); }
+.d1 .qr .pl:before, .d1 .qr .pl:after { content: ''; position: absolute; width: 22mm; height: 22mm; border: 2.6mm solid var(--brand); }
+.d1 .qr .pl:before { left: -6mm; top: -6mm; border-right: 0; border-bottom: 0; }
+.d1 .qr .pl:after { right: -6mm; bottom: -6mm; border-left: 0; border-top: 0; }
+.d1 .qr p { margin: 8mm 0 0; font-size: 18mm; line-height: 1.18; font-weight: 560; letter-spacing: -.005em; color: var(--ink); }
+.d1 .qr p b { display: block; font-size: 13mm; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 2mm; }
+
+/* надписи на чертеже */
+.d1 .ann { position: absolute; font-size: 15mm; line-height: 1.15; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+.d1 .note { position: absolute; font-size: 21mm; line-height: 1.15; font-weight: 560; letter-spacing: -.01em; color: var(--brand); }
+
+/* штамп внизу листа */
+.d1 .stamp { position: absolute; left: 25mm; top: 1862mm; width: 800mm; height: 98mm; display: grid; grid-template-columns: 120mm 1fr 150mm 175mm;
+  border-top: 1.6mm solid var(--brand); background: #fff; }
+.d1 .stamp > div { border-right: .8mm solid var(--brand); padding: 10mm 12mm; display: flex; flex-direction: column; justify-content: center;
+  font-size: 19mm; line-height: 1.15; font-weight: 560; color: var(--brand); letter-spacing: -.01em; }
+.d1 .stamp > div:last-child { border-right: 0; }
+.d1 .stamp b { font-size: 12mm; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 3mm; }
+.d1 .stamp img { height: 70mm; width: auto; }
+
+/* фото как «вид» на листе */
+.d1 .view { position: absolute; background: #fff; }
+.d1 .view .ph { position: absolute; inset: 0; background-size: cover; background-position: center; border: 1.2mm solid var(--brand); }
+.d1 .view .tag { position: absolute; left: -1mm; top: -1mm; background: var(--brand); color: #fff; font-size: 15mm; font-weight: 700; letter-spacing: .1em; padding: 3mm 6mm 3.5mm; text-transform: uppercase; }
+.d1 .view figcaption { position: absolute; left: 0; right: 0; top: 100%; margin-top: 5mm; font-size: 16.5mm; line-height: 1.16; font-weight: 520; color: var(--ink); letter-spacing: -.005em; }
