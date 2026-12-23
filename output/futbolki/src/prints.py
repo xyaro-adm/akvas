@@ -15,6 +15,8 @@ LOGO_MIN = 85.0
 CHEST_W = 70.0
 # самая тонкая линия в новых принтах (02, 03), мм
 MIN_LINE = 0.8
+SITE = 'aquaservice.pro'   # адрес на спине 03 (так написал Миша, без www)
+X_HEIGHT = 0.5459          # x-высота Inter Tight в долях кегля
 
 OUT = os.environ.get('PRINT_DIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'print'))
 
@@ -304,19 +306,22 @@ def c03_basseynshchiki():
     size = 296 / w1 * 10
     cap = size * 0.7275
     a = Art(W, 0)
-    ty = 7.0
+    # верхняя строка: адрес сайта между двумя линейками на всю ширину слова. Строчные, x-высота ~5,6 мм:
+    # читается с 1,5–2 м; ширина строки как у прежней шапки AQUA SERVICE, баланс над словом тот же
+    ts, tw, ttr = 10.3, 600, 0.03
+    tg, _ = kit.text_poly(SITE, x=0, y=0, size=ts, weight=tw, tracking=ttr)
+    ty = 0.75 - tg.bounds[1]                         # верх точки над i в 0,75 мм от края, как раньше у прописных
     base = ty + 15 + cap
     g, w = kit.text_poly(word, x=W / 2, y=base, anchor='middle', weight=800, size=size, tracking=tr)
     a.geom('p', g)
-    # верхняя строка: AQUA SERVICE между двумя линейками на всю ширину слова (шапка, а не обрубок)
-    ts = 8.6
-    tg, _ = kit.text_poly('AQUA SERVICE', x=W / 2, y=ty, anchor='middle', size=ts, weight=650, tracking=0.2)
+    tg = affinity.translate(tg, yoff=ty)
     tx0, _, tx1, _ = tg.bounds
     wx0, _, wx1, _ = g.bounds
-    shift = W / 2 - (tx0 + tx1) / 2                  # центрируем по видимым буквам, без хвоста трекинга
-    tg = affinity.translate(tg, xoff=shift); tx0 += shift; tx1 += shift
+    tg = affinity.translate(tg, xoff=W / 2 - (tx0 + tx1) / 2)  # центр по видимым буквам
+    tx0, _, tx1, _ = tg.bounds
     a.geom('p', tg)
-    ry, rt, rg = ty - ts * 0.7275 / 2, 1.0, 6.0      # линейка по середине прописных
+    xh = ts * X_HEIGHT
+    ry, rt, rg = ty - xh / 2, 1.0, 6.0               # линейка по середине строчных
     a.geom('p', unary_union([box(wx0 + 1.0, ry - rt / 2, tx0 - rg, ry + rt / 2), box(tx1 + rg, ry - rt / 2, wx1 - 1.0, ry + rt / 2)]))
     # отражение в воде: зеркально, чуть сжато, нарезано волнами логотипа и тает книзу
     gap0 = 2.4
@@ -335,7 +340,8 @@ def c03_basseynshchiki():
     for jj, (t_, gp) in enumerate(zip(thick, gaps)):
         sh = 1.1 * math.sin(jj * 1.9)
         piece = affinity.translate(refl, xoff=sh).intersection(band(y, y + t_, 0))
-        piece = piece.buffer(-MIN_LINE / 2 + 0.01, join_style=2).buffer(MIN_LINE / 2 - 0.01, join_style=2)
+        # открытие с круглым возвратом: острые хвостики на стыке полосы и буквы скругляются, тоньше 0,8 мм ничего нет
+        piece = piece.buffer(-MIN_LINE / 2 + 0.01, join_style=2).buffer(MIN_LINE / 2 - 0.01, join_style=1, quad_segs=8)
         parts.append(piece)
         y += t_ + gp
     r = unary_union(parts)

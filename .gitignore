@@ -21,3 +21,4 @@ inbox/**/*.pdf
 # Календарь: тяжёлые PNG макетов и печатные растры (в git только JPEG макетов)
 output/kalendar-2027/maket/*.png
 output/kalendar-2027/print/
+output/futbolki/*.zip

@@ -142,7 +142,7 @@ def place_back(ph, svg_path, top_cm):
 
 def place_chest(ph, svg_path, from_center_cm=12.5, below_seam_cm=19.0):
     """Логотип на левой груди носящего (на фото справа): центр на середине левой половины груди,
-    ~19 см вниз от плечевого шва над ним."""
+    ~19 см вниз от плечевого шва над ним в масштабе фото (на футболке это ≈3 см ниже нижней точки горловины, см. tipografiya.py)."""
     wmm, hmm = svg_size_mm(svg_path)
     rgba = render_svg(svg_path, wmm / 10 * ph['ppc'])
     cxl = ph['cx'] + from_center_cm * ph['ppc']
