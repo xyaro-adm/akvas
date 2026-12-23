@@ -171,7 +171,7 @@ def front_sheet(fronts, chest, chest_cm):
                      % (p, FW, ph_h, fx, fy, fs, fs, label, zp, ZW, ZW, logo_txt))
     cards = []
     for var, title, note in (('original', 'Оригинал', 'Исходный SVG без изменений.'),
-                             ('textile', 'Нагрудная версия', 'Те же три волны: чуть тоньше (64 вместо 71 ед.), крайние отодвинуты от средней на 26 ед. Буквы и рамка не тронуты.')):
+                             ('textile', 'Нагрудная версия', 'Те же три волны: чуть тоньше (%g вместо 71 ед.), крайние отодвинуты от средней на %g ед. Буквы и рамка не тронуты.' % kit.LOGO_VARIANTS['textile'])):
         imgs, st = logo_compare(var)
         cards.append('<div class="card"><h3>%s</h3><div class="cmp"><img src="file://%s" width="300" height="%d">'
                      '<div class="crops"><p class="cap">Волны в увеличении, как в файле</p><img src="file://%s" width="%d" height="%d">'
@@ -209,7 +209,7 @@ h2.sec { margin-top: 44px; font-size: 40px; font-weight: 650; letter-spacing: -.
            '<p class="sub muted">Ширина знака %s см. Центр на середине левой половины груди (12,5 см от середины), верх на 3 см ниже нижней точки горловины. Справа увеличенный фрагмент.</p>'
            '<div class="wrap">%s</div>'
            '<h2 class="sec">Волны в нагрудном логотипе</h2>'
-           '<p class="sub muted">При DTF и шелкографии просвет уже ~0,7 мм зарастает: краска и клеевой порошок растекаются. В оригинальном знаке шириной 7 см волны почти сливаются, поэтому на груди они чуть разведены.</p>'
+           '<p class="sub muted">При шелкографии просвет уже ~1 мм зарастает: краска растекается, особенно поверх белой подложки. В оригинальном знаке шириной 7 см волны почти сливаются, поэтому на груди они тоньше и разведены до просвета от 1 мм.</p>'
            '<div class="cards">%s</div></div></body></html>') % (chest_cm, ''.join(cells), ''.join(cards))
     hp = os.path.join(WORK, 'pered.html'); open(hp, 'w', encoding='utf-8').write(doc)
     return dict(html=hp, out=os.path.join(MAKET_DIR, 'pered.jpg'), w=3000, h=2240)

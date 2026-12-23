@@ -311,57 +311,83 @@ def site_waves(W, ry, x_in, x_out, rt):
     return unary_union([left, right])
 
 
-def c03_basseynshchiki():
-    W = 300
+BACK03_W = 287.0   # ширина краски спины 03, мм: лист А4 (297) минус поля по 5 мм
+
+
+def _c03_parts(k):
+    """Геометрия спины 03 в масштабе k к исходной раскладке 300 мм. Типографика и шаги масштабируются,
+    пределы печати — нет: линия волны 1 мм, полосы отражения не тоньше 0,84 мм, просветы между ними от 0,8 мм."""
+    W = 300 * k
     word = 'БАССЕЙНЩИКИ'
     tr = -0.012
     _, w1 = kit.layout(word, weight=800, size=10, tracking=tr)
-    size = 296 / w1 * 10
+    size = 296 * k / w1 * 10
     cap = size * 0.7275
-    a = Art(W, 0)
-    # верхняя строка: адрес сайта между двумя волнами на всю ширину слова. Строчные, x-высота ~5,6 мм:
-    # читается с 1,5–2 м; ширина строки как у прежней шапки AQUA SERVICE, баланс над словом тот же
-    ts, tw, ttr = 10.3, 600, 0.03
+    parts = []
+    # верхняя строка: адрес сайта между двумя волнами на всю ширину слова. Строчные, x-высота ~5,9 мм при 287 мм:
+    # читается с 1,5–2 м. Начертание 520 (не 600): у «e» просвет открыт до 1 мм+, штрихи не тоньше 0,85 мм
+    ts, tw, ttr = 10.3 * 1.08 * k, 520, 0.03
     tg, _ = kit.text_poly(SITE, x=0, y=0, size=ts, weight=tw, tracking=ttr)
-    ty = 0.75 - tg.bounds[1]                         # верх точки над i в 0,75 мм от края, как раньше у прописных
-    base = ty + 15 + cap
+    ty = 0.75 * k - tg.bounds[1]
+    base = ty + 15 * k + cap
     g, w = kit.text_poly(word, x=W / 2, y=base, anchor='middle', weight=800, size=size, tracking=tr)
-    a.geom('p', g)
+    parts.append(('p', g))
     tg = affinity.translate(tg, yoff=ty)
     tx0, _, tx1, _ = tg.bounds
     wx0, _, wx1, _ = g.bounds
     tg = affinity.translate(tg, xoff=W / 2 - (tx0 + tx1) / 2)  # центр по видимым буквам
     tx0, _, tx1, _ = tg.bounds
-    a.geom('p', tg)
+    parts.append(('p', tg))
     xh = ts * X_HEIGHT
-    ry, rt, rg = ty - xh / 2, 1.0, 6.0               # линия по середине строчных
-    a.geom('p', site_waves(W, ry, tx1 + rg, wx1 - 1.0, rt))
+    ry, rt, rg = ty - xh / 2, 1.0, 6.0 * k            # линия по середине строчных
+    parts.append(('p', site_waves(W, ry, tx1 + rg, wx1 - 1.0 * k, rt)))
     # отражение в воде: зеркально, чуть сжато, нарезано волнами логотипа и тает книзу
-    gap0 = 2.4
+    gap0 = 2.4 * k
     refl = affinity.scale(g, xfact=1, yfact=-0.85, origin=(0, base))
     refl = affinity.translate(refl, yoff=gap0)
-    refl = refl.difference(g.buffer(1.4)).intersection(box(-20, base + gap0 + 0.5, W + 20, base + gap0 + cap * 0.85))
-    def band(y_top, y_bot, shift):
-        top = kit.wave_points(-10, W + 10, y_top, amp_scale=0.32, n_rep=4)
-        bot = kit.wave_points(-10, W + 10, y_bot, amp_scale=0.32, n_rep=4)
-        return affinity.translate(Polygon(top + bot[::-1]), xoff=shift)
-    # полосы толще и их меньше, чем в первом круге: отражение читается и на чёрной, тоньше 0,8 мм ничего нет
-    thick = [2.9, 2.55, 2.2, 1.9, 1.62, 1.38, 1.16, 0.98, 0.84]
-    gaps = [0.8, 0.9, 1.0, 1.12, 1.26, 1.42, 1.6, 1.8, 2.0]
+    refl = refl.difference(g.buffer(1.4 * k)).intersection(box(-20, base + gap0 + 0.5 * k, W + 20, base + gap0 + cap * 0.85))
+    def band(y_top, y_bot):
+        top = kit.wave_points(-10 * k, W + 10 * k, y_top, amp_scale=0.32, n_rep=4)
+        bot = kit.wave_points(-10 * k, W + 10 * k, y_bot, amp_scale=0.32, n_rep=4)
+        return Polygon(top + bot[::-1])
+    # полосы и просветы масштабируются вместе с рисунком, но не тоньше пределов печати:
+    # полоса от 1,0 мм (под светло-голубым на чёрной — белая подложка с поджимом 0,1 мм, она остаётся не тоньше 0,8),
+    # просвет от 1,1 мм (предел 1,0 плюс запас на наклон волны). Верхние полосы на 5 % тоньше, чтобы восьмая полоса
+    # целиком помещалась в отражение, как в раскладке 300 мм
+    thick = [max(t * k * 0.95, 1.0) for t in (2.9, 2.55, 2.2, 1.9, 1.62, 1.38, 1.16, 0.98, 0.84)]
+    gaps = [max(v * k, 1.1) for v in (0.8, 0.9, 1.0, 1.12, 1.26, 1.42, 1.6, 1.8, 2.0)]
     y = base + gap0
-    parts = []
+    pieces = []
     for jj, (t_, gp) in enumerate(zip(thick, gaps)):
-        sh = 1.1 * math.sin(jj * 1.9)
-        piece = affinity.translate(refl, xoff=sh).intersection(band(y, y + t_, 0))
+        sh = 1.1 * k * math.sin(jj * 1.9)
+        piece = affinity.translate(refl, xoff=sh).intersection(band(y, y + t_))
         # открытие с круглым возвратом: острые хвостики на стыке полосы и буквы скругляются, тоньше 0,8 мм ничего нет
         piece = piece.buffer(-MIN_LINE / 2 + 0.01, join_style=2).buffer(MIN_LINE / 2 - 0.01, join_style=1, quad_segs=8)
-        parts.append(piece)
+        pieces.append(piece)
         y += t_ + gp
-    r = unary_union(parts)
-    r = unary_union([p for p in getattr(r, 'geoms', [r]) if p.area > 1.2])
-    a.geom('s', r)
-    a.h = y + 1
+    r = unary_union(pieces)
+    r = unary_union([p for p in getattr(r, 'geoms', [r]) if p.area > 1.2 * k * k])
+    parts.append(('s', r))
+    return parts, dict(thick=thick, gaps=gaps, ts=ts, xh=xh, size=size)
+
+
+def c03_basseynshchiki():
+    """Спина 03 под лист А4: ширина краски ровно BACK03_W, холст = границы краски (без пустых полей)."""
+    k = BACK03_W / 295.05
+    for _ in range(6):
+        parts, info = _c03_parts(k)
+        x0, y0, x1, y1 = unary_union([g for _, g in parts]).bounds
+        if abs((x1 - x0) - BACK03_W) < 0.003: break
+        k *= BACK03_W / (x1 - x0)
+    parts = [(role, affinity.translate(g, xoff=-x0, yoff=-y0)) for role, g in parts]
+    C03_INFO.update(info, k=k, parts=parts)   # геометрия по краскам: для цветоделения в tipografiya.py
+    a = Art(math.ceil((x1 - x0) * 100 - 1e-6) / 100, math.ceil((y1 - y0) * 100 - 1e-6) / 100)
+    for role, g in parts:
+        a.geom(role, g)
     return a
+
+
+C03_INFO = {}
 
 
 # ---------------------------------------------------------------- 04 Каустика
