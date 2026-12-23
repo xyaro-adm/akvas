@@ -16,7 +16,7 @@ export default {
 </section>
 <section class="section">
   <div class="container contacts">
-    <div><h4>Телефон</h4><a class="contact-big" href="tel:${cfg.phoneHref}">[[${cfg.phone}]]</a></div>
+    <div><h4>Телефон</h4><a class="contact-big" href="tel:${cfg.phoneHref}">${cfg.phone}</a></div>
     <div><h4>Почта</h4><a class="contact-big" href="mailto:${cfg.email}">[[${cfg.email}]]</a></div>
     <div><h4>Мессенджеры</h4><p>[[Telegram, WhatsApp, Max]]</p></div>
     <div><h4>Адрес</h4><p>[[${cfg.address}]]</p></div>

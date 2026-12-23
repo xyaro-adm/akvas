@@ -10,8 +10,8 @@ export default {
   brand: 'Aquaservice',
   company: 'Аквасервис',
   email: 'intservis@mail.ru', // TODO подтвердить: данные из сертификата 2020 года
-  phone: '+7 (4742) 22-59-97', // TODO подтвердить
-  phoneHref: '+74742225997', // TODO подтвердить
+  phone: '+7 905 017-00-01', // Миша, 23.12: один номер для всего
+  phoneHref: '+79050170001',
   telegram: '', // TODO ник или ссылка, например https://t.me/aquaservice
   whatsapp: '', // TODO номер, например 79990000000
   address: '398059, Липецк, пл. Коммунальная, д. 9, оф. 506-2', // TODO подтвердить

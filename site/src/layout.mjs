@@ -205,7 +205,7 @@ export const leadForm = ({ tone = 'tile', trustPhone = true, lbl = 'Заявка
       ${label(lbl)}
       <h2>${title}</h2>
       <p class="lead">${lead}</p>
-      <a class="contact-big" href="tel:${cfg.phoneHref}" data-goal="phone">[[${cfg.phone}]]</a>
+      <a class="contact-big" href="tel:${cfg.phoneHref}" data-goal="phone">${cfg.phone}</a>
       <a class="contact-line" href="mailto:${cfg.email}">[[${cfg.email}]]</a>
       <p class="muted">Удобнее в мессенджере?</p>
       <div class="messengers">${cfg.telegram ? `<a class="btn btn--s btn--ghost" href="${cfg.telegram}" target="_blank" rel="noopener" data-goal="tg">Telegram</a>` : badge('[[Telegram]]', 'line')}${cfg.whatsapp ? `<a class="btn btn--s btn--ghost" href="https://wa.me/${cfg.whatsapp}" target="_blank" rel="noopener" data-goal="wa">WhatsApp</a>` : badge('[[WhatsApp]]', 'line')}${badge('[[Max]]', 'line')}</div>
@@ -236,7 +236,7 @@ ${cfg.preview ? '<div class="preview-bar">Черновик сайта. <b>Жёл
     <button class="burger" aria-label="Меню" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
     <nav class="nav" id="nav">
       ${NAV.map(([h, t]) => `<a href="${u(h)}"${path === h ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
-      <a class="phone-link" href="tel:${cfg.phoneHref}">[[${cfg.phone}]]</a>
+      <a class="phone-link" href="tel:${cfg.phoneHref}">${cfg.phone}</a>
       <a class="btn btn--s" href="${hasForm ? '#zayavka' : u('/kontakty') + '#zayavka'}">Запросить цену</a>
     </nav>
   </div>
@@ -261,7 +261,7 @@ const footer = (hasForm) => `
     </div>
     <div class="footer-contacts">
       <h4>Связаться</h4>
-      <a class="contact-big" href="tel:${cfg.phoneHref}">[[${cfg.phone}]]</a>
+      <a class="contact-big" href="tel:${cfg.phoneHref}">${cfg.phone}</a>
       <a href="mailto:${cfg.email}">[[${cfg.email}]]</a>
       <span class="muted">[[${cfg.address}]]</span><br>
       <a class="btn" href="${hasForm ? '#zayavka' : u('/kontakty') + '#zayavka'}">Запросить цену</a>
@@ -296,7 +296,7 @@ const fab = (hasForm) => {
   <div class="fab-panel" id="fab-panel" role="dialog" aria-labelledby="fab-title" aria-hidden="true">
     <p class="fab-title" id="fab-title">Подберём версию под ваш объект</p>
     <a class="btn fab-cta" href="${hasForm ? '#zayavka' : u('/kontakty') + '#zayavka'}" data-fab-form>Оставить заявку ${arr(hasForm ? 'down' : 'right')}</a>
-    <a class="fab-phone" href="tel:${cfg.phoneHref}" data-goal="phone"><i>${FAB_ICO.phone}</i><span><small>Позвонить</small>[[${cfg.phone}]]</span></a>
+    <a class="fab-phone" href="tel:${cfg.phoneHref}" data-goal="phone"><i>${FAB_ICO.phone}</i><span><small>Позвонить</small>${cfg.phone}</span></a>
     <p class="fab-sub">Или напишите в мессенджер</p>
     <div class="fab-chips">${chip('Telegram', cfg.telegram)}${chip('WhatsApp', cfg.whatsapp ? `https://wa.me/${cfg.whatsapp}` : '')}${chip('Max', '')}</div>
   </div>
