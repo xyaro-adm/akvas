@@ -298,6 +298,19 @@ def c02_volna():
 
 
 # ---------------------------------------------------------------- 03 Бассейнщики
+# волна у адреса: по одной целой волне знака на каждую сторону (без стыков мотива, концы на средней линии),
+# шаг ~100 мм на волну, близко к полосам отражения (80 мм). Линия 1 мм, размах ~3,2 мм: ниже x-высоты адреса (5,6 мм)
+SITE_WAVE = dict(amp=0.8)
+
+
+def site_waves(W, ry, x_in, x_out, rt):
+    """Две волнистые линии по бокам адреса, зеркально относительно центра: от адреса до края слова."""
+    line = LineString(kit.wave_points(x_in, x_out, ry, amp_scale=SITE_WAVE['amp'], n_rep=1, n=120))
+    right = line.buffer(rt / 2, cap_style=2, join_style=1)
+    left = affinity.scale(right, xfact=-1, yfact=1, origin=(W / 2, ry))
+    return unary_union([left, right])
+
+
 def c03_basseynshchiki():
     W = 300
     word = 'БАССЕЙНЩИКИ'
@@ -306,7 +319,7 @@ def c03_basseynshchiki():
     size = 296 / w1 * 10
     cap = size * 0.7275
     a = Art(W, 0)
-    # верхняя строка: адрес сайта между двумя линейками на всю ширину слова. Строчные, x-высота ~5,6 мм:
+    # верхняя строка: адрес сайта между двумя волнами на всю ширину слова. Строчные, x-высота ~5,6 мм:
     # читается с 1,5–2 м; ширина строки как у прежней шапки AQUA SERVICE, баланс над словом тот же
     ts, tw, ttr = 10.3, 600, 0.03
     tg, _ = kit.text_poly(SITE, x=0, y=0, size=ts, weight=tw, tracking=ttr)
@@ -321,8 +334,8 @@ def c03_basseynshchiki():
     tx0, _, tx1, _ = tg.bounds
     a.geom('p', tg)
     xh = ts * X_HEIGHT
-    ry, rt, rg = ty - xh / 2, 1.0, 6.0               # линейка по середине строчных
-    a.geom('p', unary_union([box(wx0 + 1.0, ry - rt / 2, tx0 - rg, ry + rt / 2), box(tx1 + rg, ry - rt / 2, wx1 - 1.0, ry + rt / 2)]))
+    ry, rt, rg = ty - xh / 2, 1.0, 6.0               # линия по середине строчных
+    a.geom('p', site_waves(W, ry, tx1 + rg, wx1 - 1.0, rt))
     # отражение в воде: зеркально, чуть сжато, нарезано волнами логотипа и тает книзу
     gap0 = 2.4
     refl = affinity.scale(g, xfact=1, yfact=-0.85, origin=(0, base))

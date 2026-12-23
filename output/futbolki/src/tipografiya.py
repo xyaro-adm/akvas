@@ -24,9 +24,9 @@ BACK_BELOW_COLLAR = build.META['03']['top'] * 10   # верх принта ни�
 # CMYK: sRGB → ISO Coated v2 (ECI, FOGRA39), относительный колориметрический + компенсация чёрной точки.
 # Pantone: ближайший Pantone Coated по CIEDE2000 (sRGB-значения из открытой таблицы pantone-table).
 COLORS = [
-    ('Тёмно-синий (фирменный)', kit.NAVY, 'белая: логотип, слово, адрес, линейки', '100 / 91 / 1 / 5', '287 C'),
+    ('Тёмно-синий (фирменный)', kit.NAVY, 'белая: всё, кроме отражения', '100 / 91 / 1 / 5', '287 C'),
     ('Ярко-синий', kit.ACCENT, 'белая: отражение под словом', '82 / 67 / 0 / 0', '2726 C'),
-    ('Белый', kit.WHITE, 'чёрная: логотип, слово, адрес, линейки', '—', 'белая кроющая краска'),
+    ('Белый', kit.WHITE, 'чёрная: всё, кроме отражения', '—', 'белая кроющая краска'),
     ('Светло-голубой', kit.LIGHT, 'чёрная: отражение под словом', '38 / 17 / 4 / 0', '658 C'),
 ]
 
@@ -176,7 +176,7 @@ li { margin-bottom: 1mm; }
 .flats { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; background: #F4F5F7; border-radius: 2mm; padding: 3mm 3mm 1mm; }
 .flat { width: 100%; display: block; font-family: 'Inter Tight', sans-serif; }
 .note { font-size: 7.8pt; color: #4F5A68; margin-top: 1.5mm; }
-.mono { font-variant-numeric: tabular-nums; }
+.mono { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .foot { position: absolute; bottom: 7mm; left: 13mm; right: 13mm; font-size: 7.5pt; color: #8A94A3; display: flex; justify-content: space-between; }
 '''
 
