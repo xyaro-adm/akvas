@@ -6,6 +6,8 @@ const ROOT = path.resolve(__dirname, '../../../..');
 const OUT = path.resolve(__dirname, '../stend');
 const DIRS = { d1: 'd1-chertezh', d2: 'd2-krupno' };
 const PAIRS = (process.env.PAIRS || '1a-2a,1b-2a,1c-2b').split(',').map((s) => s.split('-'));
+// второй круг: PAIRS=1b-2i LAY=mid — стойка с контроллером между ролл-апами, стрелка 2-I смотрит на неё
+const LAY = process.env.LAY || 'side';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json' };
 const srv = http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
@@ -22,9 +24,9 @@ srv.listen(0, async () => {
       const rel = (v) => `/output/bannery-vystavka/koncepcii-2/${DIRS[d]}/${d}-${v}.png`;
       const p = await b.newPage({ viewport: { width: 2400, height: 1350 } });
       p.on('pageerror', (e) => console.log('  err', e.message));
-      await p.goto(`http://localhost:${port}/output/bannery-vystavka/koncepcii-2/src/stend.html?l=${rel(r2)}&r=${rel(r1)}&cam=a`);
+      await p.goto(`http://localhost:${port}/output/bannery-vystavka/koncepcii-2/src/stend.html?l=${rel(r2)}&r=${rel(r1)}&cam=a&lay=${LAY}`);
       await p.waitForFunction('window.__done === true', null, { timeout: 240000 });
-      const file = path.join(OUT, `${d}-${r1}-${r2}.png`);
+      const file = path.join(OUT, `${d}-${r1}-${r2}${LAY === 'mid' ? '' : ''}.png`);
       await p.screenshot({ path: file });
       await p.close();
       console.log('ok', path.relative(ROOT, file));

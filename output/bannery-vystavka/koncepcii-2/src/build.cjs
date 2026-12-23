@@ -1,14 +1,18 @@
 // Ролл-апы PoolM 2027, «концепции-2»: два направления × шесть текстовых вариантов.
 // node build.cjs [d1|d2] [1a 1b 1c 2a 2b 2c]  → src/html/<напр>-<вар>.html (исходник для печатного PDF)
 //                                              и ../<папка напр>/<напр>-<вар>.png (видимое поле 850×2000, 3 px/мм)
-// node build.cjs sheet                         → листы-сравнения ../<папка>/list-sravnenie.png
+// node build.cjs sheet                         → листы-сравнения первого круга ../<папка>/list-sravnenie.png
+// node build.cjs sheet2 [d1|d2]                → лист второго круга ../<папка>/list-sravnenie-2.png (1Б + 2-I…2-IV)
+// без списка вариантов собирается второй круг: 1b 2i 2ii 2iii 2iv
 // node build.cjs pdf [d1|d2] [вар]             → черновые PDF 850×2160 мм из тех же HTML (проверка, не для печати)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../../../..');
 const SRC = __dirname, OUT = path.resolve(__dirname, '..');
 const DIRS = { d1: require('./d1.cjs'), d2: require('./d2.cjs') };
-const VARS = ['1a', '1b', '1c', '2a', '2b', '2c'];
+const VARS = ['1a', '1b', '1c', '2a', '2b', '2c', '2i', '2ii', '2iii', '2iv'];
+// второй круг (23.12): 1Б после критика и четыре новых ролл-апа 2; старые 1А, 1В, 2А–2В не пересобираем
+const ROUND2 = ['1b', '2i', '2ii', '2iii', '2iv'];
 const PXMM = 3; // плотность PNG для экрана
 const MM = 96 / 25.4;
 
@@ -24,7 +28,7 @@ function page(D, v) {
   const body = D.variants[v]();
   return `<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <title>${D.name} · ролл-ап ${v.toUpperCase()}</title>
-<!-- ${D.name}. Ролл-ап ${v[0]} (${v[0] === '1' ? 'контроллер' : 'строительство и монтаж'}), вариант текста ${v.toUpperCase()} из output/bannery-vystavka/teksty.md.
+<!-- ${D.name}. Ролл-ап ${v[0]} (${v[0] === '1' ? 'контроллер' : v.length > 2 ? 'доказательство для контроллера, teksty.md раздел 0' : 'строительство и монтаж'}), вариант текста ${v.toUpperCase()} из output/bannery-vystavka/teksty.md.
      Печатный файл 850 × 2160 мм: 10 мм под планкой, 2000 мм видимого поля, 150 мм в кассете. Собран src/build.cjs. -->
 <link rel="stylesheet" href="/output/bannery-vystavka/koncepcii-2/src/common.css">
 <link rel="stylesheet" href="/output/bannery-vystavka/koncepcii-2/src/${D.css}">
@@ -58,13 +62,14 @@ async function buildDir(b, d, list) {
   }
 }
 
-async function sheet(b, d) {
+async function sheet(b, d, round2 = false) {
   const D = DIRS[d];
+  const LIST = round2 ? ROUND2 : VARS.slice(0, 6);
   const dir = `/output/bannery-vystavka/koncepcii-2/${D.folder}/`;
-  const names = { '1a': 'Ролл-ап 1 · 1А', '1b': 'Ролл-ап 1 · 1Б', '1c': 'Ролл-ап 1 · 1В', '2a': 'Ролл-ап 2 · 2А', '2b': 'Ролл-ап 2 · 2Б', '2c': 'Ролл-ап 2 · 2В' };
-  const heads = { '1a': 'Контроллер, который сам управляет бассейном', '1b': 'Устройте аварию', '1c': 'Весь бассейн в одном контроллере', '2a': 'Мы бассейнщики', '2b': '20 лет строим бассейны', '2c': 'Строим бассейны и присматриваем за ними' };
+  const names = { '1a': 'Ролл-ап 1 · 1А', '1b': 'Ролл-ап 1 · 1Б', '1c': 'Ролл-ап 1 · 1В', '2a': 'Ролл-ап 2 · 2А', '2b': 'Ролл-ап 2 · 2Б', '2c': 'Ролл-ап 2 · 2В', '2i': 'Ролл-ап 2 · 2-I', '2ii': 'Ролл-ап 2 · 2-II', '2iii': 'Ролл-ап 2 · 2-III', '2iv': 'Ролл-ап 2 · 2-IV' };
+  const heads = { '1a': 'Контроллер, который сам управляет бассейном', '1b': 'Устройте аварию', '1c': 'Весь бассейн в одном контроллере', '2a': 'Мы бассейнщики', '2b': '20 лет строим бассейны', '2c': 'Строим бассейны и присматриваем за ними', '2i': 'За этим контроллером — 20 лет стройки', '2ii': 'Наш контроллер управляет нашими бассейнами', '2iii': 'Кто сделал этот контроллер? Те, кто 20 лет строит бассейны', '2iv': 'Строим бассейны. Голову делаем сами' };
   const H = 1500, W = Math.round(H * 850 / 2000);
-  const cells = VARS.map((v) => `<figure><img src="${dir}${d}-${v}.png?${Date.now()}" style="width:${W}px;height:${H}px"><figcaption><b>${names[v]}</b>${heads[v]}<i>${D.notes[v] || ''}</i></figcaption></figure>`).join('');
+  const cells = LIST.map((v) => `<figure><img src="${dir}${d}-${v}.png?${Date.now()}" style="width:${W}px;height:${H}px"><figcaption><b>${names[v]}</b>${heads[v]}<i>${((round2 && D.notes2) || D.notes)[v] || ''}</i></figcaption></figure>`).join('');
   const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="/output/bannery-vystavka/koncepcii-2/src/common.css">
 <style>body{width:auto;height:auto;background:#E9ECF2;padding:70px 70px 60px;font-family:'Inter Tight'}
 h1{margin:0 0 6px;font-size:54px;letter-spacing:-.03em;color:#0C1424;font-weight:680}
@@ -80,16 +85,16 @@ figcaption i{display:block;font-style:normal;color:#4F5A68;font-size:18px;margin
 .ruler span{position:absolute;left:6px;font-size:16px;color:#4F5A68;transform:translateY(-50%)}
 .ruler span:before{content:'';position:absolute;left:-8px;top:50%;width:10px;border-top:2px solid #4F5A68}
 </style></head><body>
-<h1>${D.title}</h1><p class="l">${D.idea}</p>
-<div class="row"><div class="ruler">${[2.0, 1.7, 1.4, 1.3, 1.0, 0.6].map((m) => `<span style="top:${((2.1 - m) / 2.0) * H}px">${m.toFixed(1).replace('.', ',')} м</span>`).join('')}</div>${cells}</div>
-<div class="sc">Все шесть в одном масштабе, видимое поле 850 × 2000 мм. Слева высота от пола при кассете 100 мм: главное на 1,4–1,7 м, QR на 1,0–1,3 м, ниже 0,6 м только картинка и фон.</div>
+<h1>${round2 ? D.title2 : D.title}</h1><p class="l">${round2 ? D.idea2 : D.idea}</p>
+<div class="row"><div class="ruler">${(round2 ? [2.0, 1.7, 1.4, 1.3, 1.0, 0.9] : [2.0, 1.7, 1.4, 1.3, 1.0, 0.6]).map((m) => `<span style="top:${((2.1 - m) / 2.0) * H}px">${m.toFixed(1).replace('.', ',')} м</span>`).join('')}</div>${cells}</div>
+<div class="sc">${round2 ? 'Все пять в одном масштабе, видимое поле 850 × 2000 мм. Слева высота от пола при кассете 100 мм: главное на 1,4–1,9 м; призыв, QR и контакт на 1,0–1,3 м; подписи к фото не ниже 0,9 м, ниже только фото, рисунок и фон.' : 'Все шесть в одном масштабе, видимое поле 850 × 2000 мм. Слева высота от пола при кассете 100 мм: главное на 1,4–1,7 м, QR на 1,0–1,3 м, ниже 0,6 м только картинка и фон.'}</div>
 </body></html>`;
-  const f = path.join(SRC, 'html', `${d}-sheet.html`);
+  const f = path.join(SRC, 'html', `${d}-sheet${round2 ? '-2' : ''}.html`);
   fs.writeFileSync(f, html);
-  const p = await b.newPage({ viewport: { width: 70 * 2 + 24 + 6 * W + 6 * 44 - 20, height: 400 }, deviceScaleFactor: 1 });
-  await p.goto(`http://localhost:${srv.address().port}/output/bannery-vystavka/koncepcii-2/src/html/${d}-sheet.html`, { waitUntil: 'networkidle' });
+  const p = await b.newPage({ viewport: { width: 70 * 2 + 24 + LIST.length * W + LIST.length * 44 - 20, height: 400 }, deviceScaleFactor: 1 });
+  await p.goto(`http://localhost:${srv.address().port}/output/bannery-vystavka/koncepcii-2/src/html/${d}-sheet${round2 ? '-2' : ''}.html`, { waitUntil: 'networkidle' });
   await p.evaluate(() => document.fonts.ready);
-  await p.screenshot({ path: path.join(OUT, D.folder, 'list-sravnenie.png'), fullPage: true });
+  await p.screenshot({ path: path.join(OUT, D.folder, round2 ? 'list-sravnenie-2.png' : 'list-sravnenie.png'), fullPage: true });
   await p.close();
   console.log('ok sheet', d);
 }
@@ -109,14 +114,14 @@ srv.listen(0, async () => {
   const args = process.argv.slice(2);
   const b = await chromium.launch();
   try {
-    if (args[0] === 'sheet') {
-      for (const d of (args.length > 1 ? args.slice(1) : Object.keys(DIRS))) await sheet(b, d);
+    if (args[0] === 'sheet' || args[0] === 'sheet2') {
+      for (const d of (args.length > 1 ? args.slice(1) : Object.keys(DIRS))) await sheet(b, d, args[0] === 'sheet2');
     } else if (args[0] === 'pdf') {
       const ds = args.filter((a) => DIRS[a]), vs = args.filter((a) => VARS.includes(a));
-      for (const d of ds.length ? ds : Object.keys(DIRS)) await pdf(b, d, vs.length ? vs : VARS);
+      for (const d of ds.length ? ds : Object.keys(DIRS)) await pdf(b, d, vs.length ? vs : ROUND2);
     } else {
       const ds = args.filter((a) => DIRS[a]), vs = args.filter((a) => VARS.includes(a));
-      for (const d of ds.length ? ds : Object.keys(DIRS)) await buildDir(b, d, vs.length ? vs : VARS);
+      for (const d of ds.length ? ds : Object.keys(DIRS)) await buildDir(b, d, vs.length ? vs : ROUND2);
     }
   } finally { await b.close(); srv.close(); }
 });

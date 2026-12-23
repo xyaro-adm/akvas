@@ -56,7 +56,7 @@ async function rollup(url, x, ry = 0) {
 }
 
 // стойка с живым контроллером
-const counterX = +(q.get('tx') || 112);
+const counterX = +(q.get('tx') || ((q.get('lay') || 'side') === 'mid' ? 0 : 112));
 box(100, 100, 50, std('#ffffff', 0.55), counterX, 50, 5);
 box(100.6, 2.4, 50.6, std('#ffffff', 0.4), counterX, 101.2, 5);
 box(101, 10, 51, std('#102A83', 0.6), counterX, 5, 5);
@@ -69,32 +69,47 @@ block.position.set(counterX, 102.4 + 30, -4.6);
 block.rotation.set(0, 0, 0);
 scene.add(block);
 
-// силуэт человека 175 см
+// силуэт человека 175 см для масштаба: контур по пропорциям (голова 1/7,5 роста), сглажен сплайном, руки отделены от корпуса
 function person(x, z, ry = 0) {
-  const c = document.createElement('canvas'); c.width = 400; c.height = 1400; const g = c.getContext('2d');
-  g.scale(8, 8); g.translate(25, 175); g.scale(1, -1); // единицы — см, начало у пола по центру
-  g.fillStyle = '#7f8999';
-  g.beginPath(); g.ellipse(0, 163, 8.2, 11, 0, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.roundRect(-5.5, 143, 11, 10, 3); g.fill();
+  // правая половина контура снизу вверх не идёт: обход сверху вниз, см от центра стоп; левая — зеркально
+  const R = [[5, 152], [13, 149], [19.5, 146.5], [22.6, 141], [23.4, 131], [23.9, 118], [23.3, 104], [22.2, 88], [22.4, 80], [21.4, 74.5], [19.6, 73.2],
+    [18.2, 75.5], [18.0, 84], [18.4, 100], [18.3, 112], [17.4, 124], [16.3, 128.5], [15.6, 118], [15.0, 106], [16.2, 98], [17.6, 90], [17.0, 74],
+    [15.0, 58], [13.4, 49], [12.8, 38], [11.8, 22], [9.6, 9], [11.8, 4.2], [12.8, 1.4], [11.6, 0], [3.4, 0], [3.6, 6], [4.4, 18], [4.9, 34], [4.4, 49],
+    [3.4, 64], [2.2, 78], [0, 84.5]];
+  const pts = [...R, ...R.slice(0, -1).reverse().map(([px, py]) => [-px, py])];
+  const S = 8, W = 60 * S, H = 178 * S;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const X = (v) => (v + 30) * S, Y = (v) => (177 - v) * S;
+  const grd = g.createLinearGradient(0, 0, W, 0); grd.addColorStop(0, '#6b7487'); grd.addColorStop(0.55, '#8790a2'); grd.addColorStop(1, '#727c8f');
+  g.fillStyle = grd;
+  // замкнутый Catmull-Rom
   g.beginPath();
-  g.moveTo(-21, 142); g.quadraticCurveTo(-22, 147, -14, 148); g.lineTo(14, 148); g.quadraticCurveTo(22, 147, 21, 142);
-  g.lineTo(23.5, 112); g.lineTo(22.5, 82); g.quadraticCurveTo(20, 78, 18, 82); g.lineTo(17.5, 108); g.lineTo(16, 118);
-  g.lineTo(15.5, 96); g.lineTo(13.5, 52); g.lineTo(12.5, 6); g.quadraticCurveTo(15, 1, 11, 0); g.lineTo(3.5, 0); g.lineTo(3.2, 6);
-  g.lineTo(1.2, 86); g.lineTo(-1.2, 86); g.lineTo(-3.2, 6); g.lineTo(-3.5, 0); g.lineTo(-11, 0); g.quadraticCurveTo(-15, 1, -12.5, 6);
-  g.lineTo(-13.5, 52); g.lineTo(-15.5, 96); g.lineTo(-16, 118); g.lineTo(-17.5, 108); g.lineTo(-18, 82); g.quadraticCurveTo(-20, 78, -22.5, 82);
-  g.lineTo(-23.5, 112); g.closePath(); g.fill();
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(50, 175), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, opacity: 0.92 }));
-  m.position.set(x, 87.5, z); m.rotation.y = ry; scene.add(m);
-  blob(x, z, 70, 34, 0.8);
+  const n = pts.length;
+  g.moveTo(X(pts[0][0]), Y(pts[0][1]));
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    const t = 0.5 / 3;
+    g.bezierCurveTo(X(p1[0] + (p2[0] - p0[0]) * t), Y(p1[1] + (p2[1] - p0[1]) * t), X(p2[0] - (p3[0] - p1[0]) * t), Y(p2[1] - (p3[1] - p1[1]) * t), X(p2[0]), Y(p2[1]));
+  }
+  g.closePath(); g.fill();
+  // голова и шея
+  g.beginPath(); g.ellipse(X(0), Y(163.5), 8.1 * S, 10.8 * S, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.moveTo(X(-5), Y(155)); g.lineTo(X(5), Y(155)); g.lineTo(X(5.6), Y(149)); g.lineTo(X(-5.6), Y(149)); g.closePath(); g.fill();
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(60, 178), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, opacity: 0.95, depthWrite: false }));
+  m.position.set(x, 89, z); m.rotation.y = ry; scene.add(m);
+  blob(x, z + 2, 64, 30, 0.75);
 }
 
-await rollup(q.get('l'), -110);
-await rollup(q.get('r'), -10);
-person(+(q.get('px') || -205), +(q.get('pz') || 45), 0.1);
+// раскладка: lay=side — ролл-апы рядом, стойка справа; lay=mid — стойка с контроллером между ролл-апами
+const lay = q.get('lay') || 'side';
+const LX = lay === 'mid' ? -142 : -110, RX = lay === 'mid' ? 142 : -10;
+await rollup(q.get('l'), LX);
+await rollup(q.get('r'), RX);
+person(+(q.get('px') || (lay === 'mid' ? 252 : -205)), +(q.get('pz') || 45), 0);
 
 const cam = q.get('cam') || 'a';
-if (cam === 'a') { camera.position.set(-25, 140, 650); camera.lookAt(-25, 108, 0); }
+if (cam === 'a') { const cx = (q.get('lay') || 'side') === 'mid' ? 22 : -25; camera.position.set(cx, 140, 650); camera.lookAt(cx, 108, 0); }
 else { camera.position.set(260, 155, 520); camera.lookAt(-20, 108, 0); }
 renderer.render(scene, camera);
 window.__done = true;

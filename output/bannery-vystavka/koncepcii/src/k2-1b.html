@@ -11,11 +11,12 @@
   .label { left: 60mm; width: 730mm; top: 196mm; height: auto; display:block; text-align:center; color: var(--on-deep-2); font-size: 32mm; line-height:1.1; }
   .head { top: 252mm; text-align:center; color:#fff; }
   .sub { top: 502mm; text-align:center; color: rgba(255,255,255,.84); }
-  .cta { top: 600mm; justify-content:center; gap: 26mm; }
+  /* второй круг: призыв, QR и контакты на 1,03–1,21 м от пола (y 893–1072 мм) */
+  .cta { top: 893mm; justify-content:center; gap: 26mm; }
   .cta-t { flex: none; color:#fff; font-size: 37mm; }
   .contact-in { color: var(--on-deep-2); font-weight: 520; }
   .qr { order: -1; }
-  .qrc { position:absolute; top: 758mm; left: 0; width: 850mm; text-align:center; font-size: 16mm; color: var(--on-deep-2); }
+  .qrc { position:absolute; top: 1051mm; left: 0; width: 850mm; text-align:center; font-size: 16mm; color: var(--on-deep-2); }
   .nt { background:#fff; box-shadow: 0 30mm 50mm -24mm rgba(0,0,0,.55); padding: 0 22mm 0 14mm; }
   .nt-ic { background: var(--brand); position: relative; }
   .nt-ic::after { content:''; position:absolute; right:-3mm; top:-3mm; width:13mm; height:13mm; border-radius:50%; background: var(--signal); box-shadow: 0 0 0 2.4mm #fff; }
@@ -26,8 +27,19 @@
   .ph2 .fade { position:absolute; inset:0; background: linear-gradient(180deg, rgba(10,28,87,.92) 0%, rgba(10,28,87,.55) 34%, rgba(10,28,87,0) 56%); }
   .pi { color:#fff; } .cap { color: var(--on-deep-2); }
   .num.n4 { color: rgba(169,194,224,.5); } .num.n1 { color: #fff; } .numarr { color: var(--water-400); }
+  .head .q { font-weight: 360; color: var(--on-deep-2); letter-spacing: -.04em; }
+  .harr { display:inline-block; width:.62em; height:.62em; margin-left:.12em; vertical-align:-.04em; color: var(--water-400); }
+  .ntstack { position:absolute; left:115mm; top:600mm; width:620mm; display:flex; flex-direction:column; gap:10mm; }
+  .ntstack .nt { height:62mm; border-radius:18mm; padding: 0 24mm 0 11mm; gap: 14mm; }
+  .ntstack .nt-ic { width:42mm; height:42mm; border-radius:11mm; } .ntstack .nt-ic img { width:30mm; }
+  .ntstack .nt-t { font-size: 29mm; } .ntstack .nt-t .arr { margin: 0 .24em 0 .3em; }
+  .lite img { filter: brightness(1.07) saturate(1.06); }
+  .sh2::after { content:''; position:absolute; inset:0; background: linear-gradient(0deg, rgba(8,26,79,.72) 0%, rgba(8,26,79,.3) 24%, rgba(8,26,79,0) 42%); }
+  .sh2 .pc { bottom: 14mm; left: 16mm; right: 16mm; font-size: 16.5mm; }
+  .tile::after { content:''; position:absolute; inset:0; background: linear-gradient(0deg, rgba(8,26,79,.55) 0%, rgba(8,26,79,0) 30%); }
+  .pts .pi { font-size: 24mm; line-height: 1.1; }
   .big b, .big small { color:#fff; }
-  </style></head><body><div class="page k2"><div class="bg"></div><div class="caus"></div><div class="vis"><div class="glow2" style="left:110mm;top:780mm;width:630mm;height:660mm"></div><img class="box" src="assets/box-pro-cl-front.png" style="left:170mm;top:800mm;width:510mm;" alt=""><div class="nt imp" style="position:absolute;left:24mm;top:800mm"><div class="nt-ic"><img src="../../../../site/src/assets/img/logo-white.svg" alt=""></div><div class="nt-t"><b>Сухой ход</b><br><svg class="arr" viewBox="0 0 26 16" aria-hidden="true"><path d="M1.5 8h21M16 1.8 22.5 8 16 14.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>насос остановлен</div></div><div class="nt imp" style="position:absolute;left:470mm;top:852mm"><div class="nt-ic"><img src="../../../../site/src/assets/img/logo-white.svg" alt=""></div><div class="nt-t"><b>Вода на полу</b><br><svg class="arr" viewBox="0 0 26 16" aria-hidden="true"><path d="M1.5 8h21M16 1.8 22.5 8 16 14.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>включён дренаж</div></div><div class="nt imp" style="position:absolute;left:24mm;top:1076mm"><div class="nt-ic"><img src="../../../../site/src/assets/img/logo-white.svg" alt=""></div><div class="nt-t"><b>Долив затянулся</b><br><svg class="arr" viewBox="0 0 26 16" aria-hidden="true"><path d="M1.5 8h21M16 1.8 22.5 8 16 14.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>авария</div></div><div class="nt imp" style="position:absolute;left:470mm;top:1112mm"><div class="nt-ic"><img src="../../../../site/src/assets/img/logo-white.svg" alt=""></div><div class="nt-t"><b>Пропала связь</b><br><svg class="arr" viewBox="0 0 26 16" aria-hidden="true"><path d="M1.5 8h21M16 1.8 22.5 8 16 14.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>работает дальше</div></div><img class="logo" src="../../../../site/src/assets/img/logo-white.svg" alt="AQUA SERVICE">
+  </style></head><body><div class="page k2"><div class="bg"></div><div class="caus"></div><div class="vis"><div class="ntstack"><div class="nt imp"><div class="nt-ic"><img src="../../../../site/src/assets/img/logo-white.svg" alt=""></div><div class="nt-t"><b>Сухой ход</b><svg class="arr" viewBox="0 0 26 16" aria-hidden="true"><path d="M1.5 8h21M16 1.8 22.5 8 16 14.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>насос остановлен</div></div><div class="nt imp"><div class="nt-ic"><img src="../../../../site/src/assets/img/logo-white.svg" alt=""></div><div class="nt-t"><b>Вода на полу</b><svg class="arr" viewBox="0 0 26 16" aria-hidden="true"><path d="M1.5 8h21M16 1.8 22.5 8 16 14.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>включён дренаж</div></div><div class="nt imp"><div class="nt-ic"><img src="../../../../site/src/assets/img/logo-white.svg" alt=""></div><div class="nt-t"><b>Долив затянулся</b><svg class="arr" viewBox="0 0 26 16" aria-hidden="true"><path d="M1.5 8h21M16 1.8 22.5 8 16 14.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>авария</div></div><div class="nt imp"><div class="nt-ic"><img src="../../../../site/src/assets/img/logo-white.svg" alt=""></div><div class="nt-t"><b>Пропала связь</b><svg class="arr" viewBox="0 0 26 16" aria-hidden="true"><path d="M1.5 8h21M16 1.8 22.5 8 16 14.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>работает дальше</div></div></div><div class="glow2" style="left:20mm;top:1110mm;width:810mm;height:860mm"></div><img class="box" src="assets/box-pro-cl-front.png" style="left:95mm;top:1128mm;width:660mm;" alt=""><img class="logo" src="../../../../site/src/assets/img/logo-white.svg" alt="AQUA SERVICE">
   <div class="label">Контроллер для бассейна Aquaservice</div>
   <h1 class="head" style="font-size:120mm">Устройте<br>аварию</h1>
   <p class="sub">Перед вами живой контроллер.<br>Задайте условия сами</p>

@@ -1,6 +1,7 @@
 <!doctype html><html><head><meta charset="utf-8">
 <!-- Стенд PoolM: два ролл-апа 850 × 2000 мм и стол с живым контроллером. Единицы — сантиметры.
-     Открывается через render_stend.cjs (статический сервер над корнем проекта): ?r2=<png ролл-апа 2>&r1=<png ролл-апа 1> -->
+     Открывается через render_stend.cjs (статический сервер над корнем проекта): ?r2=<png ролл-апа 2>&r1=<png ролл-апа 1>
+     layout=mid — стол с контроллером между ролл-апами (второй круг K2), иначе стол справа от ролл-апа 1 -->
 <style>
 @font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-cyrillic-wght-normal.woff2);unicode-range:U+0400-045F}
 @font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-latin-wght-normal.woff2);unicode-range:U+0000-00FF}
@@ -62,11 +63,12 @@ async function rollup(url, x, z, ry) {
   g.position.set(x, 0.8, z); g.rotation.y = ry; scene.add(g);
   return g;
 }
-await rollup(q.get('r2'), -128, -55, 0.06);
-await rollup(q.get('r1'), -30, -55, 0.0);
+const MIDL = q.get('layout') === 'mid';
+await rollup(q.get('r2'), MIDL ? -122 : -128, -55, MIDL ? 0.1 : 0.06);
+await rollup(q.get('r1'), MIDL ? 122 : -30, -55, MIDL ? -0.1 : 0.0);
 
 // стол для показа: белая стойка, на ней наклонная панель с живым контроллером PRO Cl
-const TX = 72, TZ = -20, TH = 96;
+const TX = MIDL ? 0 : 72, TZ = -20, TH = 96;
 add(new RoundedBoxGeometry(100, TH, 56, 4, 1.5), mat('#F5F6F8', { roughness: 0.55 }), TX, TH / 2 + 0.8, TZ);
 add(new THREE.BoxGeometry(100.4, 7, 56.4), mat('#102A83', { roughness: 0.5 }), TX, TH - 6, TZ);
 add(new RoundedBoxGeometry(104, 3, 60, 3, 1.2), mat('#E9ECF1', { roughness: 0.35 }), TX, TH + 2.3, TZ);
@@ -76,20 +78,38 @@ const block = await buildBlock({ variant: 'pro-cl', font: '"Inter Tight"', logoU
 block.userData.parts.door.visible = false;
 block.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
 block.position.set(0, 2, 1.2 + block.userData.D / 2); stand.add(block);
-stand.position.set(TX, TH + 3.8 + 30, TZ - 4); stand.rotation.set(-0.18, -0.22, 0, 'YXZ');
+stand.position.set(TX, TH + 3.8 + 30, TZ - 4); stand.rotation.set(-0.18, MIDL ? 0 : -0.22, 0, 'YXZ');
 for (const s of [-1, 1]) add(new THREE.BoxGeometry(2, 34, 2), alu, TX + s * 18, TH + 3.8 + 15, TZ - 12);
 scene.add(stand);
 
-// фигура для масштаба, 175 см: условный манекен серым
-const grey = mat('#A3AAB4', { roughness: 0.9 });
+// фигура для масштаба, 175 см: манекен с пропорциями взрослого (голова ~1/7,5 роста), светло-серый матовый
+const grey = new THREE.MeshStandardMaterial({ color: '#8F96A1', roughness: 0.6, metalness: 0 });
 const fig = new THREE.Group();
-const part = (geo, x, y, z, sx = 1, sz = 1) => { const m = new THREE.Mesh(geo, grey); m.position.set(x, y, z); m.scale.set(sx, 1, sz); m.castShadow = m.receiveShadow = true; fig.add(m); };
-for (const s of [-1, 1]) part(new THREE.CapsuleGeometry(6.5, 74, 6, 16), s * 9, 44, 0);
-part(new THREE.CapsuleGeometry(17, 44, 8, 24), 0, 118, 0, 1.05, 0.6);
-for (const s of [-1, 1]) part(new THREE.CapsuleGeometry(4.6, 56, 6, 12), s * 22, 112, 0);
-part(new THREE.CylinderGeometry(5, 5.5, 8, 16), 0, 152, 0);
-part(new THREE.SphereGeometry(10.5, 24, 16), 0, 165, 0, 0.9, 1);
-fig.position.set(+q.get('fx') || 140, 0.8, +q.get('fz') || -74); fig.rotation.y = -0.55; scene.add(fig);
+const put = (m) => { m.castShadow = m.receiveShadow = true; fig.add(m); return m; };
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+// конус-цилиндр между двумя точками с закруглёнными концами
+function limb(a, b, r1, r2) {
+  const d = b.clone().sub(a), len = d.length();
+  const m = put(new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, len, 20), grey));
+  m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(V3(0, 1, 0), d.normalize());
+  for (const [p, r] of [[a, r1], [b, r2]]) { const s = put(new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), grey)); s.position.copy(p); }
+}
+for (const s of [-1, 1]) {
+  limb(V3(s * 9.5, 90, 0), V3(s * 9, 49, 1), 8.4, 6.2);   // бедро
+  limb(V3(s * 9, 49, 1), V3(s * 8.5, 9, -1), 6, 4.1);     // голень
+  const foot = put(new THREE.Mesh(new RoundedBoxGeometry(9.5, 6.5, 25, 3, 3), grey)); foot.position.set(s * 8.5, 3.3, 5);
+  limb(V3(s * 19.5, 142, 0), V3(s * 21, 115, 2), 5, 4.1); // плечо
+  limb(V3(s * 21, 115, 2), V3(s * 14, 103, 24), 4, 3.1); // предплечье, руки к панели
+  const hand = put(new THREE.Mesh(new THREE.SphereGeometry(4, 16, 12), grey)); hand.position.set(s * 13, 101, 27.5); hand.scale.set(0.8, 1, 1.4);
+}
+// торс: профиль вращения от таза до плеч, сплюснут спереди назад
+const prof = [[0, 86], [14.8, 87], [16.6, 95], [15.2, 104], [13.6, 112], [14.8, 121], [17.4, 131], [18.6, 139], [17.2, 145], [9, 149.5], [0, 150]].map(([r, y]) => new THREE.Vector2(r, y));
+const torso = put(new THREE.Mesh(new THREE.LatheGeometry(prof, 40), grey)); torso.scale.set(1, 1, 0.62);
+limb(V3(0, 148, 0), V3(0, 156, 0.5), 5.4, 5);             // шея
+const headM = put(new THREE.Mesh(new THREE.SphereGeometry(10.4, 32, 24), grey)); headM.position.set(0, 166, 1); headM.scale.set(0.86, 1.12, 0.98);
+// второй круг: посетитель у стола, смотрит на живой контроллер
+const pos = MIDL ? [40, 24, 3.62] : [140, -74, -0.55];
+fig.position.set(pos[0], 0.8, pos[1]); fig.rotation.y = pos[2]; scene.add(fig);
 
 // свет: верхние споты стенда и общий заполняющий
 scene.add(new THREE.HemisphereLight('#ffffff', '#5b606a', 0.9));
@@ -97,11 +117,11 @@ const key = new THREE.DirectionalLight('#ffffff', 2.2); key.position.set(-160, 4
 key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -320, right: 320, top: 320, bottom: -60, near: 50, far: 1200 }); key.shadow.bias = -0.0004; key.shadow.radius = 5;
 scene.add(key);
 const front = new THREE.DirectionalLight('#ffffff', 0.7); front.position.set(120, 180, 400); scene.add(front);
-for (const x of [-128, -30, 72]) { const s = new THREE.SpotLight('#fff6ea', 60000, 520, 0.55, 0.6, 2); s.position.set(x, 300, 120); s.target.position.set(x, 120, -60); scene.add(s, s.target); }
+for (const x of (MIDL ? [-122, 0, 122] : [-128, -30, 72])) { const s = new THREE.SpotLight('#fff6ea', 60000, 520, 0.55, 0.6, 2); s.position.set(x, 300, 120); s.target.position.set(x, 120, -60); scene.add(s, s.target); }
 
 const cam = new THREE.PerspectiveCamera(+q.get('fov') || 38, canvas.clientWidth / canvas.clientHeight, 5, 3000);
-cam.position.set(+q.get('cx') || -70, +q.get('cy') || 152, +q.get('cz') || 330);
-cam.lookAt(+q.get('lx') || -14, +q.get('ly') || 114, -40);
+if (MIDL) { cam.position.set(-10, 152, 395); cam.lookAt(0, 110, -40); }
+else { cam.position.set(+q.get('cx') || -70, +q.get('cy') || 152, +q.get('cz') || 330); cam.lookAt(+q.get('lx') || -14, +q.get('ly') || 114, -40); }
 renderer.render(scene, cam);
 document.title = 'ready';
 </script></body></html>

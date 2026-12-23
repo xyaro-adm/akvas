@@ -1,5 +1,6 @@
 // Рендер стенда: пара ролл-апов (ролл-ап 2 слева, ролл-ап 1 справа) и стол с живым контроллером.
 // node render_stend.cjs [k1 k2 k3]  → ../<папка направления>/<k>-stend-<пара>.png
+// второй круг K2: PAIRS=1b+2i LAYOUT=mid node render_stend.cjs k2 (стол с контроллером между ролл-апами)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.resolve(__dirname, '../../../..');
@@ -23,7 +24,7 @@ srv.listen(0, async () => {
       const p = await b.newPage({ viewport: { width: 2400, height: 1600 } });
       p.on('console', (m) => { if (m.type() === 'error') console.log('  console:', m.text()); });
       p.on('pageerror', (e) => console.log('  error:', e.message));
-      await p.goto(`${base}/output/bannery-vystavka/koncepcii/src/stend.html?r1=${rel + f1}&r2=${rel + f2}`);
+      await p.goto(`${base}/output/bannery-vystavka/koncepcii/src/stend.html?r1=${rel + f1}&r2=${rel + f2}${process.env.LAYOUT ? '&layout=' + process.env.LAYOUT : ''}`);
       await p.waitForFunction(() => document.title === 'ready', null, { timeout: 280000 });
       const out = path.join(root, rel, `${k}-stend-${r2}-${r1}.png`);
       await p.screenshot({ path: out });

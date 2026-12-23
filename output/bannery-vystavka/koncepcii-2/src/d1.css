@@ -69,3 +69,14 @@
 .d1 .view .ph { position: absolute; inset: 0; background-size: cover; background-position: center; border: 1.2mm solid var(--brand); }
 .d1 .view .tag { position: absolute; left: -1mm; top: -1mm; background: var(--brand); color: #fff; font-size: 15mm; font-weight: 700; letter-spacing: .1em; padding: 3mm 6mm 3.5mm; text-transform: uppercase; }
 .d1 .view figcaption { position: absolute; left: 0; right: 0; top: 100%; margin-top: 5mm; font-size: 16.5mm; line-height: 1.16; font-weight: 520; color: var(--ink); letter-spacing: -.005em; }
+
+/* ===== второй круг (23.12): контрастнее для 4 м — толще рамки фото, экспликация фото наверху ===== */
+.d1 .view.k .ph { border-width: 2.2mm; }
+.d1 .view.k .tag { font-size: 19mm; padding: 3mm 8mm 4mm; }
+/* экспликация: подписи к фото одним списком не ниже 0,9 м, на фото только буквы */
+.d1 .leg { position: absolute; left: 45mm; width: 760mm; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4mm; }
+.d1 .leg li { display: flex; align-items: flex-start; gap: 9mm; font-size: 16.5mm; line-height: 1.17; font-weight: 540; color: var(--ink); letter-spacing: -.005em; }
+.d1 .leg li b { flex: none; min-width: 22mm; height: 20mm; padding: 0 3mm; background: var(--brand); color: #fff; font-size: 13.5mm; font-weight: 700; display: grid; place-items: center; letter-spacing: .04em; }
+.d1 .pts.dash.k { gap: 11mm; }
+.d1 .pts.dash.k li { font-size: 27mm; font-weight: 560; }
+.d1 .pts.dash.k { padding-bottom: 2.5mm; }

@@ -14,6 +14,11 @@ const SRC = __dirname, OUT = path.resolve(__dirname, '..');
 const FOTO = '../../foto/';
 const CAP_BAZA = 'Общий платный бассейн на базе отдыха. Построили, смонтировали оборудование и Aquaservice';
 const CAP_SPORT = 'Муниципальный бассейн. Большая ванна 25×16 м, 650 м³. Строили мы, управляет Aquaservice PRO';
+// подписи второго круга (teksty.md, раздел 0): фото — доказательства, что объекты наши
+const CAP2 = {
+  baza: 'Бассейн на базе отдыха. Построили мы, управляет Aquaservice',
+  sport: 'Муниципальный бассейн, большая ванна 25×16 м, 650 м³. Построили мы, управляет Aquaservice PRO',
+};
 const PHOTOS = {
   baza: { f: 'baza-otdyha-voda.jpg', px: [4532, 3504], cap: CAP_BAZA },
   shezlongi: { f: 'baza-otdyha-shezlongi.jpg', px: [4672, 3504], cap: CAP_BAZA },
@@ -68,6 +73,42 @@ const V = {
     points: ['Одно меню на всё', 'Программа уже внутри', 'Привычные электроды<br>и насосы', 'Четыре версии<br>под бассейн'],
     cta: 'Пройдите меню<br>на живом контроллере', qrCap: 'Схема подключения на сайте',
   },
+  // ---- второй круг (teksty.md, раздел 0): ролл-ап 2 доказывает, что контроллер сделали те, кто строит бассейны.
+  // st — верх подзаголовка, pt — верх фото на уровне глаз (шапки разной высоты, призыв с QR у всех на одной высоте)
+  '2i': {
+    n: 2, name: '2-I', title: 'За этим контроллером — 20 лет стройки',
+    label: 'Аквасервис',
+    // вся фраза одним кеглем, «20 лет» не выделяем; стрелка от «этим» смотрит на контроллер на столе
+    head: 'За этим<svg class="harr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5 18.5 18.5M8 18.8h10.8V8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><br>контроллером —<br>20 лет стройки', hs: 98, st: 540, pt: 600,
+    sub: 'Бассейны строим сами, а управляет ими он',
+    points: ['Бассейны на фото<br>построили мы', 'Щиты собрали сами', 'Самый большой —<br>ванна на 650 м³', 'Свои объекты видим<br>в приложении'],
+    cta: 'Он стоит рядом.<br>Устройте ему аварию', arr: true, qrCap: 'Наши объекты на сайте',
+  },
+  '2ii': {
+    n: 2, name: '2-II', title: 'Наш контроллер управляет нашими бассейнами',
+    label: '20 лет строим, монтируем и обслуживаем бассейны', ls: 27,
+    head: 'Наш контроллер<br>управляет нашими<br>бассейнами', hs: 88, st: 510, pt: 604,
+    sub: 'Сделали его для своих объектов<br>и обкатали на них',
+    points: ['Бассейны на фото<br>построили мы', 'Техпомещения и щиты<br>тоже наши', 'Самый большой —<br>ванна на 650 м³', 'Видим их в приложении'],
+    cta: 'Тот же контроллер<br>рядом, попробуйте', arr: true, qrCap: 'Наши объекты на сайте',
+  },
+  '2iii': {
+    n: 2, name: '2-III', title: 'Кто сделал этот контроллер? Те, кто 20 лет строит бассейны',
+    label: 'Аквасервис',
+    // вопрос тем же кеглем, другим начертанием
+    head: '<span class="q">Кто сделал<br>этот контроллер?</span><br>Те, кто 20 лет<br>строит бассейны', hs: 76, st: 542, pt: 636,
+    sub: 'И сам ими управляет: свои объекты<br>видим в приложении',
+    points: ['Строили сами,<br>от чаши до щита', 'Контроллер обкатали<br>на своих объектах', 'Самый большой —<br>ванна на 650 м³'],
+    cta: 'Контроллер справа,<br>проверьте его', arr: true, qrCap: 'Наши объекты на сайте',
+  },
+  '2iv': {
+    n: 2, name: '2-IV', title: 'Строим бассейны. Голову делаем сами',
+    label: '20 лет строим и обслуживаем бассейны',
+    head: 'Строим бассейны.<br>Голову делаем сами', hs: 82, st: 420, pt: 516,
+    sub: 'Голова — контроллер в щите.<br>Сделали её для себя',
+    points: ['Бассейны на фото<br>построили мы', 'Щиты собрали сами', 'Самый большой —<br>ванна на 650 м³', 'Свои объекты видим<br>в приложении'],
+    cta: 'Голова стоит рядом.<br>Устройте ей аварию', arr: true, qrCap: 'Наши объекты на сайте',
+  },
   '2a': {
     n: 2, name: '2А', title: 'Мы бассейнщики',
     label: 'Строительство и монтаж<br>бассейнов',
@@ -121,9 +162,9 @@ function header(D, v) {
   const capIn = !D.qrCapBelow;
   const label = D.oneLineLabel ? v.label.replace('<br>', ' ') : v.label;
   return `<img class="logo" src="${D.logo}" alt="AQUA SERVICE">
-  <div class="label">${np(label)}</div>
+  <div class="label"${v.ls ? ` style="font-size:${v.ls}mm"` : ''}>${np(label)}</div>
   <h1 class="head" style="font-size:${v.hs}mm">${np(v.head)}</h1>
-  <p class="sub">${np(v.sub)}</p>
+  <p class="sub"${v.st ? ` style="top:${v.st}mm"` : ''}>${np(v.sub)}</p>
   <div class="cta"><div class="cta-t"${narrow ? ' style="font-size:34mm"' : ''}><div>${cta}</div><div class="contact-in">${CONTACT}</div></div><div class="qr"><div class="qr-plate"><img src="${A.qr}" alt="QR aquaservice.pro"></div>${capIn ? `<div class="qr-cap">${np(v.qrCap)}</div>` : ''}</div></div>
   ${capIn ? '' : `<div class="qrc">${np(v.qrCap)}</div>`}`;
 }
@@ -199,9 +240,12 @@ const MID = {
   '1b': (D, v) => {
     const y = D.y0;
     if (D.id === 'k2') {
-      const pos = ['left:24mm;top:800mm', 'left:470mm;top:852mm', 'left:24mm;top:1076mm', 'left:470mm;top:1112mm'];
-      return `<div class="glow2" style="left:110mm;top:780mm;width:630mm;height:660mm"></div>${box(A.box, 170, 800, 510)}`
-        + v.cards.map((c, i) => card(c, `position:absolute;${pos[i]}`)).join('');
+      // второй круг: аварии стопкой уведомлений на уровне глаз (1,22–1,50 м), ниже призыв с QR (1,03–1,21 м),
+      // внизу крупный бокс — тот же контроллер, что стоит на столе
+      const one = ([ev, re]) => `<div class="nt imp"><div class="nt-ic">${icon()}</div><div class="nt-t"><b>${ev}</b>${ARR}${re}</div></div>`;
+      return `<div class="ntstack">${v.cards.map(one).join('')}</div>`
+        + `<div class="glow2" style="left:20mm;top:1110mm;width:810mm;height:860mm"></div>`
+        + box(A.box, 95, 1128, 660);
     }
     if (D.id === 'k3') return `<div class="notifs" style="top:${y + 8}mm">${v.cards.map((c) => card(c)).join('')}</div>`;
     return `<div class="glow2" style="left:250mm;top:700mm;width:760mm;height:820mm"></div>${box(A.box, 392, y - 13, 524)}<div class="notifs" style="top:${y + 5}mm">${v.cards.map((c) => card(c)).join('')}</div>`;
@@ -252,6 +296,17 @@ const MID = {
   },
 };
 
+// ролл-ап 2 второго круга (K2): на уровне глаз два фото-доказательства с подписями, под призывом пункты,
+// внизу три вертикальных фото монтажа и щита без подписей (подписи ниже 0,9 м не ставим)
+function midProof(D, v) {
+  const t = v.pt, h = 870 - t;
+  return ph(D, 'baza', { x: 60, y: t, w: 432, h, pos: '32% 42%', cls: 'ph2 fr lite sh2', inner: pc(CAP2.baza) })
+    + ph(D, 'sport', { x: 506, y: t, w: 284, h, pos: '40% 58%', cls: 'ph2 fr lite sh2', inner: pc(CAP2.sport, 'font-size:15mm') })
+    + `<div class="pts imp" style="left:70mm;top:1082mm;display:grid;grid-template-columns:370mm 350mm;gap:16mm 0">${v.points.map((p) => `<div class="pi">${waveIcon(D.pt)}<span>${np(p)}</span></div>`).join('')}</div>`
+    + ['plenka', 'obvyazka', 'shchit'].map((k, i) => ph(D, k, { x: 60 + i * 248, y: 1244, w: 234, h: 640, pos: { plenka: '62% 50%', obvyazka: '46% 50%', shchit: '50% 40%' }[k], cls: 'ph2 fr tile' })).join('');
+}
+for (const k of ['2i', '2ii', '2iii', '2iv']) MID[k] = midProof;
+
 // =====================================================================
 // Направления
 // =====================================================================
@@ -283,7 +338,7 @@ const DIRS = {
   // К2 «Глубина»: тёмно-синий с каустикой, шапка по центральной оси, как вид в воду сверху.
   k2: {
     id: 'k2', dir: 'k2-glubina', name: 'Глубина', logo: A.logoWhite, y0: 800, r1: 10, r2: 6, pt: '#A9C2E0',
-    oneLineLabel: true, qrCapBelow: true,
+    oneLineLabel: true, qrCapBelow: true, order: ['2i', '2ii', '2iii', '2iv', '1b'],
     dev: ['#2A4284', '#6F86BF', '#A9C2E0', '#3D5699'],
     bg: () => '<div class="caus"></div>',
     css: BASE_MOD + `
@@ -295,11 +350,12 @@ const DIRS = {
   .label { left: 60mm; width: 730mm; top: 196mm; height: auto; display:block; text-align:center; color: var(--on-deep-2); font-size: 32mm; line-height:1.1; }
   .head { top: 252mm; text-align:center; color:#fff; }
   .sub { top: 502mm; text-align:center; color: rgba(255,255,255,.84); }
-  .cta { top: 600mm; justify-content:center; gap: 26mm; }
+  /* второй круг: призыв, QR и контакты на 1,03–1,21 м от пола (y 893–1072 мм) */
+  .cta { top: 893mm; justify-content:center; gap: 26mm; }
   .cta-t { flex: none; color:#fff; font-size: 37mm; }
   .contact-in { color: var(--on-deep-2); font-weight: 520; }
   .qr { order: -1; }
-  .qrc { position:absolute; top: 758mm; left: 0; width: 850mm; text-align:center; font-size: 16mm; color: var(--on-deep-2); }
+  .qrc { position:absolute; top: 1051mm; left: 0; width: 850mm; text-align:center; font-size: 16mm; color: var(--on-deep-2); }
   .nt { background:#fff; box-shadow: 0 30mm 50mm -24mm rgba(0,0,0,.55); padding: 0 22mm 0 14mm; }
   .nt-ic { background: var(--brand); position: relative; }
   .nt-ic::after { content:''; position:absolute; right:-3mm; top:-3mm; width:13mm; height:13mm; border-radius:50%; background: var(--signal); box-shadow: 0 0 0 2.4mm #fff; }
@@ -310,6 +366,17 @@ const DIRS = {
   .ph2 .fade { position:absolute; inset:0; background: linear-gradient(180deg, rgba(10,28,87,.92) 0%, rgba(10,28,87,.55) 34%, rgba(10,28,87,0) 56%); }
   .pi { color:#fff; } .cap { color: var(--on-deep-2); }
   .num.n4 { color: rgba(169,194,224,.5); } .num.n1 { color: #fff; } .numarr { color: var(--water-400); }
+  .head .q { font-weight: 360; color: var(--on-deep-2); letter-spacing: -.04em; }
+  .harr { display:inline-block; width:.62em; height:.62em; margin-left:.12em; vertical-align:-.04em; color: var(--water-400); }
+  .ntstack { position:absolute; left:115mm; top:600mm; width:620mm; display:flex; flex-direction:column; gap:10mm; }
+  .ntstack .nt { height:62mm; border-radius:18mm; padding: 0 24mm 0 11mm; gap: 14mm; }
+  .ntstack .nt-ic { width:42mm; height:42mm; border-radius:11mm; } .ntstack .nt-ic img { width:30mm; }
+  .ntstack .nt-t { font-size: 29mm; } .ntstack .nt-t .arr { margin: 0 .24em 0 .3em; }
+  .lite img { filter: brightness(1.07) saturate(1.06); }
+  .sh2::after { content:''; position:absolute; inset:0; background: linear-gradient(0deg, rgba(8,26,79,.72) 0%, rgba(8,26,79,.3) 24%, rgba(8,26,79,0) 42%); }
+  .sh2 .pc { bottom: 14mm; left: 16mm; right: 16mm; font-size: 16.5mm; }
+  .tile::after { content:''; position:absolute; inset:0; background: linear-gradient(0deg, rgba(8,26,79,.55) 0%, rgba(8,26,79,0) 30%); }
+  .pts .pi { font-size: 24mm; line-height: 1.1; }
   .big b, .big small { color:#fff; }
   `,
   },
@@ -382,6 +449,7 @@ const ORDER = ['2a', '2b', '2v', '1a', '1b', '1v'];
 async function sheet(browser, D) {
   const dir = path.join(OUT, D.dir);
   const W = 420, G = 34, GG = 110;
+  const order = D.order || ORDER;
   const cell = (k) => `<figure><figcaption><b>${V[k].name}</b> ${V[k].title}</figcaption><img src="${D.id}-${k}-${SLUG[V[k].n]}.png"></figure>`;
   const doc = `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../src/common.css"><style>
     body{width:max-content;height:auto;margin:0;background:#E9EDF3;font-family:'Inter Tight'}
@@ -395,9 +463,9 @@ async function sheet(browser, D) {
     img{display:block;width:${W}px;height:${Math.round(W * 2000 / 850)}px;box-shadow:0 18px 40px -22px rgba(8,26,79,.45)}
     .top{padding:46px 60px 0;white-space:nowrap;font-size:38px;font-weight:640;letter-spacing:-.03em;color:#102A83}
     .top span{font-size:22px;font-weight:460;color:#4F5A68;letter-spacing:0;margin-left:18px}
-  </style></head><body><div class="top">${D.id.toUpperCase()} «${D.name}» <span>ролл-апы 850 × 2000 мм в одном масштабе. Слева на стенде ролл-ап 2, справа ролл-ап 1 у стола с контроллером</span></div>
-  <div class="wrap"><div class="grp"><h2>Ролл-ап 2 <span>· строительство и монтаж, стоит слева</span></h2><div class="row">${ORDER.slice(0, 3).map(cell).join('')}</div></div>
-  <div class="grp"><h2>Ролл-ап 1 <span>· контроллер, стоит справа</span></h2><div class="row">${ORDER.slice(3).map(cell).join('')}</div></div></div></body></html>`;
+  </style></head><body><div class="top">${D.id.toUpperCase()} «${D.name}» <span>ролл-апы 850 × 2000 мм в одном масштабе. ${D.id === 'k2' ? 'Слева ролл-ап 2, справа ролл-ап 1, между ними стол с живым контроллером' : 'Слева на стенде ролл-ап 2, справа ролл-ап 1 у стола с контроллером'}</span></div>
+  <div class="wrap"><div class="grp"><h2>Ролл-ап 2 <span>· ${D.id === 'k2' ? 'доказательство: контроллер сделали те, кто строит бассейны' : 'строительство и монтаж'}, стоит слева</span></h2><div class="row">${order.filter((k) => V[k].n === 2).map(cell).join('')}</div></div>
+  <div class="grp"><h2>Ролл-ап 1 <span>· контроллер, стоит справа</span></h2><div class="row">${order.filter((k) => V[k].n === 1).map(cell).join('')}</div></div></div></body></html>`;
   const f = path.join(dir, '_list.html');
   fs.writeFileSync(f, doc);
   const p = await browser.newPage({ viewport: { width: 400, height: 400 }, deviceScaleFactor: 1 });
@@ -412,11 +480,12 @@ async function sheet(browser, D) {
 (async () => {
   const args = process.argv.slice(2);
   const dirs = Object.values(DIRS).filter((D) => !args.some((a) => DIRS[a]) || args.includes(D.id));
-  const keys = ORDER.filter((k) => !args.some((a) => V[a]) || args.includes(k));
+  const pick = (D) => (D.order || ORDER).filter((k) => !args.some((a) => V[a]) || args.includes(k));
   const b = await chromium.launch();
   for (const D of dirs) {
     const dir = path.join(OUT, D.dir);
     fs.mkdirSync(dir, { recursive: true });
+    const keys = pick(D);
     for (const k of keys) {
       const { v, doc, dpi } = build(D, k);
       const f = path.join(SRC, `${D.id}-${k}.html`);
@@ -424,7 +493,7 @@ async function sheet(browser, D) {
       const bad = await shoot(b, f, path.join(dir, `${D.id}-${k}-${SLUG[v.n]}.png`));
       console.log(`ok ${D.id} ${v.name}${bad.length ? ' | НИЖЕ 0,9 м: ' + bad.join(', ') : ''}${dpi.length ? ' | ' + dpi.join('; ') : ''}`);
     }
-    if (keys.length === ORDER.length) await sheet(b, D);
+    if (keys.length === (D.order || ORDER).length) await sheet(b, D);
   }
   await b.close();
 })();
