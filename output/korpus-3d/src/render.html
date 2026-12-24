@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Рендер блока в щите серии D (korpus-d.js). Сервер отдаёт корень репозитория, снимает render.cjs.
+     Параметры как у site/src/lab/block.html: v — версия, box — n18 или n24 (без него по версии), o — дверца открыта (0…1),
+     e — разбор (0…1), ez — во сколько раз шире разнести слои, rx, ry — поворот, d — расстояние камеры,
+     cx, cy, ly — сдвиг камеры вбок, её высота и высота точки взгляда, fov, bg (none — прозрачный),
+     sh=0 — без тени, nodoor=1, gh — прозрачность панели, acc=1 — добавленные версией модули синие; pr — плотность пикселей. -->
+<style>
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-cyrillic-wght-normal.woff2);unicode-range:U+0400-045F}
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-latin-wght-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-l-wght-normal.woff2);unicode-range:U+006C}
+html,body{margin:0;height:100%;background:#eef2f7}html.tr,html.tr body{background:transparent!important}canvas{width:100vw;height:100vh;display:block}
+</style></head><body><canvas id="c"></canvas>
+<script type="module">
+import { buildBlock, setExplode, createStage } from './korpus-d.js';
+const q = new URLSearchParams(location.search);
+if (q.get('bg') === 'none') document.documentElement.className = 'tr'; else if (q.get('bg')) document.body.style.background = '#' + q.get('bg');
+await document.fonts.load('600 20px "Inter Tight"', 'AQUASERVICE PRO Cl Насос');
+const st = createStage(document.getElementById('c'), { shadow: q.get('sh') !== '0', fov: +(q.get('fov') || 28) });
+const pr = +(q.get('pr') || 2);
+st.renderer.setPixelRatio(pr);
+st.renderer.setSize(innerWidth, innerHeight, false);
+const block = await buildBlock({ variant: q.get('v') || 'aquaservice', box: q.get('box') || undefined, font: '"Inter Tight"', logoUrl: '/site/src/assets/img/logo-white.svg', accent: q.get('acc') === '1' });
+st.scene.add(block);
+const { W, H } = block.userData;
+setExplode(block, +(q.get('e') || 0), +(q.get('o') || 0));
+// ez — во сколько раз шире разнести слои при разборе, чем на сайте (как в ролл-апах box.html)
+if (q.get('ez')) { const P = block.userData.parts; for (const k of ['back', 'rail', 'mods', 'cover', 'frame']) P[k].position.z *= +q.get('ez'); P.door.position.z = P.door.userData.z0 + (P.door.position.z - P.door.userData.z0) * +q.get('ez'); }
+if (q.get('nodoor')) block.userData.parts.door.visible = false;
+if (q.get('gh')) block.userData.parts.cover.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.transparent = true; m.material.opacity = +q.get('gh'); m.material.depthWrite = false; } });
+block.rotation.set(+(q.get('rx') || 0.1), +(q.get('ry') || -0.5), 0);
+if (st.blob) { st.blob.scale.set(W * +(q.get('bw') || 1.6), W * +(q.get('bh') || 0.7), 1); st.blob.position.set(0, -H / 2 + +(q.get('by') || -1.5), 2); }
+st.camera.far = 3000; // вид сбоку снимается издалека узким углом, почти без перспективы
+st.camera.position.set(+(q.get('cx') || 0), +(q.get('cy') || 4), +(q.get('d') || 78));
+st.camera.lookAt(+(q.get('cx') || 0), +(q.get('ly') || 0), 0);
+st.camera.updateProjectionMatrix();
+st.renderer.render(st.scene, st.camera);
+document.title = 'ready';
+</script></body></html>

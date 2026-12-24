@@ -25,3 +25,8 @@
   - Модель серии D делаем отдельно (`output/korpus-3d/`).
   - Боевой `block3d.js`, сайт, стенды и календарь не трогаем.
   - Ждём, какие корпуса выберут.
+- Модель серии D готова в `output/korpus-3d/`:
+  - лист сравнения с фото `sravnenie.png`;
+  - рендеры `n18-aquaservice.png`, `n18-plus.png`, `n24-pro.png`, `n24-pro-cl.png`, `n24-razbor.png`;
+  - модель `src/korpus-d.js` (параметрическая, API как у `block3d.js`), сборка — в README.
+  - Боевые файлы не менялись.
