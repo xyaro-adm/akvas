@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>loading</title>
+<!-- Одна страница — все виды. Параметры адреса:
+  ?view=head&c=1..3             шапка в печать, 301×214 мм (с вылетами)
+  ?view=strip&c=1..3&n=1..3     полоса в печать, 301×62 мм
+  ?view=calendar&c=1..3         календарь целиком на стене
+  ?view=headwall&c=1..3         шапка крупно на стене (обрез, люверс, верх пружины)
+  ?view=list                    лист сравнения трёх концепций
+  &guides=1                     рез, безопасные зоны, люверс, зона пружины
+  &px=<пикселей на мм>          масштаб рендера -->
+<link rel="stylesheet" href="style.css">
+<script src="assets/logo.js"></script>
+<script src="assets/qr.js"></script>
+<script src="assets/caustic.js"></script>
+<script src="mock.js"></script>
+<script src="concepts.js"></script>
+</head><body>
+<script>
+(async () => {
+  const view = Q.get('view') || 'head';
+  const c = CONCEPTS[+Q.get('c') || 1];
+  const body = document.body;
+  let W, H;
+  const label = (x, y, n, name, idea, size = 8.5, w) => el('p', 'cap', { left: mm(x), top: mm(y), fontSize: mm(size), lineHeight: 1.35, width: w ? mm(w) : null },
+    `<span class="num" style="width:${size * 1.45}mm;height:${size * 1.45}mm;font-size:${size * .85}mm">${n}</span><b>${name}</b>` + (idea ? `<br><span class="muted" style="display:block;margin-top:2mm;font-size:${size * .72}mm">${idea}</span>` : ''));
+
+  if (view === 'head') {
+    W = 301; H = 214;
+    const b = svgBox(c.head(), W, H);
+    if (Q.get('guides')) b.insertAdjacentHTML('beforeend', headGuides());
+    body.append(b);
+  } else if (view === 'strip') {
+    W = 301; H = 62;
+    const b = svgBox(c.strip(+Q.get('n') || 1), W, H);
+    if (Q.get('guides')) b.insertAdjacentHTML('beforeend', stripGuides());
+    body.append(b);
+  } else if (view === 'calendar') {
+    const n = +Q.get('c') || 1;
+    const calH = MOCK.headH + 3 * MOCK.blockH + 3 * MOCK.gap;
+    W = 470; H = calH + 92;
+    const wall = el('div', 'wall', { width: mm(W), height: mm(H) });
+    const GN = { 'golubaya-serebro': 'голубая с серебром', sinyaya: 'синяя', serebro: 'серебряная' };
+    wall.append(label(22, 16, n, c.name, `сетка «${GN[c.grid]}»`, 8.5));
+    const cal = calendar(c);
+    Object.assign(cal.style, { left: mm((W - 297) / 2), top: mm(58) });
+    wall.append(cal);
+    body.append(wall);
+  } else if (view === 'headwall') {
+    const n = +Q.get('c') || 1;
+    W = 297 + 60; H = 216 + 74;
+    const wall = el('div', 'wall', { width: mm(W), height: mm(H) });
+    wall.append(label(30, 16, n, c.name, '', 9));
+    const h = headOnWall(c);
+    Object.assign(h.style, { left: mm(30), top: mm(46) });
+    wall.append(h);
+    body.append(wall);
+  } else if (view === 'list') {
+    // три календаря в ряд, над каждым название и мысль одной строкой
+    const calH = MOCK.headH + 3 * MOCK.blockH + 3 * MOCK.gap;
+    const gx = 60, m = 50;
+    W = m * 2 + 3 * 297 + 2 * gx; H = calH + 150;
+    const wall = el('div', 'wall', { width: mm(W), height: mm(H) });
+    wall.append(el('p', 'cap', { left: mm(m), top: mm(16), fontSize: mm(13), fontWeight: 700, color: '#102A83' }, 'Календарь Аквасервиса 2027 · вектор, направление «графика из мира бассейна»'));
+    [1, 2, 3].forEach((k, i) => {
+      const C = CONCEPTS[k], x = m + i * (297 + gx);
+      wall.append(label(x, 44, k, C.name, C.idea, 9.5, 297));
+      const cal = calendar(C);
+      Object.assign(cal.style, { left: mm(x), top: mm(112) });
+      wall.append(cal);
+    });
+    body.append(wall);
+  }
+  if (Q.get('px')) document.documentElement.style.zoom = +Q.get('px') / (96 / 25.4);
+  document.documentElement.style.width = mm(W); document.documentElement.style.height = mm(H);
+  body.style.width = mm(W); body.style.height = mm(H); body.style.overflow = 'hidden';
+  window.PAGE = { W, H };
+  await settle();
+})();
+</script>
+</body></html>
