@@ -1,0 +1,10 @@
+{"items": [
+  {"n": 1, "file": "c-refr.svg",  "name": "Преломление"},
+  {"n": 2, "file": "c-caus.svg",  "name": "Тень на дне"},
+  {"n": 3, "file": "c-op.svg",    "name": "Круги на воде"},
+  {"n": 4, "file": "c-tower.svg", "name": "Вышка"},
+  {"n": 5, "file": "c-depth.svg", "name": "Глубина"},
+  {"n": 6, "file": "c-lino.svg",  "name": "Гравюра"},
+  {"n": 7, "file": "c-dive.svg",  "name": "Нырок"},
+  {"n": 8, "file": "c-blue.svg",  "name": "Чертёж"}
+]}
