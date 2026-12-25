@@ -40,3 +40,8 @@ output/buklet/print/
 output/buklet/src/html/
 output/vizitki/print/
 output/vizitki/src/html/
+# старая версия визиток (до 25.12, вечер): печатные растры и промежуточные файлы
+output/vizitki/_old/print/
+output/vizitki/_old/src/html/
+# мокап визиток: текстуры и сырой рендер Blender пересобираются mokap/render.sh
+output/vizitki/mokap/tex/
