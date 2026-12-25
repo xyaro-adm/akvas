@@ -52,3 +52,5 @@ output/bannery-vystavka/v4/kuski/
 output/kalendar-2027/otec/_old/
 output/kalendar-2027/otec/proverka-plovec/
 output/kalendar-2027/otec/proverka-voda/
+# промежуточные массивы ретуши «стало» (пересобираются из src)
+output/shchit-stalo/work/

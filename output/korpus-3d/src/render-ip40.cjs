@@ -26,6 +26,10 @@ const SHOTS = {
   'print-plus': { dir: 'print', file: 'plus', vp: [1400, 1000], dpr: 3, crop: true, long: 4000, q: 'v=plus&sh=0&ry=-0.42&rx=0.1&d=110&fov=24&cy=0&ly=3' },
   'print-pro': { dir: 'print', file: 'pro', vp: [1000, 1300], dpr: 3, crop: true, long: 4000, q: 'v=pro&sh=0&ry=-0.42&rx=0.1&d=110&fov=32&cy=0&ly=3' },
   'print-pro-cl': { dir: 'print', file: 'pro-cl', vp: [1000, 1300], dpr: 3, crop: true, long: 4000, q: 'v=pro-cl&sh=0&ry=-0.42&rx=0.1&d=110&fov=32&cy=0&ly=3' },
+  // лупа ролл-апа «Строительство» (v4.2): тот же PRO Cl с другого бока (ry с обратным знаком) — видна левая боковина,
+  // как у щита на техсхеме. rx=0: при rx 0,1 ключевой свет даёт блик на дверце. Запускать с TEST=output/bannery-vystavka/v4/src/assets/lupa,
+  // в print/ здесь не пишется
+  'print-pro-cl-sleva': { dir: 'print', file: 'pro-cl-sleva', vp: [1000, 1300], dpr: 3, crop: true, long: 4000, q: 'v=pro-cl&sh=0&ry=0.42&rx=0&d=110&fov=32&cy=0&ly=3' },
   // вид спереди почти без перспективы: габариты сверяем с чертежом
   'ip40-n24-ortho': { dir: 'cmp', vp: [800, 1100], pr: 2, crop: true, q: 'v=pro-cl&ry=0&rx=0&d=900&fov=3.6&cy=0&ly=0&sh=0&bg=none' },
 };

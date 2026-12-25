@@ -1,0 +1,358 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Щит IP40 PRO Cl для кадра «стало» на главной: камера кадра (по кладке), свет техпомещения, гофры вниз,
+     два насоса-дозатора справа с трубками к магистрали.
+     Модель щита — боевая site/src/assets/js/block3d.js без изменений, дверца как на сайте (плотность DOOR_TINT);
+     здесь только раскрытие белых бортиков у дверцы, свет, окружение, гофры и насосы.
+     Параметры приходят JSON-ом из ?cfg=путь (пишет render-stalo.cjs). Проходы (pass):
+       beauty — щит, антенна, гофры, клипсы, насосы и трубки, прозрачный фон;
+       lcd    — только светящийся экран контроллера (всё остальное чёрное, дверцы нет) — для свечения сквозь дымку;
+       mask   — R: дверца, G: что стоит перед трубами (вводы на магистрали и линии к ним), B: что лежит на стене
+                (гофры, клипсы, трубки) — его в сведении затеняют по яркости стены;
+       shade  — освещение стены за щитом: R — во сколько раз щит и гофры ослабляют свет трубки (мягкая тень),
+                G — во сколько раз они закрывают рассеянный свет комнаты (контактная тень по периметру),
+                B — прямой свет трубки на стене без щита (доля трубки в освещении стены). -->
+<style>
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-cyrillic-wght-normal.woff2);unicode-range:U+0400-045F}
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-latin-wght-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-l-wght-normal.woff2);unicode-range:U+006C}
+html,body{margin:0;height:100%;background:transparent}canvas{width:100vw;height:100vh;display:block}
+</style></head><body><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from '/site/src/assets/js/vendor/three.module.min.js';
+import { RoomEnvironment } from '/site/src/assets/js/vendor/RoomEnvironment.js';
+import { buildBlock } from './korpus-ip40.js';
+const q = new URLSearchParams(location.search);
+const cfg = await (await fetch(q.get('cfg') + '?' + Date.now())).json();
+const pass = q.get('pass') || 'beauty';
+await document.fonts.load('600 20px "Inter Tight"', 'AQUASERVICE PRO Cl Насос');
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping; // цвет и экспозицию сводит compose.py, здесь линейно и без пересветов
+renderer.toneMappingExposure = cfg.exposure ?? 1;
+renderer.setClearColor(0x000000, pass === 'beauty' ? 0 : 1);
+renderer.sortObjects = true;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const mm = 0.1; // мм → см (единицы модели)
+
+// ---- камера кадра: поворот мир → камера Rc, положение C3 (мм), вертикальный угол, окно кадра
+const cam = new THREE.PerspectiveCamera(cfg.cam.vfov, cfg.cam.W / cfg.cam.H, 1, 5000);
+const Rc = cfg.cam.Rc;
+const m4 = new THREE.Matrix4().makeBasis(
+  new THREE.Vector3(Rc[0][0], Rc[0][1], Rc[0][2]),
+  new THREE.Vector3(Rc[1][0], Rc[1][1], Rc[1][2]),
+  new THREE.Vector3(Rc[2][0], Rc[2][1], Rc[2][2]));
+cam.quaternion.setFromRotationMatrix(m4);
+cam.position.set(cfg.cam.C3[0] * mm, cfg.cam.C3[1] * mm, cfg.cam.C3[2] * mm);
+const [vx, vy, vw, vh] = cfg.view;
+cam.setViewOffset(cfg.cam.W, cfg.cam.H, vx, vy, vw, vh);
+cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+
+// ---- щит
+// accent — как на картинках версий сайта: блок питания 12 В, который добавляет PRO Cl, фирменного синего
+const block = await buildBlock({ variant: 'pro-cl', font: '"Inter Tight"', logoUrl: '/site/src/assets/img/logo-white.svg', accent: !!cfg.accent });
+block.position.set(cfg.box.X * mm, cfg.box.Y * mm, 0);
+scene.add(block);
+const P = block.userData.parts;
+// дверца как в модели на сайте (плотность и цвет листа не трогаем). У настоящего корпуса по бокам от дверцы
+// видны белые бортики крышки: лист сужаем к центру щита на cfg.doorScaleX, края крышки открываются
+const doorSheet = P.door.children.find((c) => c.isGroup);
+doorSheet.scale.x = cfg.doorScaleX ?? 1;
+
+// ---- гофры: от низа щита вниз к трубам, по стене; клипсы
+const tubes = new THREE.Group();
+const gofMat = new THREE.MeshStandardMaterial({ color: cfg.gof.color, roughness: 0.62, metalness: 0 });
+const clipMat = new THREE.MeshStandardMaterial({ color: cfg.gof.clip, roughness: 0.5 });
+function gofra(pts, r, pitch, amp) {
+  const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0] * mm, p[1] * mm, p[2] * mm)), false, 'centripetal');
+  const L = curve.getLength(); // см
+  const seg = Math.ceil(L / (pitch * mm) * 8), rad = 20;
+  const g = new THREE.TubeGeometry(curve, seg, r * mm, rad, false);
+  const pos = g.attributes.position, nrm = g.attributes.normal;
+  for (let i = 0; i <= seg; i++) {
+    const s = (i / seg) * L / (pitch * mm);
+    const d = amp * mm * Math.cos(2 * Math.PI * s);          // гофра: кольца через pitch мм
+    for (let j = 0; j <= rad; j++) {
+      const k = i * (rad + 1) + j;
+      pos.setXYZ(k, pos.getX(k) + nrm.getX(k) * d, pos.getY(k) + nrm.getY(k) * d, pos.getZ(k) + nrm.getZ(k) * d);
+    }
+  }
+  g.computeVertexNormals();
+  return new THREE.Mesh(g, gofMat);
+}
+for (const t of cfg.gof.tubes) {
+  tubes.add(gofra(t.pts, t.r, cfg.gof.pitch, cfg.gof.amp));
+  // муфта ввода: гладкий патрубок с гайкой под днищем
+  const [x, y0, z] = t.pts[0];
+  const nut = new THREE.Mesh(new THREE.CylinderGeometry((t.r + 3.2) * mm, (t.r + 3.2) * mm, 7 * mm, 6), clipMat);
+  nut.position.set(x * mm, (cfg.box.Y - 361 / 2 - 3.5) * mm, z * mm);
+  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry((t.r + 1.6) * mm, (t.r + 1.2) * mm, 14 * mm, 28), clipMat);
+  sleeve.position.set(x * mm, (cfg.box.Y - 361 / 2 - 14) * mm, z * mm);
+  tubes.add(nut, sleeve);
+}
+// клипса: непрозрачная скоба-полукольцо поверх гофры (лента 8 мм) и короткие лапки к стене только внутрь пучка,
+// за крайние гофры не выступает. c.h — гофра идёт горизонтально
+function clip(c) {
+  const g = new THREE.Group();
+  const band = new THREE.Mesh(new THREE.CylinderGeometry((c.r + 1.4) * mm, (c.r + 1.4) * mm, 8 * mm, 32, 1, true, -Math.PI / 2, Math.PI), clipMat);
+  band.material.side = THREE.DoubleSide;
+  band.position.set(0, 0, (c.r + 1.5) * mm);
+  g.add(band);
+  for (const s of c.tabs ?? [-1, 1]) {
+    const tab = new THREE.Mesh(new THREE.BoxGeometry(5 * mm, 8 * mm, 1.6 * mm), clipMat);
+    tab.position.set(s * (c.r + 3.5) * mm, 0, 0.8 * mm);
+    g.add(tab);
+  }
+  if (c.h) g.rotation.z = Math.PI / 2;
+  g.position.set(c.x * mm, c.y * mm, 0);
+  return g;
+}
+for (const c of cfg.gof.clips) tubes.add(clip(c));
+tubes.traverse((o) => { if (o.isMesh) o.userData.wall = true; });
+
+// ---- насосы-дозаторы: корпус светло-серый, спереди квадратная панель с круглой головкой под прозрачной крышкой,
+// внутри белый ротор с роликами и бежевая трубка; снизу два штуцера (всас и нагнетание) и кабельный ввод
+const pumps = new THREE.Group();
+const pc = cfg.pumps;
+const pBody = new THREE.MeshStandardMaterial({ color: pc.body, roughness: 0.55 });
+const pFace = new THREE.MeshStandardMaterial({ color: pc.face, roughness: 0.45 });
+const pDark = new THREE.MeshStandardMaterial({ color: 0x24272b, roughness: 0.5 });
+const pWhite = new THREE.MeshStandardMaterial({ color: 0xeeeeea, roughness: 0.35 });
+const pHose = new THREE.MeshPhysicalMaterial({ color: 0xd9cfb4, roughness: 0.35, transparent: true, opacity: 0.85 });
+const pCover = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.22, clearcoat: 1, depthWrite: false });
+const pLed = new THREE.MeshBasicMaterial({ color: 0x46d35a });
+const { RoundedBoxGeometry } = await import('/site/src/assets/js/vendor/RoundedBoxGeometry.js');
+function pump(p) {
+  const [w, h, d] = pc.size, g = new THREE.Group();
+  const body = new THREE.Mesh(new RoundedBoxGeometry(w * mm, h * mm, d * mm, 4, 7 * mm), pBody);
+  body.position.set(0, 0, d / 2 * mm);
+  const fy = h / 2 - 8 - (w - 8) / 2;                          // центр квадратной панели у верха корпуса
+  const face = new THREE.Mesh(new RoundedBoxGeometry((w - 8) * mm, (w - 8) * mm, 6 * mm, 3, 4 * mm), pFace);
+  face.position.set(0, fy * mm, (d + 1) * mm);
+  const R = (w - 8) * 0.36;                                     // радиус головки
+  const bez = new THREE.Mesh(new THREE.TorusGeometry((R + 1.5) * mm, 2.2 * mm, 12, 48), pFace);
+  bez.position.set(0, fy * mm, (d + 4.5) * mm);
+  const cover = new THREE.Mesh(new THREE.CylinderGeometry(R * mm, R * mm, 9 * mm, 48), pCover);
+  cover.rotation.x = Math.PI / 2; cover.position.set(0, fy * mm, (d + 8) * mm);
+  cover.renderOrder = 4;
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(6 * mm, 6 * mm, 7 * mm, 24), pWhite);
+  hub.rotation.x = Math.PI / 2; hub.position.set(0, fy * mm, (d + 6.5) * mm);
+  const arm = new THREE.Mesh(new RoundedBoxGeometry(2 * (R - 9) * mm, 8 * mm, 4 * mm, 2, 1.5 * mm), pWhite);
+  arm.position.set(0, fy * mm, (d + 6) * mm); arm.rotation.z = pc.rot ?? 0.5;
+  const rollers = [-1, 1].map((s) => {
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(4.5 * mm, 4.5 * mm, 6 * mm, 20), pWhite);
+    r.rotation.x = Math.PI / 2;
+    r.position.set(s * (R - 9) * Math.cos(arm.rotation.z) * mm, (fy + s * (R - 9) * Math.sin(arm.rotation.z)) * mm, (d + 6) * mm);
+    return r;
+  });
+  // трубка головки: дуга вокруг ротора, концы вниз к штуцерам
+  const arc = new THREE.Mesh(new THREE.TorusGeometry((R - 3.5) * mm, 2.6 * mm, 10, 48, Math.PI * 1.25), pHose);
+  arc.position.set(0, fy * mm, (d + 5.5) * mm); arc.rotation.z = -Math.PI * 0.125;
+  const legs = [-1, 1].map((s) => {
+    const l = new THREE.Mesh(new THREE.CylinderGeometry(2.6 * mm, 2.6 * mm, (R * 0.9) * mm, 12), pHose);
+    l.position.set(s * (R - 3.5) * 0.92 * mm, (fy - R * 0.62) * mm, (d + 5.5) * mm);
+    return l;
+  });
+  // штуцеры снизу головки и кабельный ввод снизу корпуса
+  const fit = pc.fit.map((x) => {
+    const f = new THREE.Mesh(new THREE.CylinderGeometry(5 * mm, 5.5 * mm, 13 * mm, 6), pDark);
+    f.position.set(x * mm, (fy - (w - 8) / 2 - 6.5) * mm, (d - 6) * mm);
+    return f;
+  });
+  const gland = new THREE.Mesh(new THREE.CylinderGeometry(6 * mm, 6 * mm, 10 * mm, 6), pBody);
+  gland.position.set(pc.gland * mm, (-h / 2 - 5) * mm, 30 * mm);
+  const led = new THREE.Mesh(new THREE.SphereGeometry(1.4 * mm, 12, 8), pLed);
+  led.position.set((w / 2 - 12) * mm, (-h / 2 + 10) * mm, (d + 0.5) * mm);
+  g.add(body, face, bez, cover, hub, arm, ...rollers, arc, ...legs, ...fit, gland, led);
+  g.position.set(p.X * mm, p.Y * mm, 0);
+  return g;
+}
+for (const p of pc.list) pumps.add(pump(p));
+// трубки ПЭ 4×6: всас вниз за край кадра, нагнетание к вводам на магистрали; кабели насосов в гофре по шву
+const hoseMat = new THREE.MeshPhysicalMaterial({ color: 0xe6e1d3, roughness: 0.3, transparent: true, opacity: 0.88 });
+function hose(pts, r, mat) {
+  const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0] * mm, p[1] * mm, p[2] * mm)), false, 'centripetal');
+  return new THREE.Mesh(new THREE.TubeGeometry(curve, Math.ceil(curve.getLength() / (3 * mm)), r * mm, 12, false), mat);
+}
+const front = new THREE.Group();
+for (const t of pc.suction) { const m = hose(t, 3, hoseMat); m.userData.wall = true; pumps.add(m); }
+for (const t of pc.discharge) { const m = hose(t, 3, hoseMat); m.userData.wall = true; front.add(m); }
+for (const t of pc.cables) { const m = gofra(t.pts, t.r, 3.6, 0.45); m.userData.wall = true; pumps.add(m); }
+// ввод в магистраль: седёлка-хомут на трубе (лента 20 мм), на ней обратный клапан ввода: шестигранник и гайка трубки
+const pGrey = new THREE.MeshStandardMaterial({ color: 0x4a4f55, roughness: 0.45, side: THREE.DoubleSide });
+for (const v of pc.inject) {
+  const band = new THREE.Mesh(new THREE.CylinderGeometry((v.r + 2.6) * mm, (v.r + 2.6) * mm, 20 * mm, 48, 1, true), pGrey);
+  band.rotation.z = Math.PI / 2;
+  band.position.set(v.x * mm, cfg.pipe.Yc * mm, cfg.pipe.Zc * mm);
+  const top = cfg.pipe.Yc + v.r + 2;
+  const boss = new THREE.Mesh(new THREE.CylinderGeometry(10 * mm, 11 * mm, 7 * mm, 28), pGrey);
+  boss.position.set(v.x * mm, (top + 2.5) * mm, cfg.pipe.Zc * mm);
+  const hex = new THREE.Mesh(new THREE.CylinderGeometry(7.5 * mm, 7.5 * mm, 9 * mm, 6), pDark);
+  hex.position.set(v.x * mm, (top + 10) * mm, cfg.pipe.Zc * mm);
+  const nut = new THREE.Mesh(new THREE.CylinderGeometry(5.5 * mm, 6 * mm, 8 * mm, 20), pWhite);
+  nut.position.set(v.x * mm, (top + 18) * mm, cfg.pipe.Zc * mm);
+  front.add(band, boss, hex, nut);
+}
+pumps.add(front);
+front.traverse((o) => { if (o.isMesh) o.userData.front = true; });
+scene.add(pumps);
+// магистраль-невидимка: закрывает по глубине то, что проходит за трубой (всас, хомут сзади), сама не рисуется
+const pipeProxy = new THREE.Group();
+for (const seg of cfg.pipe.segs) {
+  const [x0, x1, r] = seg;
+  const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r * mm, r * mm, (x1 - x0) * mm, 40), new THREE.MeshBasicMaterial({ colorWrite: false }));
+  cyl.rotation.z = Math.PI / 2;
+  cyl.position.set((x0 + x1) / 2 * mm, cfg.pipe.Yc * mm, cfg.pipe.Zc * mm);
+  cyl.renderOrder = -1;
+  pipeProxy.add(cyl);
+}
+scene.add(tubes);
+scene.traverse((o) => { if (o.isMesh) { const tr = [].concat(o.material).some((m) => m.transparent); o.castShadow = !tr; o.receiveShadow = true; } });
+if (pass !== 'shade') scene.add(pipeProxy);
+
+// ---- свет техпомещения: люминесцентная лампа над щитом (трубка вдоль стены) + отражённый свет комнаты
+const L = cfg.light;
+if (pass === 'beauty') {
+  // окружение для отражений (дверца, глянец пластика): техпомещение на «бесконечности», плавно по высоте:
+  // пол тёмный, стены средние, верх стен и потолок подсвечены лампой. Дверца смотрит в комнату и отражает
+  // стену напротив на уровне камеры: вверху дверцы чуть светлее (подсвеченный верх стены), книзу темнее.
+  const E = cfg.env, ew = 512, eh = 256, data = new Float32Array(ew * eh * 4);
+  const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  for (let j = 0; j < eh; j++) {
+    const el = ((j + 0.5) / eh - 0.5) * 180;               // строка 0 — низ
+    let v = E.floor + (E.wall - E.floor) * sm(-35, -3, el);
+    v += (E.hi - E.wall) * sm(E.hiEl[0], E.hiEl[1], el);  // верх стен в свете лампы
+    v += (E.ceil - E.hi) * sm(25, 60, el);
+    for (let i = 0; i < ew; i++) {
+      const az = (i / ew - 0.5) * 2 * Math.PI, dz = Math.sin(az) * Math.cos(el * Math.PI / 180);
+      const k = (j * ew + i) * 4, f = dz < 0 ? E.back : 1;  // стена со щитом позади отражения не видна
+      data[k] = v * f * E.tint[0]; data[k + 1] = v * f * E.tint[1]; data[k + 2] = v * f * E.tint[2]; data[k + 3] = 1;
+    }
+  }
+  const envTex = new THREE.DataTexture(data, ew, eh, THREE.RGBAFormat, THREE.FloatType);
+  envTex.mapping = THREE.EquirectangularReflectionMapping; envTex.needsUpdate = true;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromEquirectangular(envTex).texture;
+  scene.environmentIntensity = L.env;
+  scene.add(new THREE.HemisphereLight(L.sky, L.ground, L.hemi));
+  // трубка — цепочка точечных источников; тени от каждого второго (козырёк, антенна)
+  const n = L.n;
+  for (let i = 0; i < n; i++) {
+    const x = L.x0 + (L.x1 - L.x0) * (i + 0.5) / n;
+    const s = new THREE.SpotLight(L.color, L.I / n, 0, Math.PI * 0.47, 0.6, 2);
+    s.position.set(x * mm, L.y * mm, L.z * mm);
+    s.target.position.set(x * mm, (L.y - 600) * mm, (L.z + 120) * mm);
+    s.castShadow = i % 2 === 0;
+    s.shadow.mapSize.set(1024, 1024);
+    s.shadow.camera.near = 1; s.shadow.camera.far = 200;
+    s.shadow.bias = -0.0005; s.shadow.normalBias = 0.02; s.shadow.radius = 4;
+    scene.add(s, s.target);
+  }
+  // свет комнаты, отражённый стеной напротив: широкий направленный спереди, чуть сверху и слева
+  const fill = new THREE.DirectionalLight(L.fillColor, L.fill);
+  fill.position.set(L.fillDir[0], L.fillDir[1], L.fillDir[2]);
+  fill.target.position.set(0, 0, 0);
+  scene.add(fill, fill.target);
+} else if (pass !== 'shade') {
+  // маски: всё чёрное, нужное — белым или своим цветом без освещения
+  const black = new THREE.MeshBasicMaterial({ color: 0x000000 });
+  const white = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const isScreen = o.material?.isMeshBasicMaterial && o.material.map && !o.material.toneMapped;
+    const isSheet = o.material?.name === 'smoke';
+    if (pass === 'lcd') {
+      if (isScreen) o.material = new THREE.MeshBasicMaterial({ map: o.material.map, toneMapped: false });
+      else if (o.parent && P.door.getObjectById(o.id)) o.visible = false;
+      else if (o.parent && pipeProxy.getObjectById(o.id)) return;
+      else o.material = black;
+    } else if (pass === 'mask') {
+      if (o.parent && pipeProxy.getObjectById(o.id)) return;
+      let inDoor = false; o.traverseAncestors((p) => { if (p === P.door) inDoor = true; });
+      o.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(inDoor ? 1 : 0, o.userData.front ? 1 : 0, o.userData.wall ? 1 : 0), side: THREE.DoubleSide });
+    }
+  });
+}
+
+if (pass === 'shade') {
+  // стена — белая матовая плоскость; щит и гофры в кадре не рисуются, но отбрасывают тени.
+  // Каждый источник рендерится отдельно в float-буфер и складывается (так источников сколько угодно).
+  scene.environment = null;
+  scene.traverse((o) => { if (o.isLight) o.visible = false; });
+  const casters = [];
+  scene.traverse((o) => { if (o.isMesh) { casters.push(o); [].concat(o.material).forEach((m) => { m.colorWrite = false; m.depthWrite = false; }); } });
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(600, 400), new THREE.MeshLambertMaterial({ color: 0xffffff, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
+  wall.position.set(cfg.box.X * mm, cfg.box.Y * mm, -0.02);
+  wall.receiveShadow = true;
+  scene.add(wall);
+  const W = innerWidth, H = innerHeight;
+  const rt = () => new THREE.WebGLRenderTarget(W, H, { type: THREE.FloatType, depthBuffer: true });
+  const acc = { A: rt(), B: rt(), C: rt(), D: rt() };
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  renderer.autoClear = false;
+  for (const t of Object.values(acc)) { renderer.setRenderTarget(t); renderer.setClearColor(0x000000, 0); renderer.clear(); }
+  function accumulate(light, target, shadows) {
+    casters.forEach((o) => { o.castShadow = shadows && !([].concat(o.material).some((m) => m.transparent && m.opacity < 0.99)); });
+    light.visible = true; light.castShadow = true;
+    light.shadow.needsUpdate = true;
+    renderer.shadowMap.needsUpdate = true;
+    renderer.setRenderTarget(target);
+    renderer.render(scene, cam);
+    light.visible = false;
+    const px = new Float32Array(4);                 // дождаться GPU: иначе очередь команд копится до скриншота
+    renderer.readRenderTargetPixels(target, 0, 0, 1, 1, px);
+  }
+  // трубка: N точек вдоль лампы, конус направлен на щит
+  const T = cfg.shade;
+  for (let i = 0; i < T.tubeN; i++) {
+    const x = L.x0 + (L.x1 - L.x0) * (i + 0.5) / T.tubeN;
+    const s = new THREE.SpotLight(0xffffff, 1 / T.tubeN, 0, T.tubeAngle, 0, 2);
+    s.position.set(x * mm, L.y * mm, L.z * mm);
+    s.target.position.set(T.aimX * mm, (cfg.box.Y - 250) * mm, 0);
+    s.shadow.mapSize.set(T.map, T.map);
+    s.shadow.camera.near = 2; s.shadow.camera.far = 250;
+    s.shadow.bias = -0.0002; s.shadow.normalBias = 0.01; s.shadow.radius = 2;
+    s.visible = false;
+    scene.add(s, s.target);
+    s.target.updateMatrixWorld();
+    accumulate(s, acc.A, true);
+    accumulate(s, acc.B, false);
+  }
+  // рассеянный свет комнаты: купол направленных источников перед стеной (косинусное распределение)
+  for (let i = 0; i < T.domeN; i++) {
+    const u = (i + 0.5) / T.domeN, phi = i * 2.399963;           // спираль Фибоначчи
+    const r = Math.sqrt(u), dx = r * Math.cos(phi), dy = r * Math.sin(phi), dz = Math.sqrt(1 - u);
+    const d = new THREE.DirectionalLight(0xffffff, 1 / T.domeN);
+    d.position.set(cfg.box.X * mm + dx * 200, cfg.box.Y * mm + dy * 200, dz * 200);
+    d.target.position.set(cfg.box.X * mm, cfg.box.Y * mm, 0);
+    const c = d.shadow.camera; c.left = c.bottom = -115; c.right = c.top = 115; c.near = 1; c.far = 600;
+    if (Math.abs(dy) > 0.85) c.up.set(0, 0, 1);               // почти вертикальный луч: lookAt без вырождения
+    d.shadow.mapSize.set(T.map, T.map); d.shadow.bias = -0.0003; d.shadow.normalBias = 0.01; d.shadow.radius = 1.5;
+    d.visible = false;
+    scene.add(d, d.target);
+    d.target.updateMatrixWorld();
+    accumulate(d, acc.C, true);
+    accumulate(d, acc.D, false);
+  }
+  // итог: отношения в R и G, прямой свет трубки (×shadeB) в B
+  renderer.setRenderTarget(null);
+  renderer.setClearColor(0x000000, 1); renderer.clear();
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: { A: { value: acc.A.texture }, B: { value: acc.B.texture }, C: { value: acc.C.texture }, D: { value: acc.D.texture }, kB: { value: T.kB } },
+    vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: `uniform sampler2D A,B,C,D; uniform float kB; varying vec2 v;
+      void main(){ float a=texture2D(A,v).r, b=texture2D(B,v).r, c=texture2D(C,v).r, d=texture2D(D,v).r;
+        gl_FragColor = vec4(b>1e-6 ? clamp(a/b,0.,1.) : 1., d>1e-6 ? clamp(c/d,0.,1.) : 1., clamp(b*kB,0.,1.), 1.); }`,
+    depthTest: false, depthWrite: false }));
+  const s2 = new THREE.Scene(); s2.add(quad);
+  renderer.render(s2, new THREE.Camera());
+} else {
+  renderer.render(scene, cam);
+}
+document.title = 'ready';
+</script></body></html>
