@@ -35,3 +35,8 @@ output/bannery-vystavka/koncepcii-2/d*/d?-v3-*.png
 output/bannery-vystavka/koncepcii/k*/k?-v3-*.png
 output/kalendar-2027/vektor-*/print/
 inbox/**/*.webp
+# буклет и визитки: печатные растры и промежуточные HTML/PNG пересобираются из src
+output/buklet/print/
+output/buklet/src/html/
+output/vizitki/print/
+output/vizitki/src/html/
