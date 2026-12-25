@@ -41,7 +41,7 @@ export default {
       <div class="obj-sport" data-glow>
         ${shot('sport-01', 'Муниципальный бассейн 25 м с дорожками, на переднем плане лестница', '', { sizes: '(max-width: 767px) 100vw, 58vw', cls: 'obj-sport-main' })}
         <div class="obj-sport-side">
-          ${shot('sport-02', 'Тот же муниципальный бассейн с другой стороны: дорожки и флажки над водой', '', { sizes: '(max-width: 767px) 100vw, 42vw', d: 1 })}
+          ${shot('sport-03', 'Тот же муниципальный бассейн сверху: дорожки, флажки над водой, стартовые тумбы', '', { sizes: '(max-width: 767px) 100vw, 42vw', d: 1 })}
           <div class="obj-card rv rv-d2">
             <h3>${MUNI.type}</h3>
             <dl>${MUNI.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
@@ -71,7 +71,7 @@ export default {
       </div>
       <div class="obj-pair" data-glow>
         ${shot('montazh-plenka', 'Монтажники укладывают плёнку в чаше бассейна', 'Монтаж плёнки в чаше')}
-        ${shot('tehpom-filtry', 'Техпомещение: фильтры и трубы обвязки с кранами', 'Обвязка фильтров и теплообменника в техпомещении', { d: 1 })}
+        ${shot('tehpom-nasosy2', 'Техпомещение: насосы на постаменте, большой фильтр и обвязка с фланцевыми кранами', 'Насосы и обвязка фильтров в техпомещении', { d: 1 })}
       </div>
     </div>
 

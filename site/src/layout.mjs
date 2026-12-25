@@ -48,12 +48,14 @@ const PH = {
   'otdyh-vecher': [1280, 640, 3 / 2],
   'sport-01': [1600, 800, 3 / 2],
   'sport-02': [1280, 640, 3 / 2],
+  'sport-03': [1280, 640, 3 / 2],
   'shchit-front': [1200, 600, 0.8],
   'shchit-ugol': [768, 480, 0.8],
   'tehpom-shchit': [576, 400, 0.8],
   'tehpom-nasosy': [576, 400, 0.8],
   'montazh-plenka': [1080, 640, 3 / 2],
   'tehpom-filtry': [900, 600, 3 / 2],
+  'tehpom-nasosy2': [900, 600, 3 / 2],
 };
 export const img = (name, alt, { sizes = '100vw', cls = '', eager = false } = {}) => {
   const [big, small, r] = PH[name];
