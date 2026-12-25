@@ -153,7 +153,7 @@ const ba = `
       ${img('shchit-stalo', 'Техпомещение после: на стене один бокс Aquaservice', { sizes: '(max-width: 1440px) 100vw, 1312px', cls: 'ba-after' })}
       ${img('shchit-bylo', 'Техпомещение до: четыре прибора разных производителей и пучки проводов', { sizes: '(max-width: 1440px) 100vw, 1312px', cls: 'ba-before' })}
       ${PINS.map(([x, y, t], i) => `<span class="ba-pin" data-x="${x}" style="left:${x}%;top:${y}%"><i>${i + 1}</i>${t}</span>`).join('')}
-      <span class="ba-pin ba-pin--ok" data-x="49" data-after style="left:49%;top:22%"><i>1</i>Aquaservice</span>
+      <span class="ba-pin ba-pin--ok" data-x="49" data-after style="left:49%;top:12%"><i>1</i>Aquaservice</span>
       <span class="ba-tag ba-tag--l badge">Было: 4 прибора</span>
       <span class="ba-tag ba-tag--r badge badge--brand">Стало: 1 контроллер</span>
       <input type="range" min="0" max="100" value="90" step="0.5" aria-label="Сравнить щит до и после">
