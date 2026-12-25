@@ -1,0 +1,157 @@
+/* Ролл-апы PoolM 2027, v4.2. Общие стили двух тем: d2 (светлая) и k2 (тёмная).
+   Холст = печатный файл 850 × 2160 мм. Координаты — мм от верха холста.
+   Безопасные зоны (одинаково в build.cjs и README):
+     0–2000     видимое поле; верхние 60 мм без текста (планка и её тень);
+     2000–2160  кассета: только фон;
+     ниже 1950  ничего важного (низ блока и схемы стоит на 1950).
+   Сетка: поля по 70 мм слева и справа, колонка 710 мм (ширины задаёт build.cjs).
+   Верх ролл-апа — один поток (.stack) с заданными отступами: элементы не могут наехать друг на друга.
+   Цвета: синие акценты подобраны под ISO Coated v2 (ΔE2000 между экраном и печатью ≤ 4,5; проверка — README).
+   Фирменный #102A83 на экране; в печатном PDF фирменный синий — C100 M90 Y0 K10 (context/company.md), см. README «PDF».
+   Шрифт сайта: site/src/assets/css/site.css */
+
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url(/site/src/assets/fonts/inter-tight-cyrillic-wght-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url(/site/src/assets/fonts/inter-tight-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url(/site/src/assets/fonts/inter-tight-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* строчная l с хвостиком: «PRO Cl» не читается как «PRO CI» */
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url(/site/src/assets/fonts/inter-tight-l-wght-normal.woff2) format('woff2'); unicode-range: U+006C; }
+
+:root {
+  --brand: #102A83; --accent: #3B63C9; --sky: #A9C2E0;
+  --ink: #0C1424; --ink-600: #4F5A68; --tile-100: #E8EDF8; --grout: #D6DDEC;
+  --signal: #FF5A1F;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { width: 850mm; height: 2160mm; overflow: hidden; font-family: 'Inter Tight', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+.page { position: relative; width: 850mm; height: 2160mm; overflow: hidden; }
+.page > * { position: absolute; }
+img { display: block; }
+svg { display: block; overflow: visible; }
+p, h1, ul { margin: 0; padding: 0; }
+
+/* ---------- темы ---------- */
+/* D2: чисто белый фон (v4.2, критик В3: без сетки плитки) */
+.d2 { background: #fff; color: var(--ink); }
+/* K2: глубина — чистый градиент без каустики (v4.2, критик В4: каустика была растром 51 ppi).
+   Нижние синие и свечение подобраны под печать (было #0A1C57, #081A4F и свечение #2979FF — в печати сереют на ΔE 6,5–9,8) */
+.k2 { background: radial-gradient(90% 46% at 50% 64%, rgba(74,115,207,.40) 0%, rgba(74,115,207,0) 70%), linear-gradient(180deg, #11308F 0%, #1F295B 58%, #1C2855 100%); color: #fff; }
+
+/* вода внизу: верхний край — волна из логотипа */
+.base { left: 0; width: 850mm; }
+.base svg { position: absolute; left: 0; top: 0; width: 850mm; }
+
+/* ---------- поток ---------- */
+.stack { display: flex; flex-direction: column; align-items: center; }
+.stack > * { flex: none; }
+
+/* ---------- заголовки ---------- */
+/* интерлиньяж 1,06: бреве «й» во второй строке не подходит к хвостам «у» и «р» первой (при 1,0 зазор был ~3 мм) */
+.h1 { width: 100%; transform: translateX(-2mm); /* центр по видимым краям строки «Система управления» */ text-align: center; font-weight: 760; letter-spacing: -.05em; line-height: 1.06; white-space: nowrap; }
+.d2 .h1 { color: var(--brand); }
+.sub { width: 100%; text-align: center; font-weight: 520; letter-spacing: -.015em; line-height: 1.1; white-space: nowrap; }
+.d2 .sub { color: var(--accent); }
+.k2 .sub { color: var(--sky); }
+
+/* ---------- пункты: две колонки по три ----------
+   Правая колонка по ширине «Защита от затопления» в одну строку, левая — остаток. Переносы заданы в тексте.
+   В ряду обе ячейки выровнены по верху: заголовки стоят на одной высоте. Между пунктами воздух, без линий */
+.feat { width: 100%; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: repeat(3, auto); grid-auto-flow: column; align-items: start; }
+.feat li { display: flex; align-items: flex-start; gap: 12mm; white-space: nowrap; }
+.feat .ic { flex: none; width: 58mm; height: 58mm; margin-top: 4mm; /* верх круга = верх прописных заголовка: круг не выступает над пунктом */ border-radius: 50%; display: grid; place-items: center; }
+.feat .ic svg { width: 38mm; height: 38mm; fill: none; stroke: currentColor; stroke-width: 3.3; stroke-linecap: round; stroke-linejoin: round; }
+.d2 .feat .ic { background: var(--tile-100); color: var(--brand); }
+.d2 .feat .al .ic { background: #FFE6DB; color: var(--signal); }
+.k2 .feat .ic { background: var(--accent); color: #fff; box-shadow: 0 0 0 1.4mm rgba(169,194,224,.25); }
+.k2 .feat .al .ic { background: var(--signal); }
+.feat b { display: block; font-size: 31mm; line-height: 1.04; font-weight: 720; letter-spacing: -.025em; }
+.feat span { display: block; margin-top: 4mm; font-size: 23mm; line-height: 1.14; font-weight: 470; letter-spacing: -.01em; }
+.d2 .feat b { color: var(--ink); }
+.d2 .feat span { color: var(--ink-600); }
+.k2 .feat span { color: var(--sky); }
+
+/* ---------- четыре комплектации: в воде (v4.2, критик В1) ----------
+   Плашки одной ширины 4 × 170,3, интервал 9,3 (критик В5); белые на синем. Иерархия (критик В8): «Четыре основные комплектации»
+   тише заголовков пунктов — светло-голубой и полужирный 640 против тёмного 720; самый сильный в нижней зоне — призыв (38 мм, белый 760) */
+.inwater { width: 100%; display: flex; flex-direction: column; color: #fff; }
+.inwater > * { flex: none; }
+.kit-h { width: 100%; font-size: 30mm; line-height: 1; font-weight: 640; letter-spacing: -.02em; color: var(--sky); }
+.kit { width: 100%; display: grid; align-items: stretch; }
+.kit div { border-radius: 5mm; padding: 8mm 8mm 8mm; white-space: nowrap; background: #fff; }
+.kit b { display: block; font-size: 26mm; line-height: 1; font-weight: 770; letter-spacing: -.045em; color: var(--brand); }
+.kit span { display: block; margin-top: 4mm; font-size: 20mm; line-height: 1.05; font-weight: 520; letter-spacing: -.01em; color: var(--ink-600); }
+.kit-f { width: 100%; font-size: 25mm; line-height: 1.12; font-weight: 560; letter-spacing: -.018em; color: #fff; white-space: nowrap; }
+/* низ: слева строка про опции и призыв, справа QR — низ подписи QR по низу строки контактов (QR стоит рядом с призывом) */
+.lower { width: 100%; display: flex; justify-content: space-between; align-items: flex-end; }
+.leftcol { display: flex; flex-direction: column; }
+.inwater .qrbox.r { margin-top: 0; margin-bottom: 5.5mm; }   /* v4.3: QR на месте, подпись на 4,3 мм выше (было 7 + 1,2; сумма та же) */
+.inwater .qr-cap { margin-top: 2.7mm; }
+
+/* ---------- призыв, QR, контакты ---------- */
+.ctarow { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; }
+.ctarow.c2 { justify-content: flex-start; gap: 66mm; /* подпись «Наши объекты» (136 мм) шире кода 100 мм: текст начинается через 30 мм после неё */ }
+.qrbox { flex: none; display: flex; flex-direction: column; }
+.qrbox.r { align-items: flex-end; margin-top: 5.6mm; /* верх QR = верх прописных призыва */ }
+.qrbox.l { align-items: flex-start; margin-top: 4.4mm; }
+.qr { border-radius: 4mm; background: #fff; overflow: hidden; }
+.qr svg { width: 100%; height: 100%; }
+.d2 .qr { box-shadow: 0 0 0 .7mm var(--grout); }
+.inwater .qr { box-shadow: none; }
+.qr-cap { margin-top: 7mm; font-size: 20mm; line-height: 1.1; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+.d2 .qr-cap { color: var(--ink-600); }
+.k2 .qr-cap, .inwater .qr-cap { color: var(--sky); }
+.cta { font-size: 38mm; line-height: 1.06; font-weight: 760; letter-spacing: -.03em; white-space: nowrap; }
+.c2 .cta { font-size: 33mm; }
+.d2 .cta { color: var(--brand); }
+.d2 .inwater .cta, .d2 .inwater .contact { color: #fff; }
+.contact { margin-top: 10mm; font-size: 27mm; line-height: 1.1; font-weight: 600; letter-spacing: -.012em; white-space: nowrap; }
+.c2 .contact { font-size: 25mm; margin-top: 8mm; }
+.d2 .contact { color: var(--ink); }
+
+/* ---------- герой «Контроллера» и подписи к модулям ---------- */
+/* блок в потоке (v4.2): рамка во всю колонку высотой с картинку, внутри картинка, выноски и подписи — от левого поля */
+.herobox { position: relative; width: 100%; }
+.herobox > * { position: absolute; }
+/* тень — отдельный силуэт под картинкой (в PDF картинка остаётся исходным файлом, растрируется только тень) */
+.hero-sh, .schema-sh { filter: brightness(0) blur(9mm); opacity: .4; transform: translateY(14mm); }
+.d2.proba-a .hero-sh { opacity: .28; }
+.schema, .schema-sh { object-fit: contain; object-position: 0 100%; }
+.leaders { pointer-events: none; }
+.leaders path { fill: none; stroke: var(--signal); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.leaders circle { fill: var(--signal); stroke: #fff; stroke-width: 1.6; }
+.lab { margin: 0; font-weight: 640; letter-spacing: -.015em; color: #fff; white-space: nowrap; }
+.d2.proba-a .lab { color: var(--ink); }  /* проба a: блок и подписи на белом фоне */
+
+/* ---------- «Строительство» ---------- */
+.y20 { width: 100%; /* сдвиг к центру по видимым краям задаёт build.cjs */ display: flex; justify-content: center; align-items: baseline; white-space: nowrap; font-weight: 800; }
+.y20 .n { letter-spacing: -.045em; line-height: .74; }
+.y20 .l { letter-spacing: -.02em; line-height: .74; margin-left: 10mm; }
+.d2 .y20 { color: var(--brand); }
+/* «в деле»: трекинг −0,02 em — «е» и «л» не слипаются */
+.vdele { width: 100%; text-align: center; font-weight: 760; letter-spacing: -.02em; line-height: .8; white-space: nowrap; }
+.d2 .vdele { color: var(--accent); }
+.k2 .vdele { color: #91B3FA; }
+.what { width: 100%; text-align: center; font-weight: 720; letter-spacing: -.03em; line-height: 1.04; white-space: nowrap; }
+.d2 .what { color: var(--ink); }
+.grid { width: 100%; display: grid; }
+.ph { border-radius: 4mm; background-size: cover; background-repeat: no-repeat; }
+.d2 .ph { box-shadow: 0 0 0 .6mm rgba(16,42,131,.10); }
+.k2 .ph { box-shadow: 0 0 0 .9mm rgba(255,255,255,.8); }
+
+/* техсхема: прямо на «воде», как блок на «Контроллере»; прозрачные поля файла срезаются (object-view-box) */
+.schema.stub { border: 1.6mm dashed #9FB3D9; border-radius: 6mm; display: grid; place-content: center; text-align: center;
+  background: repeating-linear-gradient(135deg, #F4F7FD 0 12mm, #EAF0FA 12mm 24mm); color: #2F4F94; }
+.schema.stub b { display: block; font-size: 110mm; line-height: 1; font-weight: 800; letter-spacing: .06em; }
+.schema.stub span { display: block; margin-top: 8mm; font-size: 20mm; line-height: 1.25; font-weight: 520; }
+
+/* лупа на щит (появляется, когда есть output/tehshema/shchit-bbox.json) */
+.lupa { border-radius: 50%; overflow: hidden; background-color: #fff; background-repeat: no-repeat; box-shadow: 0 0 0 2.4mm #fff, 0 18mm 26mm -8mm rgba(0,0,0,.5); }
+/* внутри лупы — стена техпомещения, синяя панель и щит, как на схеме (цвета сняты с shema-print.png: стена #DBDCDE, панель #08298F) */
+.lupa-in { position: absolute; inset: 0; background: radial-gradient(70% 70% at 45% 40%, #E6E7E9 0%, #D3D5D8 100%); }
+.lupa-panel { position: absolute; left: 50%; top: 51%; width: 116mm; height: 124mm; transform: translate(-50%, -50%); border-radius: 2.5mm; background: #0B2A8F; box-shadow: inset 0 0 0 .8mm rgba(255,255,255,.12); }
+.lupa-box { position: absolute; left: 50%; top: 50%; height: 124mm; transform: translate(-50%, -50%); filter: drop-shadow(0 3mm 4mm rgba(0,0,0,.35)); }
+.lupa-cap { margin: 0; text-align: right; /* шире круга: правый край по правому краю круга и полю 780 */ font-size: 26mm; line-height: 1.1; font-weight: 640; letter-spacing: -.015em; color: #fff; white-space: nowrap; }
+/* рамка на щите и линия к лупе: 2 мм, сигнальный оранжевый (критик В7) */
+.lupa-l path { stroke: var(--signal); stroke-width: 2; }
+.lupa-l rect { fill: none; stroke: var(--signal); stroke-width: 2; }

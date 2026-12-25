@@ -1,0 +1,93 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- v4: рендер блока в щите IP40 для ролл-апов. Модель сайта site/src/assets/js/block3d.js (щит 18 и 24 модуля,
+     глубина 11,2 см). Сервер отдаёт корень репозитория, снимает render3d.cjs.
+     Параметры: v — версия (aquaservice, plus, pro, pro-cl), o — дверца (0 закрыта … 1 ≈ 112°), rx, ry — поворот,
+     d — расстояние камеры, cx, cy, ly — сдвиг камеры и точка взгляда, fov, pr — плотность, sh=0 — без пятна тени.
+     Точки подписей берутся из userData.anchors модели (лицо модуля: задняя плоскость модулей + 5,8 см),
+     а не из постоянных z = 6.3 и 7, как было в concepts-2/src/box.html под старый щит глубиной 6,3 см. -->
+<style>
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-cyrillic-wght-normal.woff2);unicode-range:U+0400-045F}
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-latin-wght-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-l-wght-normal.woff2);unicode-range:U+006C}
+html,body{margin:0;height:100%;background:transparent}canvas{width:100vw;height:100vh;display:block}
+</style></head><body><canvas id="c"></canvas>
+<script type="module">
+import { buildBlock, setExplode, createStage } from '/site/src/assets/js/block3d.js';
+const q = new URLSearchParams(location.search);
+await document.fonts.load('600 20px "Inter Tight"', 'AQUASERVICE PRO Cl Насос');
+const st = createStage(document.getElementById('c'), { shadow: q.get('sh') !== '0', fov: +(q.get('fov') || 24) });
+const THREE = st.THREE;
+const block = await buildBlock({ variant: q.get('v') || 'pro-cl', font: '"Inter Tight"', logoUrl: '/site/src/assets/img/logo-white.svg' });
+st.scene.add(block);
+const { W, H, D } = block.userData;
+setExplode(block, 0, +(q.get('o') || 0));
+// dp — дверца для печати на тёмном фоне ролл-апа. На сайте лист дверцы тёмный (smoke 0x2a3036) и при открытии
+// прозрачнее (DOOR_TINT 0,36), а за ним светлая страница — поэтому он выглядит серым дымчатым. На синем фоне ролл-апа
+// тот же лист становится синим, а светлые рёбра по кромкам дают «лесенку». Здесь лист светлее и плотнее, рёбра и кромки
+// приглушены, чтобы дверца читалась как на сайте и на фото корпуса (inbox/korpus-v2/24/02-otkryt.png). Геометрия — сайта.
+if (q.get('dp')) {
+  const [c, a, r, e] = q.get('dp').split(',').map(Number); // цвет листа (серый 0–255), плотность листа, рельеф, кромки
+  block.userData.parts.door.traverse((m) => {
+    if (!m.isMesh) return;
+    const mt = m.material;
+    if (mt.name === 'smoke') { mt.color.setRGB(c / 255, c / 255, (c + 4) / 255); mt.opacity = a; block.userData.parts.door.userData.tint = null; }
+    else if (mt.map && mt.transparent) mt.opacity = r;
+    else if (mt.transparent) { mt.opacity = e; mt.color.setRGB(0.78, 0.8, 0.82); }
+  });
+}
+// flat=1 — дверца без дуги в плане (только для печати, v4.2): открытая на 100–110° дуговая дверца даёт на кадре
+// изогнутый нижний край («J»), критик просит прямые кромки. Снимаем с листа, кромок и защёлки стрелку дуги лица:
+// z −= (√(R² − x²) − √(R² − xa²)) при |x| < xa, где R = bowR, xa — стык лица со скруглением (как planProfile в block3d.js).
+if (q.get('flat') === '1') {
+  const B = block.userData.box, R = B.bowR, r = B.R;
+  const sl = (x) => -x / Math.sqrt(R * R - x * x);
+  const ae = Math.PI / 2 + Math.atan(sl(-(W / 2 - r))), XA = Math.abs(-W / 2 + r + r * Math.cos(ae));
+  const off = (x) => (Math.abs(x) < XA ? Math.sqrt(R * R - x * x) - Math.sqrt(R * R - XA * XA) : 0);
+  const g = block.userData.parts.door.children.find((o) => o.isGroup);
+  const done = new Set();
+  for (const m of g.children) {
+    if (!m.isMesh) continue;
+    if (m.geometry.type === 'CylinderGeometry' || m.geometry.type === 'RoundedBoxGeometry' || m.geometry.parameters?.radiusTop) { m.position.z -= off(m.position.x); continue; }
+    if (done.has(m.geometry)) continue; done.add(m.geometry);
+    const P = m.geometry.attributes.position, N = m.geometry.attributes.normal;
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i) + m.position.x, o = off(x);
+      if (o > 0) { P.setZ(i, P.getZ(i) - o); if (N && Math.abs(x) < XA - 0.05) N.setXYZ(i, 0, 0, Math.sign(N.getZ(i)) || 1); }
+    }
+    P.needsUpdate = true; if (N) N.needsUpdate = true; m.geometry.computeBoundingSphere(); m.geometry.computeBoundingBox();
+  }
+}
+block.rotation.set(+(q.get('rx') || 0.08), +(q.get('ry') || -0.42), 0);
+if (st.blob) { st.blob.visible = q.get('sh') !== '0'; st.blob.scale.set(W * 1.6, W * 0.7, 1); st.blob.position.set(0, -H / 2 - 1.5, 2); }
+st.camera.position.set(+(q.get('cx') || 0), +(q.get('cy') || 4), +(q.get('d') || 110));
+st.camera.lookAt(+(q.get('cx') || 0), +(q.get('ly') || 3), 0);
+const pr = +(q.get('pr') || 2);
+st.renderer.setPixelRatio(pr);
+st.renderer.setSize(innerWidth, innerHeight, false);
+st.camera.aspect = innerWidth / innerHeight; st.camera.updateProjectionMatrix();
+st.renderer.render(st.scene, st.camera);
+// точки подписей в пикселях холста: лицо каждого модуля (anchors модели), антенна, дверца
+block.updateMatrixWorld(true);
+const A = {};
+const put = (k, v) => { const p = v.clone().project(st.camera); A[k] = [Math.round((p.x + 1) / 2 * innerWidth * pr), Math.round((1 - p.y) / 2 * innerHeight * pr)]; };
+const mods = block.userData.parts.mods;
+for (const [k, v] of Object.entries(block.userData.anchors)) {
+  if (k === 'antenna') put(k, block.userData.parts.back.localToWorld(v.clone()));
+  else if (k === 'door' || k === 'box') put(k, block.localToWorld(v.clone()));
+  else put(k, mods.localToWorld(v.clone()));
+}
+// габарит щита на кадре: восемь углов коробки W × H × D
+const C = [];
+for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const z of [0, D]) { const p = block.localToWorld(new THREE.Vector3(sx * W / 2, sy * H / 2, z)).project(st.camera); C.push([(p.x + 1) / 2 * innerWidth * pr, (1 - p.y) / 2 * innerHeight * pr]); }
+A.frame = [Math.min(...C.map((c) => c[0])), Math.min(...C.map((c) => c[1])), Math.max(...C.map((c) => c[0])), Math.max(...C.map((c) => c[1]))].map(Math.round);
+A.depth = D;
+// экранные рамки модулей и частей щита: по ним прокладываются выноски (мимо крышки и плашки версии)
+const rect = (o) => { const b = new THREE.Box3().setFromObject(o); const P = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const p = new THREE.Vector3(x, y, z).project(st.camera); P.push([(p.x + 1) / 2 * innerWidth * pr, (1 - p.y) / 2 * innerHeight * pr]); } return [Math.min(...P.map((c) => c[0])), Math.min(...P.map((c) => c[1])), Math.max(...P.map((c) => c[0])), Math.max(...P.map((c) => c[1]))].map(Math.round); };
+A.mods = {};
+const keys = Object.keys(block.userData.anchors).filter((k) => !['antenna', 'door', 'box'].includes(k));
+mods.children.forEach((g, i) => { A.mods[keys[i] || 'm' + i] = rect(g); });
+A.parts = {};
+for (const [k, o] of Object.entries(block.userData.parts)) if (o && o.isObject3D) A.parts[k] = rect(o);
+window.__A = A;
+document.title = 'ready';
+</script></body></html>

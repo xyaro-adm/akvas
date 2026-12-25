@@ -1,0 +1,182 @@
+/* Евробуклет Аквасервиса v4: язык сайта (site/src/assets/css/site.css, страница /bloki).
+   Светлый чистый фон (бумага), рендер щита на светло-голубой плитке со скруглением и мягкой тенью,
+   плашка-тег над названием, крупное название, короткое описание, списки с тонкими разделителями,
+   PRO Cl на тёмно-синей карточке, обложка — тёмно-синий градиент сайта.
+   Цвета только из палитры (lib.cjs → CSS-переменные): в печати каждая переменная — одна краска.
+   Кегли в pt, размеры в мм. Мелкий текст не меньше 8 pt. */
+
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url(/site/src/assets/fonts/inter-tight-cyrillic-wght-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url(/site/src/assets/fonts/inter-tight-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url(/site/src/assets/fonts/inter-tight-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* строчная l с хвостиком (как на сайте): «PRO Cl» не читается как «PRO CI» */
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url(/site/src/assets/fonts/inter-tight-l-wght-normal.woff2) format('woff2'); unicode-range: U+006C; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; }
+body { font-family: 'Inter Tight', system-ui, sans-serif; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+p, h1, h2, h3, ul, ol, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img { display: block; }
+svg { display: block; overflow: visible; }
+.abs { position: absolute; }
+.nw { white-space: nowrap; }
+p, li { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }
+
+/* лист с вылетами 301 × 214, рез с (2, 2); полоса в мм от угла по резу */
+.sheet { position: relative; width: 301mm; height: 214mm; overflow: hidden; background: rgb(var(--paper)); }
+.pn { position: absolute; top: 2mm; height: 210mm; }
+
+/* ---------- цвета текста ---------- */
+.ti { color: var(--t-ink); }          /* тёмный: в печати K100 поверх фона */
+.tg { color: var(--t-gray); }         /* серый: K72 поверх фона */
+.tb { color: rgb(var(--brand)); }
+.tw { color: rgb(var(--paper)); }
+.td { color: rgb(var(--onDeep)); }
+
+/* ---------- типографика ---------- */
+.h2 { font-size: 15pt; line-height: 1.08; font-weight: 600; letter-spacing: -.035em; color: var(--t-ink); }
+.h3 { font-size: 10pt; line-height: 1.15; font-weight: 600; letter-spacing: -.018em; color: var(--t-ink); }
+.sub { font-size: 8.5pt; line-height: 1.2; font-weight: 600; letter-spacing: -.008em; color: var(--t-ink); }
+.txt { font-size: 8.5pt; line-height: 1.32; font-weight: 420; letter-spacing: .002em; color: var(--t-ink); }
+.txt.tg { color: var(--t-gray); }
+.sm { font-size: 8pt; line-height: 1.3; font-weight: 420; letter-spacing: .006em; }
+
+/* ---------- фото: скругление 3 мм, подпись на белой плашке ---------- */
+.ph { position: absolute; overflow: hidden; border-radius: 3mm; margin: 0; }
+.ph > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cap { position: absolute; left: 2.6mm; bottom: 2.6mm; z-index: 2; max-width: calc(100% - 5.2mm); padding: 1.15mm 2.2mm 1.2mm; border-radius: 1.4mm;
+  background: rgb(var(--paper)); font-size: 8pt; line-height: 1.15; font-weight: 550; letter-spacing: .004em; color: var(--t-ink); white-space: nowrap; }
+
+/* ---------- плитка рендера (--scene сайта) ---------- */
+.tile { position: absolute; overflow: hidden; border-radius: 3mm;
+  background: radial-gradient(130% 110% at 50% 0%, rgb(var(--tileTop)) 0%, rgb(var(--tileTop)) 22%, rgb(var(--tileBot)) 100%); }
+.tile .floor { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--shadow) / .34), rgb(var(--shadow) / .14) 55%, rgb(var(--shadow) / 0)); }
+.tile img, .cover-blok { position: absolute; display: block; }
+/* плитка на тёмно-синем (PRO Cl): светлее фона, как .tier--top .tier-scene */
+.deep .tile { background: radial-gradient(110% 100% at 50% 0%, rgb(var(--paper) / .26) 0%, rgb(var(--paper) / .07) 75%);
+  box-shadow: inset 0 0 0 .22mm rgb(var(--paper) / .16); }
+.deep .tile .floor { background: radial-gradient(closest-side, rgb(var(--navyDeep) / .62), rgb(var(--navyDeep) / .25) 55%, rgb(var(--navyDeep) / 0)); }
+
+/* ---------- плашки ---------- */
+.tag { display: inline-flex; align-items: center; height: 4.6mm; padding: 0 2.1mm; border-radius: 9mm; background: rgb(var(--tag));
+  font-size: 8pt; line-height: 1; font-weight: 560; letter-spacing: .004em; color: rgb(var(--brand)); white-space: nowrap; }
+.pill { display: inline-flex; align-items: center; height: 4.6mm; padding: 0 2mm; border-radius: 9mm; box-shadow: inset 0 0 0 .25mm rgb(var(--line));
+  font-size: 8pt; line-height: 1; font-weight: 560; letter-spacing: .004em; color: var(--t-ink); white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; height: 4.8mm; padding: 0 2mm; border-radius: 1.4mm; background: rgb(var(--tag));
+  font-size: 8pt; line-height: 1; font-weight: 500; letter-spacing: .004em; color: var(--t-ink); white-space: nowrap; }
+.deep .tag { background: rgb(var(--paper)); color: rgb(var(--brand)); }
+.deep .pill { box-shadow: inset 0 0 0 .25mm rgb(var(--paper) / .45); color: rgb(var(--paper)); }
+.deep .chip { background: rgb(var(--paper) / .14); color: rgb(var(--paper)); }
+
+/* ---------- списки с тонкими разделителями (.box-list сайта) ---------- */
+.list { margin-top: 1.2mm; }
+.sub + .all { margin-top: 2mm; }
+.list li { position: relative; padding: .7mm 0 .7mm 3.4mm; border-top: .2mm solid rgb(var(--line));
+  font-size: 8pt; line-height: 1.25; font-weight: 420; letter-spacing: .006em; color: var(--t-ink); }
+.list li::before { content: ''; position: absolute; left: 0; top: calc(.7mm + .5lh - .65mm); width: 1.3mm; height: 1.3mm; border-radius: 50%; background: rgb(var(--brand)); }
+.list li b { font-weight: 620; }
+.list li.all { padding-left: 0; color: var(--t-gray); }
+.list li.all::before { display: none; }
+.deep .list li { border-top-color: rgb(var(--paper) / .16); color: rgb(var(--paper)); font-weight: 470; }
+.deep .list li::before { background: rgb(var(--dotDeep)); }
+.deep .list li.all, .deep .tg { color: rgb(var(--onDeep)); }
+
+/* ---------- половина версии ---------- */
+.ver { position: absolute; }
+.ver .nm { position: absolute; font-size: 17pt; line-height: 1; font-weight: 600; letter-spacing: -.04em; color: var(--t-ink); white-space: nowrap; }
+.ver .who { position: absolute; font-size: 8.5pt; line-height: 1.3; font-weight: 420; letter-spacing: .002em; color: var(--t-gray); }
+.ver .col { position: absolute; }
+.ver .note { display: flex; gap: 1.8mm; align-items: flex-start; margin: 0; font-size: 8pt; line-height: 1.25; font-weight: 420; color: var(--t-gray); }
+.ver .note svg { flex: none; width: 3.6mm; height: 3.6mm; margin-top: -.1mm; color: rgb(var(--brand)); }
+.ver .addrow { position: absolute; display: flex; flex-wrap: wrap; gap: 1.5mm; }
+.deep .nm { color: rgb(var(--paper)); }
+.deep .who { color: rgb(var(--onDeep)); }
+.deep .sub { color: rgb(var(--paper)); }
+.deep .note { color: rgb(var(--onDeep)); }
+.deep .note svg { color: rgb(var(--dotDeep)); }
+
+/* ---------- тёмно-синий (--navy сайта): обложка и карточка PRO Cl ---------- */
+.navy { position: absolute; overflow: hidden;
+  background: radial-gradient(110% 70% at 88% 0%, rgb(var(--navyHi) / .55) 0%, rgb(var(--navyHi) / 0) 62%), linear-gradient(180deg, rgb(var(--navyTop)) 0%, rgb(var(--navyBot)) 100%); }
+.cover .navy { background: radial-gradient(120% 55% at 92% 0%, rgb(var(--navyHi) / .55) 0%, rgb(var(--navyHi) / 0) 64%), linear-gradient(180deg, rgb(var(--navyTop)) 0%, rgb(var(--navyBot)) 100%); }
+.cover .spot { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--navyHi) / .30), rgb(var(--navyHi) / .10) 55%, rgb(var(--navyHi) / 0)); }
+.cover .floor { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--navyDeep) / .7), rgb(var(--navyDeep) / .3) 50%, rgb(var(--navyDeep) / 0)); }
+.cover .h1 { position: absolute; font-size: 24pt; line-height: 1.04; font-weight: 600; letter-spacing: -.04em; color: rgb(var(--paper)); }
+.cover .h1 span { display: block; white-space: nowrap; }
+.cover .csub { position: absolute; font-size: 11.5pt; line-height: 1.15; font-weight: 560; letter-spacing: -.012em; color: rgb(var(--onDeep)); white-space: nowrap; }
+.cover .cproof { position: absolute; font-size: 9pt; line-height: 1.2; font-weight: 560; letter-spacing: .002em; color: rgb(var(--paper)); white-space: nowrap; }
+
+/* логотип встроенным SVG, цвет через currentColor */
+.logo { position: absolute; }
+.logo svg { width: 100%; height: 100%; }
+
+/* ---------- светлая карточка ---------- */
+.card { position: absolute; border-radius: 3mm; background: linear-gradient(180deg, rgb(var(--cardTop)) 0%, rgb(var(--cardBot)) 100%); }
+.ico { flex: none; display: grid; place-items: center; border-radius: 1.6mm; background: rgb(var(--tag)); color: rgb(var(--brand)); }
+.ico svg { width: 66%; height: 66%; }
+.ico.solid { border-radius: 50%; background: rgb(var(--brand)); color: rgb(var(--paper)); }
+.ico.paper { background: rgb(var(--paper)); }
+
+/* ---------- полоса 2: функции ---------- */
+.fn { position: absolute; display: grid; grid-template-columns: 1fr 1fr; column-gap: 4mm; row-gap: 2.6mm; }
+.fn li { display: flex; gap: 2.2mm; align-items: flex-start; }
+.fn .ico { width: 6.4mm; height: 6.4mm; margin-top: .2mm; }
+.fn b { display: flex; align-items: center; gap: 1.4mm; font-size: 8.5pt; line-height: 1.2; font-weight: 600; letter-spacing: -.008em; color: var(--t-ink); white-space: nowrap; margin-bottom: .5mm; }
+.fn b em { font-style: normal; display: inline-flex; align-items: center; height: 3.9mm; padding: 0 1.3mm; border-radius: 9mm; box-shadow: inset 0 0 0 .22mm rgb(var(--line));
+  font-size: 8pt; line-height: 1; font-weight: 520; color: var(--t-gray); }
+.fn span { display: block; font-size: 8pt; line-height: 1.28; font-weight: 420; letter-spacing: .006em; color: var(--t-gray); }
+
+.prot { position: absolute; display: flex; flex-direction: column; justify-content: space-between; }
+.prot > div { display: flex; gap: 2.6mm; align-items: flex-start; }
+.prot .ico { width: 6.4mm; height: 6.4mm; }
+.prot b { display: block; font-size: 8.5pt; line-height: 1.2; font-weight: 600; letter-spacing: -.008em; color: var(--t-ink); margin-bottom: .6mm; }
+.prot p { font-size: 8pt; line-height: 1.26; font-weight: 420; letter-spacing: .006em; color: var(--t-ink); }
+
+.rows li { display: flex; align-items: center; gap: 2.2mm; }
+.rows li + li { margin-top: 1.6mm; }
+.rows .ico { width: 5.6mm; height: 5.6mm; }
+.rows span { font-size: 8.5pt; line-height: 1.25; font-weight: 420; color: var(--t-ink); }
+
+.off { display: flex; gap: 2.2mm; align-items: flex-start; margin-top: 3.2mm; padding-top: 2.8mm; border-top: .2mm solid rgb(var(--line)); }
+.off .ico { width: 5.6mm; height: 5.6mm; }
+.off p { font-size: 8.5pt; line-height: 1.3; font-weight: 420; color: var(--t-gray); }
+.off p b { display: block; font-weight: 600; color: var(--t-ink); }
+/* полоса 2: шаг строк 8,9 мм и воздух у разделителя, чтобы низ полосы встал на 202 вместе с соседними */
+.rows.wide li + li { margin-top: 3.1mm; }
+.off.wide { margin-top: 5mm; padding-top: 4.6mm; }
+
+/* ---------- полоса 5 ---------- */
+.lead { font-size: 9.5pt; line-height: 1.25; font-weight: 600; letter-spacing: -.01em; color: var(--t-ink); }
+.eng { position: absolute; display: flex; gap: 2.2mm; align-items: center; }
+.eng .ico { width: 5.6mm; height: 5.6mm; }
+.eng p { font-size: 8.5pt; line-height: 1.3; font-weight: 560; color: var(--t-ink); }
+
+/* ---------- полоса 6: шаги (как .steps сайта, вертикально) ---------- */
+.steps { position: absolute; }
+.steps > li { position: relative; padding-left: 9mm; }
+.steps > li + li { margin-top: 6mm; }
+.steps .node { position: absolute; left: 0; top: -.2mm; width: 5.4mm; height: 5.4mm; border-radius: 50%; background: rgb(var(--brand)); color: rgb(var(--paper));
+  display: grid; place-items: center; font-size: 8.5pt; font-weight: 650; line-height: 1; }
+.steps .rail { position: absolute; left: 2.55mm; width: .3mm; background: rgb(var(--line)); }
+.steps .n { display: block; font-size: 8pt; line-height: 1.2; font-weight: 500; color: var(--t-gray); margin-bottom: .6mm; }
+.steps .h3 { display: block; }
+.steps .txt { margin-top: 1.6mm; }
+.contact { position: relative; margin-top: 2.6mm; display: flex; align-items: center; justify-content: space-between; gap: 3mm;
+  padding: 3.4mm 3.4mm 3.4mm 4mm; border-radius: 3mm; background: linear-gradient(180deg, rgb(var(--cardTop)) 0%, rgb(var(--cardBot)) 100%); }
+.contact .tel { font-size: 14pt; line-height: 1.05; font-weight: 650; letter-spacing: -.025em; color: var(--t-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.contact .web { margin-top: 1.4mm; font-size: 9.5pt; line-height: 1.1; font-weight: 600; color: rgb(var(--brand)); }
+.contact .qrcap { margin-top: 1.2mm; font-size: 8pt; line-height: 1.2; font-weight: 450; color: var(--t-gray); }
+.contact .qr { flex: none; width: 19mm; height: 19mm; padding: 1.2mm; border-radius: 1.6mm; background: rgb(var(--paper)); color: var(--t-ink); }
+.contact .qr svg { width: 100%; height: 100%; }
+
+.hr { position: absolute; height: 0; border-top: .2mm solid rgb(var(--line)); }
+.hrow { display: flex; align-items: center; gap: 2.4mm; }
+.hrow .pill { margin-top: .4mm; }
+/* светлый текст на тёмно-синем в печати вывороткой из 2–3 красок: не тоньше 500, чтобы буквы не забивались при сдвиге форм */
+/* выворотка на карточке PRO Cl: не мельче 9 pt и не тоньше 560 (правка 25.12, v4.1) */
+.deep .who, .deep .tg, .deep .note, .deep .list li, .deep .sub, .deep .pill, .deep .chip, .deep .addrow .sub { font-size: 9pt; font-weight: 560; }
+.deep .sub, .deep .addrow .sub { font-weight: 620; }
+.deep .list li b { font-weight: 700; }   /* термин заметно жирнее пояснения (560) */
+.deep .pill { height: 5mm; }
+.deep .chip { height: 4.8mm; }

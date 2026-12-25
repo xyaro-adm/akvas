@@ -1,16 +1,22 @@
 // Рендер макетов и файлов в печать из page.html (Chromium через Playwright).
-//   node render.js maket          → ../: list.png (4 варианта на стене), shapki.png (4 шапки), shapka-N-*.png (шапки в масштабе 1:1, 300 dpi),
-//                                    polosa-N-deep|paper.png (полосы 1:1, 300 dpi), polosy-deep|paper.png (три полосы на листе)
+//   node render.js maket          → ../: list.png (все четыре варианта на стене), list-proba-cmyk.png (RGB и мягкая цветопроба рядом),
+//                                    shapki.png (четыре шапки, по две в ряд), shapka-N-*.png (шапки 1:1, 300 dpi), polosa-N.png (полосы 1:1, 300 dpi),
+//                                    polosy.png (три полосы на листе), proby/ (отклонённые пробы для сравнения).
+//                                    Во всех PNG прописано 300 dpi (pHYs) — постобработка tools/png-dpi-proof.py
 //   node render.js print [dpi]    → ../print/: те же шапки и полосы без пометок, по умолчанию 350 dpi (перед CMYK)
 //   node render.js one "<query>" out.png <px на мм>   → любой вид, например "view=head&v=3&guides=1"
-// Кадры шапки: CFG.photoDir в lib.js или PHOTOS=/путь/. Playwright: NODE_PATH=/opt/node-tools/node_modules
+//   node render.js kontrast <v>   → таблица контраста шапки (tools/kontrast.py)
+//   node render.js proverka <3|4> → самопроверка «Пловца» и «Воды» в ../proverka-plovec/, ../proverka-voda/ (tools/proverka.py)
+// Кадры шапки: src/foto/ (CFG.photoDir в lib.js) или PHOTOS=/путь/. Playwright: NODE_PATH=/opt/node-tools/node_modules
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
 
 const SRC = __dirname;
 const OUT = path.join(SRC, '..');
-const KEYS = { 1: 'pryzhok', 2: 'smeh', 3: 'prelomlenie', 4: 'gravyura' };
+const KEYS = { 1: 'pryzhok-a', 2: 'smeh', 3: 'plovec', 4: 'voda' };
+const { execFileSync } = require('child_process');
+const post = (args) => execFileSync('python3', ['-I', path.join(SRC, 'tools', 'png-dpi-proof.py'), ...args], { stdio: 'inherit' });
 
 async function shot(browser, query, out, pxPerMm, type) {
   const page = await browser.newPage({ viewport: { width: 800, height: 600 }, deviceScaleFactor: 1 });
@@ -20,6 +26,7 @@ async function shot(browser, query, out, pxPerMm, type) {
   const { W, H } = await page.evaluate(() => window.PAGE);
   const rep = await page.evaluate(() => window.REPORT);
   if (rep.bad.length) console.warn('  не загрузились:', rep.bad);
+  if (process.env.BOXES) fs.writeFileSync(process.env.BOXES, JSON.stringify(rep.boxes, null, 1));   // рамки строк шапки в мм (tools/kontrast.py)
   const w = Math.round(W * pxPerMm), h = Math.round(H * pxPerMm);
   await page.setViewportSize({ width: w, height: h });
   await page.waitForTimeout(200);
@@ -32,22 +39,63 @@ async function shot(browser, query, out, pxPerMm, type) {
   console.log(path.relative(process.cwd(), out), `${W}×${H} мм → ${w}×${h} px`, crops ? '· ' + crops : '');
 }
 
+async function kontrast(browser, v, extra, dir) {
+  const f1 = path.join(dir, 'shapka-300dpi.png'), f0 = path.join(dir, 'shapka-300dpi-bez-teksta.png'), fb = path.join(dir, 'ramki-teksta.json');
+  fs.mkdirSync(dir, { recursive: true });
+  process.env.BOXES = fb;
+  await shot(browser, `view=head&v=${v}${extra}`, f1, 300 / 25.4);
+  delete process.env.BOXES;
+  await shot(browser, `view=head&v=${v}&hide=text${extra}`, f0, 300 / 25.4);
+  execFileSync('python3', ['-I', path.join(SRC, 'tools', 'kontrast.py'), f1, f0, fb, path.join(dir, 'kontrast-karta.png')], { stdio: 'inherit' });
+}
+
 (async () => {
   const [mode = 'maket', a1, a2, a3] = process.argv.slice(2);
   const browser = await chromium.launch();
   if (mode === 'maket') {
-    await shot(browser, 'view=list', path.join(OUT, 'list.png'), 2.6);
-    await shot(browser, 'view=sheet', path.join(OUT, 'shapki.png'), 1000 / 297);
-    for (let v = 1; v <= 4; v++) await shot(browser, `view=head&v=${v}`, path.join(OUT, `shapka-${v}-${KEYS[v]}.png`), 300 / 25.4);
-    for (const theme of ['deep', 'paper']) {
-      for (let n = 1; n <= 3; n++) await shot(browser, `view=strip&n=${n}&theme=${theme}`, path.join(OUT, `polosa-${n}-${theme}.png`), 300 / 25.4);
-      await shot(browser, `view=strips&theme=${theme}`, path.join(OUT, `polosy-${theme}.png`), 6);
-    }
+    const files = [];
+    const S = async (q, f, px) => { await shot(browser, q, f, px); files.push(`${f}::${Math.round(px * 25.4)}`); };  // pHYs = настоящее разрешение файла
+    await S('view=list', path.join(OUT, 'list.png'), 2.6);
+    await S('view=sheet', path.join(OUT, 'shapki.png'), 1000 / 297);
+    for (const v of Object.keys(KEYS)) await S(`view=head&v=${v}`, path.join(OUT, `shapka-${v}-${KEYS[v]}.png`), 300 / 25.4);
+    for (let n = 1; n <= 3; n++) await S(`view=strip&n=${n}`, path.join(OUT, `polosa-${n}.png`), 300 / 25.4);
+    await S('view=strips', path.join(OUT, 'polosy.png'), 6);
+    const P = path.join(OUT, 'proby');
+    await S('view=head&v=1&tagat=col', path.join(P, 'shapka-1-tag-pod-stolbikom.png'), 300 / 25.4);
+    await S('view=strips&wave=calm', path.join(P, 'polosy-motiv-tri-linii.png'), 6);
+    post(['dpi', ...files]);
+    post(['proof', path.join(OUT, 'list.png'), path.join(OUT, 'list-proba-cmyk.png')]);
   } else if (mode === 'print') {
     const dpi = +a1 || 350, P = path.join(OUT, 'print');
-    for (let v = 1; v <= 4; v++) await shot(browser, `view=head&v=${v}`, path.join(P, `shapka-${v}-${KEYS[v]}.png`), dpi / 25.4);
-    for (const theme of ['deep', 'paper'])
-      for (let n = 1; n <= 3; n++) await shot(browser, `view=strip-print&n=${n}&theme=${theme}`, path.join(P, `polosa-${n}-${theme}.png`), dpi / 25.4);
+    const files = [];
+    for (const v of Object.keys(KEYS)) { const f = path.join(P, `shapka-${v}-${KEYS[v]}.png`); await shot(browser, `view=head&v=${v}`, f, dpi / 25.4); files.push(`${f}::${dpi}`); }
+    for (let n = 1; n <= 3; n++) { const f = path.join(P, `polosa-${n}.png`); await shot(browser, `view=strip-print&n=${n}`, f, dpi / 25.4); files.push(`${f}::${dpi}`); }
+    post(['dpi', ...files]);
+  } else if (mode === 'kontrast') {
+    // node render.js kontrast <v> [доп. параметры] [папка] → шапка с текстом и без в 300 dpi, рамки строк, таблица контраста
+    const v = a1 || 3;
+    await kontrast(browser, v, a2 ? '&' + a2 : '', a3 || path.join(OUT, 'proverka-' + KEYS[v]));
+  } else if (mode === 'proverka') {
+    // node render.js proverka <3|4> → ../proverka-<ключ>/: шапка 300 dpi, контраст, разметка, кропы 100 %, цветопроба,
+    // ретушь до/после, лист календаря целиком (RGB и проба). У «Пловца» ещё пробы раскладки и шапка «до» цветовой поправки.
+    const v = a1 || 3, dir = path.join(OUT, 'proverka-' + KEYS[v]);
+    await kontrast(browser, v, '', dir);
+    const files = [`${path.join(dir, 'shapka-300dpi.png')}::300`];
+    if (+v === 3) {
+      await kontrast(browser, '3-sleva', '', path.join(dir, 'proba-1-sleva'));
+      await kontrast(browser, '3-sprava', '', path.join(dir, 'proba-2-sprava'));
+      const DO = path.join(dir, 'do'); fs.mkdirSync(DO, { recursive: true });
+      execFileSync('python3', ['-I', path.join(SRC, 'foto', 'prep-plovec.py'), '--bez-cveta', path.join(DO, 'plovec-print.png')], { stdio: 'inherit' });
+      process.env.PHOTOS = DO + '/';
+      await shot(browser, 'view=head&v=3', path.join(DO, 'shapka-300dpi.png'), 300 / 25.4);
+      delete process.env.PHOTOS;
+      fs.unlinkSync(path.join(DO, 'plovec-print.png'));
+    }
+    const L = path.join(dir, `list-${KEYS[v]}.png`);
+    await shot(browser, `view=calendar&v=${v}`, L, 2.6); files.push(`${L}::66`);
+    post(['dpi', ...files]);
+    post(['proof', L, path.join(dir, `list-${KEYS[v]}-proba-cmyk.png`)]);
+    execFileSync('python3', ['-I', path.join(SRC, 'tools', 'proverka.py'), String(v), dir], { stdio: 'inherit' });
   } else if (mode === 'one') {
     await shot(browser, a1, a2, +a3 || 4, /\.jpe?g$/.test(a2) ? 'jpeg' : undefined);
   }

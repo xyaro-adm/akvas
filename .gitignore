@@ -45,3 +45,10 @@ output/vizitki/_old/print/
 output/vizitki/_old/src/html/
 # мокап визиток: текстуры и сырой рендер Blender пересобираются mokap/render.sh
 output/vizitki/mokap/tex/
+# старые версии и проверочные кропы макетов (пересобираются из src, держим локально)
+output/buklet/_old/
+output/bannery-vystavka/v4/_old/
+output/bannery-vystavka/v4/kuski/
+output/kalendar-2027/otec/_old/
+output/kalendar-2027/otec/proverka-plovec/
+output/kalendar-2027/otec/proverka-voda/

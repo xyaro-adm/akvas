@@ -1,22 +1,29 @@
 /* Календарь Аквасервиса 2027 «Трио Стандарт (М)», концепция отца (25.12.2026).
+   Круг 2 (25.12.2026, вечер): вектор снят, «Прыжок» переснят, в полосе 1 новый корпус.
+   Круг 3 (25.12.2026, ночь): B и C сняты; «Прыжок» после ручной ретуши + «Смех»; контраст ≥ 3:1; полосы — серия
+   с общими осями и волной логотипа; одна семья синих в охвате CMYK; почта снята.
    Шапка: картинка задаёт настроение, логотип крупнее в верхнем углу, «2027» мельче, столбик текста отца,
-   после отступа мелко и еле заметно «Техника под контролем». Полосы: 1 автоматизация + блок, 2 монтаж и стройка, 3 контакты.
+   мелко «Техника под контролем» (у «Прыжка» на линии воды). Полосы: 1 автоматизация + блок, 2 монтаж и стройка, 3 контакты.
    Все координаты в мм. Шапка: файл 301×214 (рез 297×210 + вылеты 2 мм). Полоса: файл 301×62. */
 
 // ---------- Файлы ----------
 const CFG = {
-  // исходные кадры Seedream 3520×2336 (в репозиторий не кладём, ссылки в ../../src/photos.txt); подменить: ?photos=/путь/
-  photoDir: '/tmp/claude-0/s/979590799962/scratchpad/cal/gen/',
+  // кадры шапки 1–2: 3520×2336 (Seedream 5.5, 4K), JPEG q95 в src/foto/, вёрстка берёт *-retush.jpg; 3–4: фото заказчика, PNG; подменить папку: ?photos=/путь/
+  photoDir: 'foto/',
   gridDir: '../../src/assets/setki/',                      // сетки типографии (синяя, голубая с серебром)
   logo: '../../../logo/aquaservice_logo_blue.svg',         // векторный логотип, белый получаем фильтром
   logoAspect: 5101 / 4801,
-  qr: '../../../qr/variants/qr-01-tochki.svg',             // QR «точки» на https://aquaservice.pro (белое поле внутри SVG)
-  // ЗАМЕНЯЕМЫЙ СЛОЙ: блок управления в новом корпусе. Сейчас временно рендер щита серии D из output/korpus-3d/n24-pro-cl.png.
-  // Когда придут рендеры нового корпуса (output/korpus-3d/print/), положить один PNG с прозрачным фоном поверх этого файла.
-  blok: 'assets/blok.png',
-  blokIsPlaceholder: true,                                  // true → на превью подпись «рендер блока заменим»
-  photo2: '../../../bannery-vystavka/foto-v2/sport-25m.jpg', // полоса 2: муниципальный бассейн 25 м (фото отца, восстановленное)
-  gravura: 'assets/gravura.svg',                            // линогравюра «Вектор C», собирается art.py
+  qr: '../../../qr/variants/qr-01-tochki.svg',             // QR «точки» на https://aquaservice.pro, 29 модулей + поле 4 модуля в самом SVG
+  qrSquare: '../../../qr/qr-aquaservice-pro-blue.svg',      // запасной: квадратные модули (если точки не читаются)
+  // ЗАМЕНЯЕМЫЙ СЛОЙ: щиты в новом корпусе IP40 (белый ABS, дымчатая дверца), копии из output/korpus-3d/print/
+  // от 25.12.2026. Обновились рендеры — скопировать поверх этих двух файлов с теми же именами.
+  blok18: 'assets/blok-18-plus.png',                        // 18 модулей, 236 × 396 мм
+  blok24: 'assets/blok-24-pro.png',                         // 24 модуля, 361 × 287 мм
+  blokIsPlaceholder: false,                                 // true → на превью подпись «рендер блока заменим»
+  // полоса 2: монтаж плёнки, рабочий у стенки чаши (фото отца, output/foto-v3/montazh-plenka.jpg).
+  // Файл assets/polosa2-montazh.jpg — уже кадрированный и с убранной «голубизной» (src/assets/prep-polosa2.py):
+  // кадр 2162×1197 px исходника = 112×62 мм полосы, рабочий ростом 30 мм. Запасной кадр: foto-v3/tehpom-nasosy.jpg.
+  photo2: 'assets/polosa2-montazh.jpg',
 };
 
 // ---------- Тексты отца (дословно, правим только типографику) ----------
@@ -26,66 +33,99 @@ const T = {
   tag: 'Техника под контролем',
   year: '2027',
   s1: { h: ['Системы управления и автоматизации'], sub: `От частных бассейнов до${NB}аквапарков` },
-  s2: { h: ['Монтаж оборудования,', `строительство и${NB}обслуживание бассейнов`] },
+  // перенос строк — типографика: длинная строка «…строительство» по ширине равна строке полосы 1
+  s2: { h: ['Монтаж оборудования, строительство', `и${NB}обслуживание бассейнов`] },
   phone: `+7${NB}905${NB}017-00-01`,
   site: 'aquaservice.pro',
-  mail: 'intservis@mail.ru',   // со слов отца, ещё не подтверждена
+  // почта intservis@mail.ru снята: не подтверждена
 };
 
 // ---------- Цвета ----------
-const C = { navy: '#102A83', deep: '#081A4F', paper: '#F3EFE6', aqua: '#49C4D3', sky: '#9EBBFF', onDeep: '#A9C2E0' };
+// Одна семья синих от шапки сетки типографии к фирменному. Все в охвате ISO Coated v2 300 % (ΔE пробы ≤ 3,6):
+//   grid  #265C8A  шапка сетки (дана типографией)   C87 M51 Y11 K27
+//   top   #1D4C7C  верх полос (ΔE к сетке 7)          C94 M61 Y9 K34
+//   deep  #13365F  низ полос                          C100 M71 Y11 K52
+//   year  #1B3A80  «2027» на шапке: фирменный для печати. Сам #102A83 в пробе уходит в лиловый (#363585, ΔE 9)
+const C = { navy: '#102A83', grid: '#265C8A', top: '#1D4C7C', deep: '#13365F', year: '#1B3A80' };
 
 // ---------- Варианты шапки ----------
 // photo: x/y — сдвиг кропа в % (0 — левый/верхний край кадра), z — увеличение (1 = кадр по высоте листа, ~277 dpi).
 // tone: мягкие тонировки поверх фото (multiply), чтобы белый текст читался, но без плашек.
 // col: левый верх столбика (x, y), кегль, цвет. tag: отступ после столбика, кегль, цвет.
+const NAVY_TONE = (w, h, x, y, a) =>
+  `radial-gradient(${w}mm ${h}mm at ${x}mm ${y}mm, rgba(8,26,79,${a}) 0%, rgba(8,26,79,${(a * 0.7).toFixed(2)}) 50%, rgba(8,26,79,${(a * 0.2).toFixed(2)}) 80%, rgba(8,26,79,0) 100%)`;
+// Тонировка неба под столбиком: левая часть неба глубже (как от поляризационного фильтра), без плашки.
+// Слой — div с multiply; mask гасит его по вертикали (изгородь, бортик и вода не темнеют) и справа (дети не темнеют).
+const SKY = (a, x1, yFade0, yFade1) => ({
+  bg: `linear-gradient(90deg, rgba(8,26,79,${a}) 0%, rgba(8,26,79,${(a * 0.82).toFixed(2)}) ${Math.round(x1 * 0.45)}mm, rgba(8,26,79,${(a * 0.35).toFixed(2)}) ${Math.round(x1 * 0.78)}mm, rgba(8,26,79,0) ${x1}mm)`,
+  mask: `linear-gradient(180deg, #000 0mm, #000 ${yFade0}mm, transparent ${yFade1}mm)`,
+});
+// Вода под строкой на линии воды: вытянутый по горизонтали мягкий multiply, как полоса глубокой воды
+const WATER = (cx, cy, a) => ({ bg: `radial-gradient(52mm 6.5mm at ${cx}mm ${cy}mm, rgba(8,40,70,${a}) 0%, rgba(8,40,70,${(a * 0.6).toFixed(2)}) 55%, rgba(8,40,70,0) 100%)` });
+// Глубокая вода: тот же мягкий multiply, но цвет ближе к бирюзово-синему воды, чтобы тень не уводила рябь в фиолет
+const DEEP_TONE = (w, h, x, y, a) =>
+  `radial-gradient(${w}mm ${h}mm at ${x}mm ${y}mm, rgba(6,44,84,${a}) 0%, rgba(6,44,84,${(a * 0.72).toFixed(2)}) 45%, rgba(6,44,84,${(a * 0.25).toFixed(2)}) 78%, rgba(6,44,84,0) 100%)`;
 const VARIANTS = {
   1: {
-    key: 'pryzhok', title: 'Прыжок', note: 'фото, кадр 02',
-    kind: 'photo', photo: '02.png', x: 12, y: 0, z: 1,
-    tone: [
-      'radial-gradient(135mm 112mm at 0mm 10mm, rgba(8,26,79,.6) 0%, rgba(8,26,79,.42) 50%, rgba(8,26,79,.12) 80%, rgba(8,26,79,0) 100%)',
-    ],
+    key: 'pryzhok-a', title: 'Прыжок', note: 'после ручной ретуши, строка на линии воды',
+    kind: 'photo', photo: 'pryzhok-a-retush.jpg', x: 30, y: 0, z: 1,
+    tone: [NAVY_TONE(150, 125, 0, 20, 0.5), SKY(0.54, 150, 112, 138), NAVY_TONE(95, 42, 62, 80, 0.32), WATER(166, 153, 0.34)],
     logo: { x: 14, y: 14, h: 30, color: 'white' },
-    year: { x: 287, y: 14, size: 12.5, color: C.navy, align: 'right' },   // справа облака: год фирменным синим
-    col: { x: 14, y: 51, size: 10, color: '#fff' },
-    tag: { gap: 4.6, size: 3.2, color: 'rgba(255,255,255,.7)' },
+    year: { x: 287, y: 14, size: 12.5, color: C.year, align: 'right' },
+    col: { x: 14, y: 54, size: 11.5, color: '#fff' },
+    tag: { gap: 5.5, size: 3.3, color: '#fff' },
+    // «Техника под контролем» на воде, сразу под дальним бортиком: эмоция над водой, контроль под ней.
+    // Вода под строкой чуть глубже (тонировка WATER), чтобы правый край не терялся на отражении неба.
+    tagAt: '133,151.5',
     grid: 'sinyaya', theme: 'deep',
   },
   2: {
-    key: 'smeh', title: 'Смех', note: 'фото, кадр 04',
-    kind: 'photo', photo: '04.png', x: 50, y: 0, z: 1,
+    key: 'smeh', title: 'Смех', note: 'кадр 04, текст как у «Прыжка»',
+    kind: 'photo', photo: 'smeh-04-retush.jpg', x: 50, y: 0, z: 1,
     tone: [
-      'linear-gradient(90deg, rgba(6,40,60,.5) 0%, rgba(6,40,60,.34) 30%, rgba(6,40,60,0) 55%)',
+      'linear-gradient(90deg, rgba(6,40,60,.55) 0%, rgba(6,40,60,.4) 30%, rgba(6,40,60,0) 52%)',
+      NAVY_TONE(110, 50, 60, 76, 0.3),
+      NAVY_TONE(42, 22, 272, 19, 0.55),    // под «2027»: прядь волос за цифрами (критик 25.12: было 0,4, под «2» 2,3:1)
     ],
     logo: { x: 14, y: 14, h: 30, color: 'white' },
     year: { x: 287, y: 14, size: 12.5, color: '#fff', align: 'right' },
-    col: { x: 14, y: 94, size: 12.6, color: '#fff' },
-    tag: { gap: 8, size: 3.4, color: 'rgba(255,255,255,.65)' },
+    col: { x: 14, y: 54, size: 11.5, color: '#fff' },
+    tag: { gap: 5.5, size: 3.3, color: '#fff' },
     grid: 'sinyaya', theme: 'deep',
   },
   3: {
-    key: 'prelomlenie', title: 'Преломление', note: 'вектор, круг C1',
-    kind: 'refr',
-    refr: { yw: 133.4, x: 13, base: 92, size: 23, lh: 24, weight: 800, track: -0.03, shift: 3, comp: 0.86 },
-    logo: { x: 14, y: 14, h: 30, color: 'navy' },
-    year: { x: 287, y: 14, size: 12.5, color: C.navy, align: 'right' },
-    col: null,
-    tag: { x: 14, y: 163, size: 3.4, color: 'rgba(169,194,224,.55)' },
+    key: 'plovec', title: 'Пловец', note: 'фото заказчика, текст внизу на мозаике',
+    kind: 'photo', photo: 'plovec-print.png', x: 0, y: 0, z: 1,
+    // тонировки: левый и правый верхние углы под логотипом и годом, низ слева под столбиком; маленькая — гасит конец
+    // рыжего блика отражения у правой рамки логотипа (46; 33–36 мм), чтобы блик не упирался в рамку
+    tone: [NAVY_TONE(120, 95, 0, 0, 0.6), NAVY_TONE(120, 80, 301, 0, 0.66), NAVY_TONE(230, 120, 0, 214, 0.48),
+      NAVY_TONE(26, 9, 49, 35, 0.5)],
+    logo: { x: 14, y: 14, h: 30, color: 'white' },
+    year: { x: 287, y: 14, size: 12.5, color: '#fff', align: 'right' },
+    col: { x: 14, y: 143, size: 11.5, color: '#fff' },
+    tag: { gap: 5.5, size: 3.3, color: '#fff' },
     grid: 'sinyaya', theme: 'deep',
   },
   4: {
-    key: 'gravyura', title: 'Гравюра', note: 'вектор, круг C6',
-    kind: 'gravura', paper: C.paper,
-    // оттиск по центру листа, под ним подпись как карандашом под эстампом: слева столбик отца, справа год
-    art: { x: 62.5, y: 25, w: 176, h: 114.4 },
-    logo: { x: 14, y: 14, h: 30, color: 'navy' },
-    year: { x: 234.6, y: 151.6, size: 13, color: C.navy, align: 'right', font: 'serif' },
-    col: { x: 67.4, y: 150, size: 11, color: C.navy, font: 'serif' },
-    tag: { gap: 6, size: 2.7, color: 'rgba(16,42,131,.5)' },
-    grid: 'sinyaya', theme: 'paper',
+    key: 'voda', title: 'Вода', note: 'фото заказчика, рябь без людей',
+    kind: 'photo', photo: 'voda-retush.png', x: 0, y: 50, z: 1,
+    tone: [DEEP_TONE(235, 180, 0, 50, 0.66), DEEP_TONE(120, 80, 301, 0, 0.52)],
+    logo: { x: 14, y: 14, h: 30, color: 'white' },
+    year: { x: 287, y: 14, size: 12.5, color: '#fff', align: 'right' },
+    col: { x: 14, y: 54, size: 11.5, color: '#fff' },
+    tag: { gap: 5.5, size: 3.3, color: '#fff' },
+    grid: 'sinyaya', theme: 'deep',
   },
 };
+// Пробы раскладки «Пловца» (README, раздел «Вариант 3»), в лист и в печать не идут: ?view=head&v=3-sleva | 3-sprava
+const PROBY = {
+  // столбик слева под логотипом, как у «Прыжка» и «Смеха»: проверка, влезает ли (не влезает — лицо и левая рука)
+  '3-sleva': Object.assign({}, VARIANTS[3], { title: 'Пловец, проба: столбик слева', tone: [NAVY_TONE(120, 95, 0, 0, 0.6), NAVY_TONE(120, 80, 301, 0, 0.56), NAVY_TONE(150, 110, 0, 75, 0.5)], col: { x: 14, y: 54, size: 11.5, color: '#fff' } }),
+  // столбик справа на мозаике под брызгами, прижат правым краем к оси года (287)
+  '3-sprava': Object.assign({}, VARIANTS[3], { title: 'Пловец, проба: столбик справа', tone: [NAVY_TONE(120, 95, 0, 0, 0.6), NAVY_TONE(120, 80, 301, 0, 0.56), NAVY_TONE(200, 110, 301, 116, 0.42)], col: { right: 287, y: 92, size: 11.5, color: '#fff' } }),
+};
+// Пробы раскладки (README, раздел «Вариант 3»): ?colat=x,y — столбик слева от x; ?colat=r287,y — прижат правым краем к 287;
+// ?tone=off — без тонировок. Проба «Техника под контролем» на линии воды (только «Прыжок»): ?tagat=x,y в мм — левый край и верх строки
 const GRIDS = { 'golubaya-serebro': 'Голубая с серебром', sinyaya: 'Синяя' };
 
 // ---------- Геометрия ----------
@@ -110,7 +150,13 @@ const PENDING = [];                               // отрисовки, кот�
 
 // ---------- Шапка ----------
 function buildHead(v) {
-  const V = VARIANTS[v];
+  const V0 = VARIANTS[v] || PROBY[v], V = Object.assign({}, V0);
+  if (Q.get('tone') === 'off') V.tone = [];
+  if (Q.get('colat')) {
+    const [a, b] = Q.get('colat').split(','), c = Object.assign({}, V0.col, { y: +b });
+    if (a[0] === 'r') { c.right = +a.slice(1); delete c.x; } else { c.x = +a; delete c.right; }
+    V.col = c;
+  }
   const head = el('div', 'head');
   if (V.kind === 'photo') {
     const ph = el('div', 'ph');
@@ -118,14 +164,15 @@ function buildHead(v) {
     photo.dataset.crop = JSON.stringify({ W: HEAD.W, H: HEAD.H, x: V.x, y: V.y, z: V.z, v });
     ph.append(photo);
     head.append(ph);
-    for (const g of V.tone || []) head.append(el('div', 'tone', { background: g }));
-  } else if (V.kind === 'gravura') {
-    head.style.background = V.paper;
-    const a = V.art;
-    head.append(img(CFG.gravura, 'art', { left: mm(a.x), top: mm(a.y), width: mm(a.w), height: mm(a.h) }));
-  } else if (V.kind === 'refr') {
-    refraction(head, V);
+    for (const g of V.tone || []) {
+      const t = typeof g === 'string' ? { bg: g } : g;
+      const d = el('div', 'tone', { background: t.bg });
+      if (t.mask) { d.style.webkitMaskImage = t.mask; d.style.maskImage = t.mask; }
+      head.append(d);
+    }
   }
+  // ?hide=text — шапка без логотипа и текста: фон для замера контраста (tools/kontrast.py)
+  if (Q.get('hide') === 'text') { if (Q.get('guides')) headGuides(head); return head; }
   // логотип
   const L = V.logo, lw = L.h * CFG.logoAspect;
   head.append(img(CFG.logo, 'logo' + (L.color === 'white' ? ' white' : ''), { left: mm(L.x), top: mm(L.y), height: mm(L.h), width: mm(lw) }));
@@ -133,15 +180,22 @@ function buildHead(v) {
   const Y = V.year;
   const yc = { top: mm(Y.y), fontSize: mm(Y.size), color: Y.color };
   if (Y.align === 'right') yc.right = mm(HEAD.W - Y.x); else yc.left = mm(Y.x);
-  head.append(el('p', 'year' + (Y.font === 'serif' ? ' serif' : ''), yc, T.year));
-  // столбик и «Техника под контролем»
+  head.append(el('p', 'year', yc, T.year));
+  // столбик и «Техника под контролем»; col.right — блок прижат правым краем к x (строки внутри по левому краю)
   if (V.col) {
     const c = V.col;
-    const b = el('div', 'colblock', { left: mm(c.x), top: mm(c.y) });
-    const col = el('div', 'col' + (c.font === 'serif' ? ' serif' : ''), { fontSize: mm(c.size), color: c.color });
-    for (const line of T.col) col.append(el('p', '', null, line));
+    const b = el('div', 'colblock', c.right != null ? { right: mm(HEAD.W - c.right), top: mm(c.y) } : { left: mm(c.x), top: mm(c.y) });
+    const col = el('div', 'col', { fontSize: mm(c.size), color: c.color });
+    // оптический край: у «Н» левая боковина отступает от края на 0,5 мм больше, чем у «Д» и «Т» (замер по глифам,
+    // README «Правки по критику»); строку на «Н» сдвигаем влево, чтобы края штрихов стояли на одной линии
+    const OPT = { 'Н': -0.044 };
+    for (const line of T.col) col.append(el('p', '', OPT[line[0]] ? { marginLeft: OPT[line[0]] + 'em' } : null, line));
     b.append(col);
-    b.append(el('p', 'tag', { marginTop: mm(V.tag.gap), fontSize: mm(V.tag.size), color: V.tag.color }, T.tag));
+    const at = (Q.get('tagat') || V.tagAt || '').toString();
+    if (at && at !== 'col') {
+      const [tx, ty] = at.split(',').map(Number);
+      head.append(el('p', 'tag', { position: 'absolute', left: mm(tx), top: mm(ty), fontSize: mm(V.tag.size), color: V.tag.color }, T.tag));
+    } else b.append(el('p', 'tag', { marginTop: mm(V.tag.gap), fontSize: mm(V.tag.size), color: V.tag.color }, T.tag));
     head.append(b);
   } else {
     const t = V.tag;
@@ -158,122 +212,112 @@ function headGuides(h) {
   h.append(el('div', 'guide eyelet', { left: mm(b + 148.5 - 3), top: mm(b + 10 - 3), width: mm(6), height: mm(6) }));
 }
 
-// ---------- «Преломление»: столбик режет линия воды ----------
-// Две строки над водой, третья («Наслаждайтесь…») уходит в воду: под поверхностью она сдвинута, чуть сжата
-// и колышется, как предмет в воде (приём шапки C1). «Техника под контролем» лежит под водой ровно: техника под контролем.
-function refraction(head, V) {
-  const s = PX();
-  const cv = el('canvas', 'refr');
-  cv.width = Math.round(HEAD.W * s); cv.height = Math.round(HEAD.H * s);
-  head.append(cv);
-  PENDING.push(() => drawRefraction(cv, V.refr, s));
-}
-function drawRefraction(cv, R, s) {
-  const ctx = cv.getContext('2d');
-  ctx.setTransform(s, 0, 0, s, 0, 0);
-  ctx.fillStyle = C.paper; ctx.fillRect(0, 0, HEAD.W, R.yw);
-  ctx.fillStyle = C.navy; ctx.fillRect(0, R.yw, HEAD.W, HEAD.H - R.yw);
-  const font = `${R.weight} ${R.size}px "Inter Tight"`;
-  const setFont = (c) => { c.font = font; c.letterSpacing = (R.track * R.size) + 'px'; c.textBaseline = 'alphabetic'; };
-  setFont(ctx);
-  const bases = T.col.map((_, i) => R.base + i * R.lh);
-  // строки над водой (последняя только до линии воды)
-  ctx.fillStyle = C.navy;
-  bases.forEach((b, i) => {
-    if (i < bases.length - 1) { ctx.fillText(T.col[i], R.x, b); return; }
-    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, HEAD.W, R.yw); ctx.clip(); ctx.fillText(T.col[i], R.x, b); ctx.restore();
-  });
-  // подводная часть: маска строки → смещение и волна → бирюза поверх синего
-  const b3 = bases[bases.length - 1];
-  const m = document.createElement('canvas'); m.width = cv.width; m.height = cv.height;
-  const mc = m.getContext('2d'); mc.setTransform(s, 0, 0, s, 0, 0); setFont(mc);
-  mc.fillStyle = '#fff'; mc.fillText(T.col[T.col.length - 1], R.x, b3);
-  const y0 = Math.floor(R.yw * s), y1 = Math.min(cv.height, Math.ceil((R.yw + (b3 + R.size * 0.3 - R.yw) * R.comp + 2) * s));
-  const W = cv.width, H = y1 - y0;
-  const src = mc.getImageData(0, 0, W, cv.height).data;
-  const out = ctx.getImageData(0, y0, W, H);
-  const o = out.data;
-  const [ar, ag, ab] = [0x49, 0xC4, 0xD3];
-  const amp = R.size / 19;
-  for (let Y = 0; Y < H; Y++) {
-    const dOut = (y0 + Y + 0.5) / s - R.yw;
-    const d = dOut / R.comp;                     // глубина в исходной строке, мм
-    const ys = (R.yw + d) * s - 0.5;
-    const yi = Math.floor(ys), fy = ys - yi;
-    if (yi < 0 || yi + 1 >= cv.height) continue;
-    for (let X = 0; X < W; X++) {
-      const x = (X + 0.5) / s;
-      const dx = R.shift + amp * (Math.sin(d * 1.0 + x * 0.05) * (0.3 + d * 0.09) + Math.sin(d * 0.5 + 0.8) * 0.6);
-      const xs = (x - dx) * s - 0.5;
-      const xi = Math.floor(xs), fx = xs - xi;
-      if (xi < 0 || xi + 1 >= W) continue;
-      const a00 = src[(yi * W + xi) * 4 + 3], a10 = src[(yi * W + xi + 1) * 4 + 3];
-      const a01 = src[((yi + 1) * W + xi) * 4 + 3], a11 = src[((yi + 1) * W + xi + 1) * 4 + 3];
-      const a = ((a00 * (1 - fx) + a10 * fx) * (1 - fy) + (a01 * (1 - fx) + a11 * fx) * fy) / 255;
-      if (a <= 0) continue;
-      const k = (Y * W + X) * 4;
-      o[k] = o[k] * (1 - a) + ar * a; o[k + 1] = o[k + 1] * (1 - a) + ag * a; o[k + 2] = o[k + 2] * (1 - a) + ab * a;
-    }
-  }
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.putImageData(out, 0, y0);
-}
-
 // ---------- Полоса ----------
-// Сетка всех трёх полос: слева картинка (блок, фото, логотип) с центром в ZONE.cx, текст с ZONE.tx — одна линия на всех месяцах.
-const ZONE = { cx: 60, tx: 126 };
-// theme: deep (тёмно-синяя, к фото и «Преломлению») или paper (бумага, к «Гравюре»).
+// Сетка всех трёх полос (мм файла 301×62, рез по x 2–299):
+//   ось картинки cx = 52 (щиты, фото, логотип), левая линия текста tx = 104,
+//   правая линия R = 265,5 — зеркало левого края логотипа (35,5): поля полосы 3 слева и справа по 33,5 мм от реза,
+//   текст полос 1 и 2 кончается на той же линии R, QR полосы 3 — тоже.
+// По высоте: 0–5 под сеткой, 5–10 тень сетки, 10–50 значимое, 50–60 пружина. Центр текста, QR и логотипа — на 27 мм,
+// под текстом на 46,5 мм — сквозной мотив: три волны из логотипа (тот же шаг, что у волн логотипа полосы 3).
+const ZONE = { cx: 52, tx: 104, R: 265.5, mid: 27, waveY: 46.5 };
+// Кегли заголовков подобраны так, что самая длинная строка полос 1 и 2 кончается ровно на R (замер в README).
+const H2 = { size: 9.18, ls1: -0.0247, ls2: -0.0234 };
+// Щиты в реальной пропорции: высота корпуса 361 мм (24 модуля) и 236 мм (18). Круг критика 25.12: антенна PRO упиралась
+// в сетку (верх на 6 мм). Теперь верх антенны на 10,0 мм (5 мм до сетки), низ корпусов на 46,8 мм (3,2 мм до пружины;
+// при низе 47,5 до пружины было бы 2,5 мм, меньше нормы 3 мм). Тень кончается до 50 мм.
+// Доли «корпус / вся картинка» и «ширина / высота» измерены по альфе рендеров (антенна сверху).
+const BLOK = {
+  b24: { body: 2528 / 2963, aspect: 1953 / 2963, crop: [89, 89, 2041, 3051] },   // px: x0 y0 x1 y1
+  b18: { body: 1743 / 2190, aspect: 2631 / 2190, crop: [79, 79, 2709, 2268] },
+  h24: 36.8, gap: 5, base: 46.8,
+};
+function blokImg(src, crop, nat, box) {
+  // показываем только рамку crop из картинки nat=[w,h], вписанную в box (left, top, width, height в мм)
+  const [x0, y0, x1, y1] = crop, k = box.width / (x1 - x0);
+  const wrap = el('div', 'blokbox', { left: mm(box.left), top: mm(box.top), width: mm(box.width), height: mm(box.height) });
+  wrap.append(img(src, 'blok', { width: mm(nat[0] * k), height: mm(nat[1] * k), left: mm(-x0 * k), top: mm(-y0 * k) }));
+  return wrap;
+}
+// Сквозной мотив — волна логотипа, которая успокаивается в ровную линию воды: «техника под контролем»
+// (на шапке «Прыжка» та же строка стоит на линии воды). Линия 100 % белая, 0,45 мм.
+// В SVG логотипа шаг волны 1000 ед., размах 190, расстояние между линиями 113, толщина 71.
+// Логотип в полосе 3 шириной 33 мм → 1000 ед. = 6,47 мм; здесь тот же масштаб: первые две волны — цитата логотипа,
+// дальше размах плавно гаснет до нуля за CALM.fade волны, и линия идёт ровно до правой линии R.
+// ?wave=calm — три линии, как в логотипе; ?wave=logo — три волны без затухания (пробы, отклонены).
+const CALM = { waves: 2, fade: 2.5, lines: 3 };
+function waves(x0, x1, cy) {
+  const mode = Q.get('wave') || 'single';
+  const u = 33 / 5101, P = 1000 * u, A0 = 95 * u, d = 113 * u, sw = 71 * u;
+  const w = x1 - x0, step = P / 16;
+  const amp = (x) => {
+    if (mode === 'logo') return A0;
+    const xw = x / P;
+    if (xw <= CALM.waves) return A0;
+    const t = Math.min(1, (xw - CALM.waves) / CALM.fade);
+    return A0 * (1 + Math.cos(Math.PI * t)) / 2;
+  };
+  const ks = (mode === 'calm' || mode === 'logo') ? [-1, 0, 1] : [0];
+  let paths = '';
+  for (const k of ks) {
+    const y = 4 + k * d;
+    let p = '';
+    for (let x = 0; x <= w + 1e-6; x += step) {
+      const yy = y - amp(x) * Math.sin(2 * Math.PI * x / P);
+      p += (p ? ' L ' : 'M ') + x.toFixed(3) + ' ' + yy.toFixed(3);
+    }
+    paths += `<path d="${p}" fill="none" stroke="#fff" stroke-width="${sw.toFixed(3)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}mm" height="8mm" viewBox="0 0 ${w} 8">${paths}</svg>`;
+  return el('div', 'wave', { left: mm(x0), top: mm(cy - 4), width: mm(w), height: mm(8) }, svg);
+}
 function buildStrip(n, theme = 'deep') {
   const s = el('div', 'strip ' + theme);
+  const Z = ZONE;
   const note = Q.get('note') !== '0' && Q.get('view') !== 'strip-print';
+  const txt = () => el('div', 'txt', { left: mm(Z.tx), top: mm(Z.mid - 17), height: mm(34), width: mm(Z.R - Z.tx + 20) });
   if (n === 1) {
-    // блок управления: заменяемый слой, вписывается в рамку 52×40 мм по низу
-    const box = el('div', 'blokbox', { left: mm(ZONE.cx - 30), top: mm(9.5), width: mm(60), height: mm(41) });
-    box.append(el('div', 'blokglow'));
-    box.append(img(Q.get('blok') || CFG.blok, 'blok'));
-    s.append(box);
-    if (CFG.blokIsPlaceholder && note) s.append(el('p', 'blnote', { left: mm(ZONE.cx - 30), top: mm(51.2), width: mm(60) }, 'рендер блока заменим'));
-    const t = el('div', 'txt', { left: mm(ZONE.tx), width: mm(289 - ZONE.tx) });
-    t.append(el('h2', '', null, T.s1.h.join('<br>')));
+    const B = BLOK;
+    const h24 = B.h24, w24 = h24 * B.b24.aspect, body24 = h24 * B.b24.body;
+    const body18 = body24 * 236 / 361, h18 = body18 / B.b18.body, w18 = h18 * B.b18.aspect;
+    const W = w18 + B.gap + w24, x18 = Z.cx - W / 2, x24 = x18 + w18 + B.gap;
+    s.append(blokImg(Q.get('blok18') || CFG.blok18, B.b18.crop, [2789, 2348], { left: x18, top: B.base - h18, width: w18, height: h18 }));
+    s.append(blokImg(Q.get('blok24') || CFG.blok24, B.b24.crop, [2131, 3141], { left: x24, top: B.base - h24, width: w24, height: h24 }));
+    if (CFG.blokIsPlaceholder && note) s.append(el('p', 'blnote', { left: mm(Z.cx - 30), top: mm(51.2), width: mm(60) }, 'рендер блока заменим'));
+    const t = txt();
+    t.append(el('h2', '', { fontSize: mm(H2.size), letterSpacing: H2.ls1 + 'em' }, T.s1.h.join('<br>')));
     t.append(el('p', 'sub', null, T.s1.sub));
     s.append(t);
   } else if (n === 2) {
-    if (theme === 'paper') duotoneFilter();
-    const p = el('div', 'pic');
-    p.append(img(CFG.photo2, '', { objectPosition: '50% 62%' }));
+    const p = el('div', 'pic', { width: mm(Z.tx + 8) });
+    p.append(img(Q.get('photo2') || CFG.photo2, ''));
+    p.append(el('div', 'pictop'));             // мозаика стены гаснет к верху и не уходит под численник
     s.append(p);
-    const t = el('div', 'txt', { left: mm(ZONE.tx), width: mm(289 - ZONE.tx) });
-    t.append(el('h2', '', null, `${T.s2.h[0]}<br><span class="l2">${T.s2.h[1]}</span>`));
+    const t = txt();
+    t.append(el('h2', '', { fontSize: mm(H2.size), letterSpacing: H2.ls2 + 'em' }, T.s2.h.join('<br>')));
     s.append(t);
   } else {
-    const lw = 31, lh = lw / CFG.logoAspect;
-    s.append(img(CFG.logo, 'slogo' + (theme === 'deep' ? ' white' : ''), { left: mm(ZONE.cx - lw / 2), top: mm(30 - lh / 2), width: mm(lw), height: mm(lh) }));
-    const t = el('div', 'txt contacts', { left: mm(ZONE.tx), width: mm(250 - ZONE.tx) });
+    const lw = 33, lh = lw / CFG.logoAspect;
+    s.append(img(CFG.logo, 'slogo white', { left: mm(Z.cx - lw / 2), top: mm(Z.mid - lh / 2), width: mm(lw), height: mm(lh) }));
+    const t = txt();
+    t.classList.add('contacts');
     t.append(el('p', 'phone', null, T.phone));
-    t.append(el('p', 'links', null, `<span>${T.site}</span><span class="dot"></span><span>${T.mail}</span>`));
+    t.append(el('p', 'links', null, T.site));
     s.append(t);
-    const q = el('div', 'qr', { left: mm(257), top: mm(15), width: mm(30), height: mm(30) });
-    q.append(img(CFG.qr));
+    const qs = 30;
+    const q = el('div', 'qr', { left: mm(Z.R - qs), top: mm(Z.mid - qs / 2), width: mm(qs), height: mm(qs) });
+    q.append(img(Q.get('qr') === 'square' ? CFG.qrSquare : CFG.qr));
     s.append(q);
   }
+  s.append(waves(Z.tx, Z.R, Z.waveY));
   if (Q.get('guides')) {
     s.append(el('div', 'guide zone', { left: 0, top: 0, width: mm(301), height: mm(5) }));
     s.append(el('div', 'guide zone shadow', { left: 0, top: mm(5), width: mm(301), height: mm(5) }));
     s.append(el('div', 'guide safe', { left: mm(4), top: mm(10), width: mm(293), height: mm(40) }));
     s.append(el('div', 'guide zone', { left: 0, top: mm(50), width: mm(301), height: mm(10) }));
     s.append(el('div', 'guide trim', { left: mm(2), top: mm(5), width: mm(297), height: mm(55) }));
+    for (const x of [35.5, Z.tx, Z.R]) s.append(el('div', 'guide axis', { left: mm(x), top: 0, width: 0, height: mm(62) }));
   }
   return s;
-}
-
-// Фото в две краски (синий → бумага) для бумажных полос «Гравюры»: как оттиск, а не цветное фото
-function duotoneFilter() {
-  if (document.getElementById('duo')) return;
-  const t = (a, b) => `${(a / 255).toFixed(4)} ${(b / 255).toFixed(4)}`;
-  document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute"><filter id="duo" color-interpolation-filters="sRGB">
-    <feColorMatrix type="saturate" values="0"/>
-    <feComponentTransfer><feFuncR type="table" tableValues="${t(16, 243)}"/><feFuncG type="table" tableValues="${t(42, 239)}"/><feFuncB type="table" tableValues="${t(131, 230)}"/></feComponentTransfer>
-  </filter></svg>`);
 }
 
 // ---------- Кроп фото после загрузки ----------
@@ -372,13 +416,23 @@ function calendar(v, grid, springColor = 'white') {
 async function settle() {
   await document.fonts.ready;
   for (const w of [500, 600, 650, 700, 800]) await document.fonts.load(`${w} 20px "Inter Tight"`, 'Дарите настроение 2027 Aquaservice +7');
-  for (const w of [500, 600]) await document.fonts.load(`italic ${w} 20px "Cormorant"`, 'Дарите настроение 2027');
   const imgs = [...document.images];
   await Promise.all(imgs.map((i) => (i.complete ? Promise.resolve() : new Promise((r) => { i.onload = r; i.onerror = r; }))));
   await Promise.all(imgs.map((i) => i.decode().catch(() => {})));
   const bad = imgs.filter((i) => !i.naturalWidth).map((i) => i.src);
   const report = applyCrops(document);
   for (const f of PENDING) f();
-  window.REPORT = { bad, crops: report };
+  // рамки логотипа и строк шапки в мм файла (для замера контраста и разметки)
+  const boxes = [];
+  const hd = document.querySelector('.head');
+  if (hd && Q.get('view') === 'head') {
+    const R0 = hd.getBoundingClientRect(), k = R0.width / HEAD.W;
+    const add = (name, e) => { const r = e.getBoundingClientRect(); boxes.push({ name, x0: (r.left - R0.left) / k, y0: (r.top - R0.top) / k, x1: (r.right - R0.left) / k, y1: (r.bottom - R0.top) / k, color: getComputedStyle(e).color }); };
+    hd.querySelectorAll('.logo').forEach((e) => add('logo', e));
+    hd.querySelectorAll('.year').forEach((e) => add('2027', e));
+    hd.querySelectorAll('.col p').forEach((e) => add(e.textContent, e));
+    hd.querySelectorAll('.tag').forEach((e) => add('tag', e));
+  }
+  window.REPORT = { bad, crops: report, boxes };
   document.title = 'ready';
 }

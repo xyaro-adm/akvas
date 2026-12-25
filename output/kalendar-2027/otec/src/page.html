@@ -2,15 +2,20 @@
 <html lang="ru"><head><meta charset="utf-8">
 <title>loading</title>
 <!-- Одна страница — все виды. Параметры адреса:
-  ?view=head&v=1..4                  шапка, файл 301×214 мм (вариант — VARIANTS в lib.js)
-  ?view=strip&n=1..3&theme=deep|paper   полоса, файл 301×62 мм
-  ?view=list                         4 варианта целиком на стене (шапка + 3 месяца с полосами)
-  ?view=sheet                        4 шапки по резу на одном листе
+  ?view=head&v=1..4                  шапка, файл 301×214 мм (1 «Прыжок», 2 «Смех», 3 «Пловец», 4 «Вода» — VARIANTS в lib.js;
+                                     пробы раскладки «Пловца»: v=3-sleva, v=3-sprava — PROBY)
+  &hide=text                         шапка без логотипа и текста (фон для замера контраста)
+  ?view=strip&n=1..3                 полоса, файл 301×62 мм
+  ?view=list                         все варианты целиком на стене (шапка + 3 месяца с полосами), &ids=1,2,3,4
+  ?view=sheet                        шапки по резу, по две в ряд, &ids=1,2,3,4
   ?view=calendar&v=1..4              один вариант на стене
-  ?view=strips&theme=deep|paper      три полосы на одном листе (по резу)
+  &tagat=col                         «Техника под контролем» под столбиком, а не на линии воды (проба для «Прыжка»)
+  &wave=calm|logo                    другие пробы мотива полос
+  &qr=square                         QR с квадратными модулями
+  ?view=strips                       три полосы на одном листе (по резу)
   &guides=1   рез, безопасные зоны, люверс, пружина
   &note=0     без подписи «рендер блока заменим»
-  &photos=/путь/к/кадрам/   &blok=путь/к/рендеру.png -->
+  &photos=/путь/к/кадрам/   &blok18=…png &blok24=…png — другие рендеры щитов -->
 <link rel="stylesheet" href="style.css">
 <style>
 .wall { position: relative; overflow: hidden;
@@ -47,13 +52,13 @@
 
   if (view === 'head') {
     W = 301; H = 214;
-    body.append(buildHead(+Q.get('v') || 1));
+    body.append(buildHead(Q.get('v') || 1));
   } else if (view === 'strip' || view === 'strip-print') {
     W = 301; H = 62;
     body.append(buildStrip(+Q.get('n') || 1, Q.get('theme') || 'deep'));
   } else if (view === 'list') {
     // все варианты целиком, как висят на стене
-    const ids = (Q.get('ids') || '1,2,3,4').split(',').map(Number);
+    const ids = (Q.get('ids') || Object.keys(VARIANTS).join(',')).split(',').map(Number);
     const m = 60, gx = 70, top = 62;
     W = 2 * m + ids.length * 297 + (ids.length - 1) * gx; H = top + calH + 50;
     const wall = el('div', 'wall', { width: mm(W), height: mm(H) });
@@ -66,12 +71,13 @@
     });
     body.append(wall);
   } else if (view === 'sheet') {
-    const m = 22, gx = 22, lab = 24, gy = 20;
-    W = m * 2 + 297 * 2 + gx; H = m + 2 * (lab + 210 + 6) + gy + m - 8;
+    const ids = (Q.get('ids') || Object.keys(VARIANTS).join(',')).split(',').map(Number);
+    // до двух шапок в ряд; три-четыре — сеткой по две
+    const m = 22, gx = 22, gy = 16, lab = 24, cols = Math.min(2, ids.length), rows = Math.ceil(ids.length / cols);
+    W = m * 2 + 297 * cols + gx * (cols - 1); H = m + rows * (lab + 216) + (rows - 1) * gy + m;
     const wall = el('div', 'wall', { width: mm(W), height: mm(H) });
-    for (let i = 0; i < 4; i++) {
-      const v = i + 1, col = i % 2, row = Math.floor(i / 2);
-      const x = m + col * (297 + gx), y = m + row * (lab + 210 + 6 + gy);
+    ids.forEach((v, i) => {
+      const x = m + (i % cols) * (297 + gx), y = m + Math.floor(i / cols) * (lab + 216 + gy);
       wall.append(el('p', 'cap', { left: mm(x), top: mm(y), fontSize: mm(8), lineHeight: mm(12) }, capOf(v)));
       const box = el('div', 'sheet-head', { left: mm(x), top: mm(y + lab), width: mm(297), height: mm(216) });
       box.append(trimmedHead(v));
@@ -80,7 +86,7 @@
       box.append(sp);
       box.append(eyelet(148.5, 10));
       wall.append(box);
-    }
+    });
     body.append(wall);
   } else if (view === 'strips') {
     const theme = Q.get('theme') || 'deep', m = 16, gy = 12;
