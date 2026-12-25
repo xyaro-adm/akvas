@@ -1,0 +1,117 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Рендер техсхемы. Сервер отдаёт корень репозитория, снимает render.cjs.
+     Параметры: w, h — кадр в CSS-пикселях; pr — плотность (итог w·pr × h·pr); bg — none (прозрачный) или цвет hex;
+     ao=0 — без затенения в углах (быстрее); aos, pds, pdr — выборки затенения и его сглаживания (больше — меньше шума); cam: tx,ty,tz — точка взгляда, az — азимут от оси Z к X (°), el — высота (°),
+     d — расстояние, fov; ox, oy — сдвиг кадра (доля), sh — размер карты теней, clip=x0,z0 — вырезка блока. -->
+<style>
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-cyrillic-wght-normal.woff2);unicode-range:U+0400-045F}
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-latin-wght-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-l-wght-normal.woff2);unicode-range:U+006C}
+html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block}
+</style>
+<script type="importmap">{"imports":{"three":"/site/src/assets/js/vendor/three.module.min.js","three/addons/":"/output/tehshema/src/vendor/jsm/"}}</script>
+</head><body><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { buildScene } from './scene.js';
+
+const q = new URLSearchParams(location.search);
+const num = (k, d) => (q.has(k) ? +q.get(k) : d);
+const W = num('w', 1600), H = num('h', 900), PR = num('pr', 1);
+await document.fonts.load('600 20px "Inter Tight"', 'AQUASERVICE PRO Бассейн');
+
+const canvas = document.getElementById('c');
+canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(PR);
+renderer.setSize(W, H, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = num('ex', 0.85);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const bg = q.get('bg') || 'none';
+renderer.setClearColor(bg === 'none' ? 0x000000 : new THREE.Color('#' + bg), bg === 'none' ? 0 : 1);
+
+const scene = new THREE.Scene();
+// окружение: светлое небо с мягкими «софтбоксами» — для отражений воды и металла
+{
+  const env = new THREE.Scene();
+  const c = document.createElement('canvas'); c.width = 16; c.height = 256;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, '#9cc4ef'); gr.addColorStop(0.42, '#dcecfb'); gr.addColorStop(0.5, '#f4f7fa'); gr.addColorStop(0.56, '#d9dde2'); gr.addColorStop(1, '#a9adb3');
+  g.fillStyle = gr; g.fillRect(0, 0, 16, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  env.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide })));
+  const soft = (x, y, z, w, h, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
+  soft(-20, 30, 20, 18, 12, 6); soft(25, 20, 15, 14, 8, 2.5); soft(0, 35, -20, 20, 10, 2);
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(env, 0.02).texture;
+  scene.environmentIntensity = num('env', 0.7);
+}
+// солнце слева-спереди-сверху: тени уходят вправо-назад
+const sun = new THREE.DirectionalLight(0xfff6ea, num('sun', 2.2));
+sun.position.set(-7, 14, 9);
+sun.target.position.set(-1.8, -1, -2);
+sun.castShadow = true;
+const SM = num('sh', 4096);
+sun.shadow.mapSize.set(SM, SM);
+Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 9, bottom: -9, near: 1, far: 50 });
+sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.012; sun.shadow.radius = 3;
+scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight(0xdfeaff, num('fill', 0.55));
+fill.position.set(10, 6, 6);
+scene.add(fill);
+scene.add(new THREE.HemisphereLight(0xeaf3ff, 0xcfc6b8, num('hemi', 0.25)));
+
+const built = await buildScene({});
+scene.add(built.root);
+// clip=x0,z0 — вырезка: оставить только то, что правее x0 и ближе z0 (техпомещение отдельным блоком для панели В)
+if (q.has('clip')) {
+  const [cx0, cz0] = q.get('clip').split(',').map(Number);
+  renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(1, 0, 0), -cx0), new THREE.Plane(new THREE.Vector3(0, 0, 1), -cz0)];
+}
+
+// камера
+const camera = new THREE.PerspectiveCamera(num('fov', 20), W / H, 0.5, 200);
+const tgt = new THREE.Vector3(num('tx', -1.9), num('ty', -1.0), num('tz', -2.0));
+const az = THREE.MathUtils.degToRad(num('az', 38)), el = THREE.MathUtils.degToRad(num('el', 34)), dist = num('d', 34);
+camera.position.set(tgt.x + Math.sin(az) * Math.cos(el) * dist, tgt.y + Math.sin(el) * dist, tgt.z + Math.cos(az) * Math.cos(el) * dist);
+camera.lookAt(tgt);
+if (q.has('ox') || q.has('oy')) camera.setViewOffset(W, H, num('ox', 0) * W, num('oy', 0) * H, W, H);
+camera.updateProjectionMatrix();
+scene.updateMatrixWorld(true);
+
+let composer = null;
+if (num('ao', 1)) {
+  const rt = new THREE.WebGLRenderTarget(W * PR, H * PR, { type: THREE.HalfFloatType, samples: 4 });
+  composer = new EffectComposer(renderer, rt);
+  composer.setPixelRatio(PR);
+  composer.setSize(W, H);
+  composer.addPass(new RenderPass(scene, camera));
+  const ao = new GTAOPass(scene, camera, W * PR, H * PR);
+  ao.output = GTAOPass.OUTPUT.Default;
+  ao.blendIntensity = num('aoi', 0.85);
+  ao.updateGtaoMaterial({ radius: num('aor', 0.28), distanceExponent: 1.5, thickness: 1.2, scale: 1, samples: num('aos', 16) });
+  ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: num('pdr', 6), rings: 2, samples: num('pds', 16) });
+  composer.addPass(ao);
+  composer.addPass(new OutputPass());
+}
+const t0 = performance.now();
+if (composer) composer.render(); else renderer.render(scene, camera);
+
+// точки выносок в пикселях итогового кадра
+const out = {};
+for (const [k, p] of Object.entries(built.anchors)) {
+  const v = p.clone().project(camera);
+  out[k] = [((v.x + 1) / 2) * W * PR, ((1 - v.y) / 2) * H * PR];
+}
+window.ANCHORS = out;
+window.RENDER_MS = performance.now() - t0;
+document.title = 'ready';
+</script></body></html>

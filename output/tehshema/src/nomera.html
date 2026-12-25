@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<!-- Версия техсхемы с номерами и легендой для проверки. Данные (кадры, точки, легенду) передаёт render.cjs через window.DATA. -->
+<style>
+  @font-face { font-family: 'Inter Tight'; src: url('/site/src/assets/fonts/inter-tight-cyrillic-wght-normal.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+0400-04FF; }
+  @font-face { font-family: 'Inter Tight'; src: url('/site/src/assets/fonts/inter-tight-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #fff; font-family: 'Inter Tight', sans-serif; color: #1b2233; width: 3540px; }
+  .page { display: grid; grid-template-columns: 2080px 1200px; gap: 0 40px; padding: 140px 110px 140px 110px; }
+  h1 { font-size: 46px; font-weight: 700; color: #102a83; letter-spacing: -0.01em; }
+  .sub { font-size: 25px; color: #5a6274; margin: 10px 0 34px; line-height: 1.35; }
+  .panel { position: relative; margin-bottom: 34px; }
+  .panel h2 { font-size: 30px; font-weight: 700; margin: 0 0 12px 4px; color: #102a83; }
+  .panel .img { position: relative; border: 2px solid #e3e7ef; border-radius: 14px; overflow: hidden; }
+  .panel img { display: block; }
+  /* крупный план: срезанные краем кадра бассейн и техпомещение растворяются в фоне, а не обрываются */
+  .panel img.fade { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%);
+    -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .panel svg { position: absolute; left: 0; top: 0; }
+  .legend { padding-top: 6px; }
+  .legend h3 { font-size: 28px; font-weight: 700; color: #102a83; margin: 26px 0 12px; }
+  .legend ol { list-style: none; }
+  .legend li { display: grid; grid-template-columns: 52px 1fr; gap: 14px; font-size: 23px; line-height: 1.3; margin-bottom: 11px; }
+  .legend li b { display: inline-flex; width: 42px; height: 42px; border-radius: 50%; background: #102a83; color: #fff; font-size: 21px; align-items: center; justify-content: center; margin-top: -6px; }
+  .flow { margin-top: 30px; font-size: 22px; line-height: 1.45; color: #3c4456; background: #f3f6fb; border-radius: 12px; padding: 20px 24px; }
+  .flow p + p { margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div id="left"></div>
+  <div class="legend" id="legend"></div>
+</div>
+<script>
+const NAVY = '#102a83';
+function seg(a, b, c, d) { // пересекаются ли отрезки ab и cd
+  const o = (p, q, r) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x));
+  return o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b);
+}
+// раскладка номеров: перебираем направления и длины выносок, штрафуем наложения
+function place(items, W, H, r, avoid = []) {
+  const pts = [];
+  items.forEach((it) => it.pts.forEach((p) => pts.push({ n: it.n, x: p[0], y: p[1], dir: it.dir })));
+  const crowd = (p) => pts.filter((q) => Math.hypot(q.x - p.x, q.y - p.y) < 160).length;
+  const order = pts.slice().sort((a, b) => crowd(b) - crowd(a));
+  const done = [];
+  for (const p of order) {
+    let best = null;
+    for (const L of [58, 82, 110, 145, 185, 230]) {
+      for (let k = 0; k < 24; k++) {
+        const ang = (k / 24) * Math.PI * 2;
+        const c = { x: p.x + Math.cos(ang) * L, y: p.y + Math.sin(ang) * L };
+        let s = L * 0.6;
+        if (p.dir !== undefined) s += 40 * (1 - Math.cos(ang - p.dir * Math.PI / 180));
+        if (c.x < r + 6 || c.y < r + 6 || c.x > W - r - 6 || c.y > H - r - 6) s += 1e6;
+        for (const d of done) {
+          const dd = Math.hypot(d.c.x - c.x, d.c.y - c.y);
+          if (dd < 2 * r + 8) s += 1e5;
+          else if (dd < 2 * r + 30) s += 300;
+          if (seg(p, c, d.p, d.c)) s += 2500;
+          if (Math.hypot(d.p.x - c.x, d.p.y - c.y) < r + 10) s += 4000;
+        }
+        for (const q of pts) if (q !== p && Math.hypot(q.x - c.x, q.y - c.y) < r + 12) s += 3000;
+        for (const [ax, ay, ar] of avoid) if (Math.hypot(ax - c.x, ay - c.y) < ar + r) s += 3000;   // номер не садится на крупный предмет
+        if (!best || s < best.s) best = { s, c };
+      }
+    }
+    done.push({ p, c: best.c, n: p.n });
+  }
+  // жадная раскладка иногда оставляет перекрещенные выноски или выноску вплотную над чужой точкой (выглядит как крест):
+  // в таком случае меняем кружки двух номеров местами
+  const near = (q, a, b) => {   // расстояние от точки q до отрезка ab
+    const vx = b.x - a.x, vy = b.y - a.y, t = Math.max(0, Math.min(1, ((q.x - a.x) * vx + (q.y - a.y) * vy) / (vx * vx + vy * vy)));
+    return Math.hypot(a.x + vx * t - q.x, a.y + vy * t - q.y);
+  };
+  const clash = (x, d) => seg(x.p, x.c, d.p, d.c) || near(d.p, x.p, x.c) < 14 || near(x.p, d.p, d.c) < 14;
+  const crosses = (x) => done.filter((d) => d !== x && clash(x, d)).length;
+  for (let pass = 0; pass < 4; pass++) {
+    let changed = false;
+    for (let i = 0; i < done.length; i++) for (let j = i + 1; j < done.length; j++) {
+      const a = done[i], b = done[j];
+      if (!clash(a, b)) continue;
+      const before = crosses(a) + crosses(b);
+      [a.c, b.c] = [b.c, a.c];
+      const after = crosses(a) + crosses(b);
+      const ok = after < before && Math.hypot(a.c.x - a.p.x, a.c.y - a.p.y) < 260 && Math.hypot(b.c.x - b.p.x, b.c.y - b.p.y) < 260;
+      if (ok) changed = true; else [a.c, b.c] = [b.c, a.c];
+    }
+    if (!changed) break;
+  }
+  return done;
+}
+function panel(parent, title, src, W, H, items, fade, avoid) {
+  const r = 22;
+  const div = document.createElement('div');
+  div.className = 'panel';
+  div.innerHTML = `<h2>${title}</h2><div class="img"><img${fade ? ' class="fade"' : ''} src="${src}" width="${W}" height="${H}"></div>`;
+  parent.appendChild(div);
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('width', W); svg.setAttribute('height', H);
+  const el = (t, a) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
+  const pl = place(items, W, H, r, avoid || []);
+  for (const d of pl) {
+    const dx = d.c.x - d.p.x, dy = d.c.y - d.p.y, l = Math.hypot(dx, dy);
+    const ex = d.c.x - dx / l * r, ey = d.c.y - dy / l * r;
+    el('line', { x1: d.p.x, y1: d.p.y, x2: ex, y2: ey, stroke: '#fff', 'stroke-width': 6, 'stroke-linecap': 'round' });
+    el('line', { x1: d.p.x, y1: d.p.y, x2: ex, y2: ey, stroke: NAVY, 'stroke-width': 2.5, 'stroke-linecap': 'round' });
+  }
+  for (const d of pl) {
+    el('circle', { cx: d.p.x, cy: d.p.y, r: 5.5, fill: NAVY, stroke: '#fff', 'stroke-width': 2.5 });
+    el('circle', { cx: d.c.x, cy: d.c.y, r, fill: NAVY, stroke: '#fff', 'stroke-width': 3 });
+    const t = el('text', { x: d.c.x, y: d.c.y + 8, 'text-anchor': 'middle', 'font-size': 23, 'font-weight': 700, fill: '#fff', 'font-family': 'Inter Tight' });
+    t.textContent = d.n;
+  }
+  div.querySelector('.img').appendChild(svg);
+}
+window.build = async (D) => {
+  const left = document.getElementById('left');
+  left.insertAdjacentHTML('beforeend', `<h1>${D.title}</h1><p class="sub">${D.sub}</p>`);
+  for (const p of D.panels) panel(left, p.title, p.src, p.w, p.h, p.items, p.fade, p.avoid);
+  const lg = document.getElementById('legend');
+  let html = '';
+  for (const g of D.legend) {
+    html += `<h3>${g.title}</h3><ol>`;
+    for (const [n, t] of g.items) html += `<li><b>${n}</b><span>${t}</span></li>`;
+    html += '</ol>';
+  }
+  html += `<div class="flow">${D.flow.map((s) => `<p>${s}</p>`).join('')}</div>`;
+  lg.innerHTML = html;
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((i) => i.decode()));
+  document.title = 'ready';
+};
+</script>
+</body>
+</html>

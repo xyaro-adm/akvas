@@ -390,7 +390,7 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.25; letter-spacin
 .map { position: relative; }
 .map-img { position: relative; border-radius: var(--r-xl); overflow: hidden; background: var(--tile-50); box-shadow: var(--card-shadow); }
 .map-img img { width: 100%; }
-.hs { position: absolute; z-index: 2; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 0; padding: 0; background: rgba(255,255,255,.96); color: var(--ink-900); box-shadow: 0 0 0 6px rgba(255,255,255,.4), var(--shadow-1); cursor: pointer; display: grid; place-items: center; transition: transform var(--dur-2) var(--ease-settle), background var(--dur-2), color var(--dur-2); }
+.hs { position: absolute; z-index: 2; left: var(--x); top: var(--y); width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 0; padding: 0; background: rgba(255,255,255,.96); color: var(--ink-900); box-shadow: 0 0 0 6px rgba(255,255,255,.4), var(--shadow-1); cursor: pointer; display: grid; place-items: center; transition: transform var(--dur-2) var(--ease-settle), background var(--dur-2), color var(--dur-2); }
 .hs svg { width: 14px; height: 14px; transition: transform var(--dur-3) var(--ease-out); }
 .hs:hover { transform: scale(1.12); }
 .hs[aria-expanded="true"] { background: var(--ink-900); color: #fff; }
@@ -407,7 +407,7 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.25; letter-spacin
 .map-list { display: none; }
 @media (max-width: 1023px) {
   .hs-card { display: none; }
-  .hs { width: 26px; height: 26px; margin: -13px 0 0 -13px; font: 600 12px/1 var(--font-text); cursor: default; }
+  .hs { left: var(--mx); top: var(--my); width: 26px; height: 26px; margin: -13px 0 0 -13px; font: 600 12px/1 var(--font-text); cursor: default; }
   .hs svg { display: none; }
   .hs::after { content: attr(data-n); }
   .map-hint { display: none; }
