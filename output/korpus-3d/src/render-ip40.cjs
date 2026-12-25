@@ -22,10 +22,10 @@ const SHOTS = {
   'ip40-n18-side': { dir: 'cmp', vp: [600, 900], pr: 2, crop: true, q: 'v=plus&ry=-1.5708&rx=0&d=900&fov=3.6&cx=-5.6&cy=0&ly=0&sh=0&bg=none' },
   // для печати: четыре версии, дверца закрыта, ракурс как на сайте (камера та же, d=110, ry=-0.42, rx=0.1),
   // кадр сужен углом обзора; фон прозрачный, без тени-пятна; длинная сторона 4000 px
-  'print-aquaservice': { dir: 'print', file: 'aquaservice', vp: [1400, 1000], dpr: 3, crop: true, long: 4000, q: 'v=aquaservice&sh=0&ry=-0.42&rx=0.1&d=110&fov=18&cy=4&ly=3' },
-  'print-plus': { dir: 'print', file: 'plus', vp: [1400, 1000], dpr: 3, crop: true, long: 4000, q: 'v=plus&sh=0&ry=-0.42&rx=0.1&d=110&fov=18&cy=4&ly=3' },
-  'print-pro': { dir: 'print', file: 'pro', vp: [1000, 1300], dpr: 3, crop: true, long: 4000, q: 'v=pro&sh=0&ry=-0.42&rx=0.1&d=110&fov=24&cy=4&ly=3' },
-  'print-pro-cl': { dir: 'print', file: 'pro-cl', vp: [1000, 1300], dpr: 3, crop: true, long: 4000, q: 'v=pro-cl&sh=0&ry=-0.42&rx=0.1&d=110&fov=24&cy=4&ly=3' },
+  'print-aquaservice': { dir: 'print', file: 'aquaservice', vp: [1400, 1000], dpr: 3, crop: true, long: 4000, q: 'v=aquaservice&sh=0&ry=-0.42&rx=0.1&d=110&fov=24&cy=0&ly=3' },
+  'print-plus': { dir: 'print', file: 'plus', vp: [1400, 1000], dpr: 3, crop: true, long: 4000, q: 'v=plus&sh=0&ry=-0.42&rx=0.1&d=110&fov=24&cy=0&ly=3' },
+  'print-pro': { dir: 'print', file: 'pro', vp: [1000, 1300], dpr: 3, crop: true, long: 4000, q: 'v=pro&sh=0&ry=-0.42&rx=0.1&d=110&fov=32&cy=0&ly=3' },
+  'print-pro-cl': { dir: 'print', file: 'pro-cl', vp: [1000, 1300], dpr: 3, crop: true, long: 4000, q: 'v=pro-cl&sh=0&ry=-0.42&rx=0.1&d=110&fov=32&cy=0&ly=3' },
   // вид спереди почти без перспективы: габариты сверяем с чертежом
   'ip40-n24-ortho': { dir: 'cmp', vp: [800, 1100], pr: 2, crop: true, q: 'v=pro-cl&ry=0&rx=0&d=900&fov=3.6&cy=0&ly=0&sh=0&bg=none' },
 };
