@@ -1,0 +1,82 @@
+/* Календарь «Трио Стандарт (М)» Аквасервиса 2027, концепция отца. Все размеры в мм: один шаблон даёт и макет, и файл в печать. */
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url(../../../../site/src/assets/fonts/inter-tight-cyrillic-wght-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url(../../../../site/src/assets/fonts/inter-tight-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+@font-face { font-family: 'Cormorant'; font-style: italic; font-weight: 500; src: url(fonts/cormorant-garamond-cyrillic-500-italic.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Cormorant'; font-style: italic; font-weight: 500; src: url(fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Cormorant'; font-style: italic; font-weight: 600; src: url(fonts/cormorant-garamond-cyrillic-600-italic.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Cormorant'; font-style: italic; font-weight: 600; src: url(fonts/cormorant-garamond-latin-600-italic.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: 'Inter Tight', system-ui, sans-serif; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+
+/* ---------- ШАПКА: файл 301×214 мм ---------- */
+.head { position: relative; width: 301mm; height: 214mm; overflow: hidden; background: #0d2272; }
+.head .ph { position: absolute; inset: 0; overflow: hidden; }
+.head .ph img { position: absolute; display: block; max-width: none; }
+.head .tone { position: absolute; inset: 0; mix-blend-mode: multiply; pointer-events: none; }
+.head .art { position: absolute; display: block; object-fit: contain; }
+.head .refr { position: absolute; left: 0; top: 0; width: 301mm; height: 214mm; display: block; }
+.head .logo { position: absolute; display: block; }
+.head .logo.white, .white { filter: brightness(0) invert(1); }
+.head .year { position: absolute; margin: 0; font-weight: 650; line-height: .74; letter-spacing: -.02em; white-space: nowrap; font-feature-settings: 'tnum' 0, 'lnum' 1; }
+.head .colblock { position: absolute; }
+.head .col p { margin: 0; white-space: nowrap; font-weight: 650; line-height: 1.1; letter-spacing: -.022em; }
+.head .col.serif p, .head .year.serif { font-family: 'Cormorant', serif; font-style: italic; font-weight: 600; letter-spacing: -.005em; }
+.head .col.serif p { line-height: 1.04; }
+.head .tag { margin: 0; white-space: nowrap; font-weight: 500; line-height: 1; letter-spacing: .26em; text-transform: uppercase; }
+
+/* ---------- ПОЛОСА: файл 301×62 мм. 0–5 под сеткой, 5–10 тень, 10–50 значимое, 50–60 пружина, 60–62 вылет ---------- */
+.strip { position: relative; width: 301mm; height: 62mm; overflow: hidden; }
+.strip.deep { background:
+    radial-gradient(90mm 46mm at 40mm 34mm, rgba(47,100,224,.30) 0%, rgba(47,100,224,0) 100%),
+    linear-gradient(180deg, #11308F 0%, #0C2270 45%, #081A4F 100%); color: #fff; }
+.strip.paper { background: #F3EFE6; color: #102A83; }
+.strip .txt { position: absolute; top: 10mm; height: 40mm; display: flex; flex-direction: column; justify-content: center; }
+.strip h2 { margin: 0; font-weight: 650; font-size: 8.4mm; line-height: 1.1; letter-spacing: -.024em; }
+.strip.deep h2 .l2 { color: #9EBBFF; }
+.strip.paper h2 .l2 { color: #2F64E0; }
+.strip .sub { margin: 2.4mm 0 0; font-weight: 500; font-size: 5.2mm; line-height: 1.2; letter-spacing: -.01em; }
+.strip.deep .sub { color: #9EBBFF; }
+.strip.paper .sub { color: #2F64E0; }
+/* блок управления (заменяемый слой) */
+.strip .blokbox { position: absolute; }
+.strip .blok { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; display: block;
+  filter: drop-shadow(0 1.2mm 1.6mm rgba(0,0,0,.28)); }
+.strip.paper .blok { filter: drop-shadow(0 1mm 1.4mm rgba(16,42,131,.22)); }
+.strip .blokglow { position: absolute; left: -20%; right: -20%; top: -10%; bottom: -10%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(84,140,255,.42) 0%, rgba(84,140,255,.16) 55%, rgba(84,140,255,0) 100%); }
+.strip.paper .blokglow { display: none; }
+.strip .blnote { position: absolute; margin: 0; text-align: center; font-size: 2.7mm; line-height: 1; font-weight: 650; letter-spacing: .02em;
+  color: #FFD25E; }
+.strip.paper .blnote { color: #C0392B; }
+/* фото */
+.strip .pic { position: absolute; left: 0; top: 0; width: 118mm; height: 62mm;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 55%, rgba(0,0,0,.5) 78%, transparent 100%);
+          mask-image: linear-gradient(90deg, #000 0%, #000 55%, rgba(0,0,0,.5) 78%, transparent 100%); }
+.strip .pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.strip.paper .pic img { filter: url(#duo) contrast(1.06); }
+/* контакты */
+.strip .slogo { position: absolute; display: block; }
+.strip .vline { position: absolute; width: .3mm; }
+.strip.deep .vline { background: rgba(255,255,255,.28); }
+.strip.paper .vline { background: rgba(16,42,131,.25); }
+.strip .contacts .phone { margin: 0; font-weight: 650; font-size: 12.5mm; line-height: 1; letter-spacing: -.02em; white-space: nowrap; }
+.strip .contacts .links { margin: 3.6mm 0 0; font-weight: 500; font-size: 5.4mm; line-height: 1; letter-spacing: -.005em; white-space: nowrap; display: flex; align-items: center; gap: 4.5mm; }
+.strip.deep .contacts .links { color: #C9D8F5; }
+.strip.paper .contacts .links { color: #102A83; }
+.strip .contacts .dot { width: 1.4mm; height: 1.4mm; border-radius: 50%; display: inline-block; }
+.strip.deep .contacts .dot { background: #5E82E8; }
+.strip.paper .contacts .dot { background: #2F64E0; }
+.strip .qr { position: absolute; background: #fff; border-radius: 2.2mm; overflow: hidden; }
+.strip.paper .qr { box-shadow: 0 0 0 .3mm rgba(16,42,131,.14); }
+.strip .qr img { display: block; width: 100%; height: 100%; }
+
+/* ---------- Направляющие (только для проверки: ?guides=1) ---------- */
+.guide { position: absolute; pointer-events: none; z-index: 50; }
+.guide.trim { border: .25mm solid #ff2d55; }
+.guide.safe { border: .25mm dashed #00d084; }
+.guide.zone { background: rgba(255,45,85,.22); }
+.guide.zone.shadow { background: rgba(255,200,0,.25); }
+.guide.eyelet { border-radius: 50%; border: .3mm solid #ff2d55; background: rgba(255,45,85,.25); }
