@@ -33,10 +33,10 @@ const hero = `
       </div>
     </div>
     <div class="stage" data-stage="hero" data-glow>
-      <img class="poster" src="${u('/assets/img/hero-poster.webp')}" width="992" height="717" alt="Контроллер Aquaservice PRO Cl в боксе для щита: контроллер, модуль связи, модули pH и Redox и блок питания датчика хлора на DIN-рейке" fetchpriority="high">
+      <img class="poster" src="${u('/assets/img/hero-poster.webp')}" width="992" height="717" alt="Контроллер Aquaservice PRO Cl в навесном боксе с прозрачной дверцей: контроллер, модуль связи, модули pH и Redox и блок питания датчика хлора на DIN-рейке" fetchpriority="high">
       <canvas aria-hidden="true"></canvas>
       ${nowCard({ anim: true })}
-      <p class="stage-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg><span>Контроллер в боксе для щита, версия PRO Cl.<span class="stage-note-x"> Модель можно покрутить.</span></span></p>
+      <p class="stage-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg><span>Контроллер в навесном боксе, версия PRO Cl.<span class="stage-note-x"> Модель можно покрутить.</span></span></p>
     </div>
   </div>
   <div class="container">

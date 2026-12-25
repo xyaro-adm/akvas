@@ -16,13 +16,14 @@ BASE=/akvas node site/build.mjs      # если сайт открыт не из 
 - `src/pages/*.mjs` — страницы: главная, `/bloki`, `/obekty`, `/dokumenty`, `/kontakty`, политика, согласие, 404.
 - `src/layout.mjs` — шапка, подвал, форма, общий HTML.
 - `src/assets/` — стили, скрипт, шрифты (свои файлы), картинки.
+- `src/assets/js/block3d.js` — 3D-модель блока в щите IP40 (на 18 и 24 модуля); форма щита задана в `SERIES` и `BOXES` в начале файла. После правок модели пересобрать постеры (`node tools/render_posters.cjs`, строку frame для hero перенести в `HERO_FRAME` в `scene.js`), ролик и превью ссылки (ниже).
 - `src/lab/` — служебные страницы 3D-модели (в сборку не идут): `block.html` для рендеров версий, `loop.html` для ролика, `og.html` для картинки превью ссылки.
 
 ## Ролик PRO Cl на `/bloki`
 Снят из нашей 3D-модели, без генерации. Пересобрать после правок модели или панели:
 ```
 node site/build.mjs
-node tools/render_loop.cjs /tmp/loop "v=pro-cl&d=95&dy=1.2" 240
+node tools/render_loop.cjs /tmp/loop "v=pro-cl&d=118&dy=1.5" 240
 python3 tools/render_loop.py /tmp/loop site/src/assets/video/blok-pro-cl.mp4 site/src/assets/img/blok-pro-cl-loop.webp
 ```
 Фон кадра снимается с самой страницы, поэтому ролик сливается с тёмной панелью.

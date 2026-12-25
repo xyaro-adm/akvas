@@ -1,7 +1,9 @@
-// 3D-модель блока Aquaservice: бокс на одну или две DIN-рейки, внутри контроллер, модуль связи, реле и модули химии.
-// Единицы — сантиметры. Бокс и модули собираются из простых тел, надписи рисуются на canvas.
+// 3D-модель блока Aquaservice в навесном щите IP40 (белый ABS, тонированная прозрачная дверца): щит на 18 модулей в один ряд
+// и на 24 модуля в два ряда. Внутри контроллер, модуль связи, реле и модули химии на DIN-рейках.
+// Единицы — сантиметры, ось z от стены к лицу щита. Модули собираются из простых тел, надписи рисуются на canvas.
 // Контроллер — сетка настоящего прибора из заводского STEP (assets/3d/pr200.bin), логотип и название
 // прибора из неё вырезаны. Если файл не загрузился, контроллер рисуется упрощённо, как раньше.
+// Корпус построен по фото и чертежам щита, размеры и форма — в SERIES и BOXES ниже.
 import * as THREE from './vendor/three.module.min.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
@@ -10,10 +12,10 @@ const M = 1.75; // ширина одного модуля DIN, см
 const PX = 90;  // пикселей текстуры на сантиметр
 
 // состав версий по рядам DIN-рейки: [тип, ширина в модулях, 1 — модуль, который добавляет эта версия].
-// Базовая и Plus — бокс на 18 модулей в один ряд; PRO и PRO Cl (со станцией дозации) — бокс на 24 модуля,
+// Базовая и Plus — щит на 18 модулей в один ряд; PRO и PRO Cl (со станцией дозации) — щит на 24 модуля,
 // две рейки по 12. Ряды собраны, как у электрика: сверху контроллер, модуль связи и реле, которыми он включает
 // насосы; снизу химия — модули pH и Redox, блок питания 24 В и у PRO Cl блок питания 12 В датчика хлора (cl);
-// сам датчик стоит на трубе, в боксе его нет. Свободное место на рейке закрыто заглушкой (blank), как в настоящем боксе.
+// сам датчик стоит на трубе, в щите его нет. Свободное место на рейке закрыто заглушкой (blank), как в настоящем щите.
 // Состав по спискам на /bloki: базовая — контроллер и одно промежуточное реле; Plus — второе реле;
 // PRO — модули pH и Redox и блок питания 24 В; PRO Cl — PRO и блок питания 12 В.
 // Модуль связи (gsm) — опция к любой версии, на всех картинках он одинаковый.
@@ -29,18 +31,21 @@ const LAYOUTS = {
     [['ph', 2], ['rx', 2], ['psu', 1], ['cl', 1, 1], ['blank', 6]],
   ],
 };
-const ROW = 12.5; // шаг между рейками в двухрядном боксе, см
+const ROW = 12.5; // шаг между рейками в двухрядном щите, см
 // плашка на корпусе; у базовой версии её нет, слово AQUASERVICE уже стоит у логотипа
 const TAGS = { plus: 'PLUS', pro: 'PRO', 'pro-cl': 'PRO Cl' };
 
+
 const C = {
-  shell: 0xeef1f5,
+  shell: 0xf3f4f5,  // крышка, белый ABS
+  panel: 0xeef0f2,  // панель с окнами в крышке
+  base: 0xe2e5e8,   // плита-основание у стены
   module: 0xdfe3e9,
   moduleDark: 0x2a2f38,
   navy: '#102A83',
   rail: 0xb9c0c9,
+  smoke: 0x2a3036,  // дымчатая дверца
 };
-
 // ---------- текстуры ----------
 function canvasTex(wcm, hcm, draw) {
   const c = document.createElement('canvas');
@@ -213,30 +218,45 @@ async function logoImage(url) {
   return img;
 }
 
-function stripTex(wcm, font, variant, logo) {
-  return canvasTex(wcm, 2.2, (g) => {
-    g.clearRect(0, 0, wcm, 2.2);
+function stripTex(wcm, hcm, font, variant, logo) {
+  const s = hcm / 2.2;
+  return canvasTex(wcm, hcm, (g) => {
+    g.clearRect(0, 0, wcm, hcm);
     g.fillStyle = C.navy;
-    rr(g, 0.7, 0.45, 1.3, 1.3, 0.14);
+    rr(g, 0.7 * s, 0.45 * s, 1.3 * s, 1.3 * s, 0.14 * s);
     g.fill();
-    if (logo?.naturalWidth) g.drawImage(logo, 0.83, 0.58, 1.04, 1.04 * (logo.naturalHeight / logo.naturalWidth));
+    if (logo?.naturalWidth) g.drawImage(logo, 0.83 * s, 0.58 * s, 1.04 * s, 1.04 * s * (logo.naturalHeight / logo.naturalWidth));
     g.fillStyle = C.navy;
-    g.font = `700 0.52px ${font}`;
-    g.letterSpacing = '0.03px';
-    g.fillText('AQUASERVICE', 2.3, 1.28);
+    g.font = `700 ${0.52 * s}px ${font}`;
+    g.letterSpacing = `${0.03 * s}px`;
+    g.fillText('AQUASERVICE', 2.3 * s, 1.28 * s);
     const v = TAGS[variant];
     if (!v) return;
     // плашка крупнее надписи у логотипа: название версии должно читаться и на маленькой картинке,
     // в том числе строчная l с хвостиком в «PRO Cl»
-    g.letterSpacing = '0.05px';
-    g.font = `600 0.62px ${font}`;
-    const tw = g.measureText(v).width + 0.9;
+    g.letterSpacing = `${0.05 * s}px`;
+    g.font = `600 ${0.62 * s}px ${font}`;
+    const tw = g.measureText(v).width + 0.9 * s;
     g.strokeStyle = C.navy;
-    g.lineWidth = 0.07;
-    rr(g, wcm - 0.7 - tw, 0.5, tw, 1.15, 0.575);
+    g.lineWidth = 0.07 * s;
+    rr(g, wcm - 0.7 * s - tw, 0.5 * s, tw, 1.15 * s, 0.575 * s);
     g.stroke();
     g.textAlign = 'center';
-    g.fillText(v, wcm - 0.7 - tw / 2, 1.3);
+    g.fillText(v, wcm - 0.7 * s - tw / 2, 1.3 * s);
+  });
+}
+
+// заглушка свободного места на рейке: отламываемая полоса с риской через каждый модуль
+function blankTex(wcm, hcm) {
+  return canvasTex(wcm, hcm, (g) => {
+    g.fillStyle = '#eceef1';
+    g.fillRect(0, 0, wcm, hcm);
+    for (let x = M; x < wcm - 0.2; x += M) {
+      g.fillStyle = 'rgba(40,50,70,.14)';
+      g.fillRect(x - 0.02, 0.3, 0.04, hcm - 0.6);
+      g.fillStyle = 'rgba(255,255,255,.8)';
+      g.fillRect(x + 0.02, 0.3, 0.03, hcm - 0.6);
+    }
   });
 }
 
@@ -389,51 +409,330 @@ function prController(pr, w, z0, font, lcd) {
   return grp;
 }
 
-// наклейка со знаком Аквасервиса, как на дверце настоящего щита
-const STICKER_URL = new URL('../img/logo.svg', import.meta.url).href;
-async function stickerTex() {
-  const img = await logoImage(STICKER_URL);
-  const r = img.naturalWidth ? img.naturalHeight / img.naturalWidth : 4801 / 5101;
-  const w = 4.4, h = w * r + 0.3;
-  const map = canvasTex(w + 0.3, h, (g, cw, ch) => {
-    g.fillStyle = '#ffffff';
-    rr(g, 0, 0, cw, ch, 0.12);
-    g.fill();
-    if (img.naturalWidth) g.drawImage(img, 0.15, 0.15, w, w * r);
-  });
-  return { map, w: w + 0.3, h };
+// ---------- корпус ----------
+// Навесной щит IP40 из белого ABS. У стены — плита-основание с рейками на стойках и шиной N/PE, её видно
+// полоской у стены. На неё надета глубокая крышка: лицо выгнуто дугой в плане (середина впереди краёв), сверху
+// и снизу полосы, между ними проём во всю ширину. В проёме за дверцей — полоски с винтами по бокам и панель
+// с окном под каждый ряд модулей; под окном выгнутая полоса-козырёк. Дверца из тонированного прозрачного пластика
+// во всю ширину, заходит бортиками на боковины, у боковых краёв рёбра, петли слева, маленькая тёмная защёлка справа.
+// Всё в сантиметрах, z от стены к лицу. Форма серии — SERIES, щиты — BOXES (A высота, B ширина, C глубина).
+export const SERIES = {
+  bowR: 66,           // радиус дуги лица в плане (по виду сбоку на чертеже): у 24 модулей середина впереди краёв на 1,5 см, у 18 — на 2,9
+  base: 0.5,          // плита-основание: видимая полоска у стены
+  band: 4.7,          // верхняя и нижняя полосы крышки над и под дверцей
+  R: 0.45,            // скругление рёбер крышки
+  strip: [2.4, 3.2],  // полоски по бокам проёма: слева (петли) и справа (защёлка)
+  stripIn: 0.65,      // полоски и края полос утоплены от лица боковин
+  panelIn: 1.0,       // панель с окнами утоплена от полосок
+  win: 5.0,           // высота окна под модули
+  visor: [4.2, 0.85], // козырёк под окном: высота и вынос вперёд посередине
+  rowShift: 0.9,      // ряды выше середины проёма
+  door: [0.22, 1.3],  // дверца: толщина и глубина бортиков на боковинах
+  latch: [1.25, 0.65], // защёлка: от правого края, радиус; по высоте — на уровне выемки на правой полоске (notch)
+  screw: [1.2, 1.7, 1.0],   // винты панели: от левого и правого края проёма, от верха и низа проёма
+};
+export const BOXES = {
+  // slots — прорези на правой полоске, notch — выемка под защёлку: доли высоты проёма от верха
+  // hinges — петель на дверце
+  n18: { ...SERIES, A: 23.6, B: 39.6, C: 11.2, rows: 1, mods: 18, slots: [0.53], notch: 0.3, hinges: 2 },
+  n24: { ...SERIES, A: 36.1, B: 28.7, C: 11.2, rows: 2, mods: 12, slots: [0.25, 0.75], notch: 0.5, hinges: 3 },
+};
+const VARIANT_BOX = { aquaservice: 'n18', plus: 'n18', pro: 'n24', 'pro-cl': 'n24' };
+const DOOR_TINT = [0.7, 0.36]; // плотность тонированного листа дверцы: закрытой и открытой
+
+// скруглённый прямоугольник: точки против часовой стрелки с внешними нормалями
+function rrect(w, h, r, seg = 5) {
+  const X = w / 2 - r, Y = h / 2 - r, pts = [];
+  for (const [ox, oy, a0] of [[X, -Y, -Math.PI / 2], [X, Y, 0], [-X, Y, Math.PI / 2], [-X, -Y, Math.PI]])
+    for (let k = 0; k <= seg; k++) {
+      const a = a0 + (Math.PI / 2) * (k / seg);
+      pts.push({ x: ox + r * Math.cos(a), y: oy + r * Math.sin(a), nx: Math.cos(a), ny: Math.sin(a) });
+    }
+  return pts;
+}
+// поверхность по сечениям вдоль z: rings — [{ pts, z }], нормали из контура; inner — смотрит внутрь
+function loftZ(rings, inner = false) {
+  const pos = [], nrm = [], idx = [], m = rings[0].pts.length, s = inner ? -1 : 1;
+  for (const { pts, z } of rings) for (const p of pts) { pos.push(p.x, p.y, z); nrm.push(s * p.nx, s * p.ny, 0); }
+  for (let i = 0; i < rings.length - 1; i++)
+    for (let j = 0; j < m; j++) {
+      const a = i * m + j, b = i * m + ((j + 1) % m), c = b + m, d = a + m;
+      if (inner) idx.push(a, c, b, a, d, c);
+      else idx.push(a, b, c, a, c, d);
+    }
+  return geo(pos, nrm, idx);
+}
+function geo(pos, nrm, idx, uv) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+  if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  return g;
+}
+const v2 = (pts) => pts.map((p) => new THREE.Vector2(p.x, p.y));
+function shape(pts, holes = []) {
+  const sh = new THREE.Shape(v2(pts));
+  for (const h of holes) sh.holes.push(new THREE.Path(v2(h)));
+  return sh;
+}
+// плоская грань на глубине z
+function plate(pts, holes, z) {
+  const g = new THREE.ShapeGeometry(shape(pts, holes));
+  g.translate(0, 0, z);
+  return g;
+}
+// плита толщиной d с отверстиями и мягкими рёбрами, лицо на глубине z
+function slab(pts, holes, d, z, bev = 0.05) {
+  const g = new THREE.ExtrudeGeometry(shape(pts, holes), { depth: Math.max(d - 2 * bev, 0.01), bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 2, curveSegments: 6 });
+  g.translate(0, 0, z - d + bev);
+  return g;
+}
+// горизонтальная грань из контура в плане (точки {x, z}, обход любой): up — смотрит вверх
+function capY(pts, y, up) {
+  const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map((p) => new THREE.Vector2(p.x, up ? -p.z : p.z))));
+  g.rotateX(up ? -Math.PI / 2 : Math.PI / 2);
+  g.translate(0, y, 0);
+  return g;
+}
+// поверхность-рельеф z = h(x, y) над прямоугольником [x0, x1] × [y0, y1]
+function heightGeo(x0, x1, y0, y1, h, nx = 64, ny = 12) {
+  const pos = [], nrm = [], idx = [], e = 1e-3;
+  for (let j = 0; j <= ny; j++)
+    for (let i = 0; i <= nx; i++) {
+      const x = x0 + ((x1 - x0) * i) / nx, y = y0 + ((y1 - y0) * j) / ny;
+      const dx = (h(x + e, y) - h(x - e, y)) / (2 * e), dy = (h(x, y + e) - h(x, y - e)) / (2 * e), l = Math.hypot(dx, dy, 1);
+      pos.push(x, y, h(x, y));
+      nrm.push(-dx / l, -dy / l, 1 / l);
+    }
+  for (let j = 0; j < ny; j++)
+    for (let i = 0; i < nx; i++) {
+      const a = j * (nx + 1) + i;
+      idx.push(a, a + 1, a + nx + 2, a, a + nx + 2, a + nx + 1);
+    }
+  return geo(pos, nrm, idx);
+}
+
+// контур крышки в плане: боковина от стены, скруглённый угол, выгнутое лицо, угол, боковина.
+// Точки {x, z, nx, nz} слева направо, нормали наружу. side — только боковина с углом (left или right).
+function planProfile(B, W, D, part = 'all') {
+  const R = B.bowR, r = B.R, zf = (x) => D - (R - Math.sqrt(R * R - x * x));
+  const slope = (x) => -x / Math.sqrt(R * R - x * x);
+  // угол слева: дуга от направления −x до нормали лица в точке стыка
+  const ae = Math.PI / 2 + Math.atan(slope(-(W / 2 - r)));
+  const xa = -W / 2 + r + r * Math.cos(ae), cz = zf(xa) - r * Math.sin(ae), cx = -W / 2 + r;
+  const left = [{ x: -W / 2, z: B.base, nx: -1, nz: 0 }];
+  for (let k = 0; k <= 8; k++) {
+    const a = Math.PI + (ae - Math.PI) * (k / 8);
+    left.push({ x: cx + r * Math.cos(a), z: cz + r * Math.sin(a), nx: Math.cos(a), nz: Math.sin(a) });
+  }
+  const front = [];
+  for (let k = 1; k < 48; k++) {
+    const x = xa + (-2 * xa * k) / 48, s = slope(x), l = Math.hypot(s, 1);
+    front.push({ x, z: zf(x), nx: -s / l, nz: 1 / l });
+  }
+  const right = left.map((p) => ({ x: -p.x, z: p.z, nx: -p.nx, nz: p.nz })).reverse();
+  const out = part === 'left' ? left : part === 'right' ? right : [...left, ...front, ...right];
+  return { pts: out, zf, xa, cz, cx, ae };
+}
+const inset = (pts, d) => pts.map((p) => ({ x: p.x - p.nx * d, z: p.z - p.nz * d, nx: p.nx, nz: p.nz }));
+
+// полоса крышки (верхняя s = 1 или нижняя s = −1): прямой участок от проёма и скругление в крышку-грань
+function bandGeo(B, W, H, D, s) {
+  const { pts } = planProfile(B, W, D), r = B.R, Hd = H - 2 * B.band;
+  const y0 = s * (H / 2 - r), pos = [], nrm = [], idx = [], m = pts.length;
+  const rings = [[Hd / 2 * s, 0], [y0, 0]];
+  for (let k = 1; k <= 8; k++) rings.push([null, (Math.PI / 2) * (k / 8)]);
+  for (const [yy, f] of rings) {
+    const y = yy ?? y0 + s * r * Math.sin(f), d = r * (1 - Math.cos(f));
+    for (const p of pts) {
+      pos.push(p.x - p.nx * d, y, p.z - p.nz * d);
+      nrm.push(p.nx * Math.cos(f), s * Math.sin(f), p.nz * Math.cos(f));
+    }
+  }
+  for (let i = 0; i < rings.length - 1; i++)
+    for (let j = 0; j < m - 1; j++) {
+      const a = i * m + j, b = a + 1, c = b + m, d = a + m;
+      if (s > 0) idx.push(a, b, c, a, c, d);
+      else idx.push(a, c, b, a, d, c);
+    }
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(geo(pos, nrm, idx)));
+  // крышка-грань сверху (снизу): внутри контура, отступившего на радиус, до стены
+  const top = inset(pts, r);
+  g.add(new THREE.Mesh(capY([...top, { x: W / 2 - r, z: B.base }, { x: -W / 2 + r, z: B.base }], s * H / 2, s > 0)));
+  return g;
+}
+
+// дверца: выгнутый лист во всю ширину с бортиками на боковины, толщина t.
+// sheet — лицевая поверхность с развёрткой (u — длина по контуру в см, v — высота), edge — торцы по периметру.
+// s — длины по контуру: начало и конец левого скругления, начало и конец правого, вся длина
+function doorGeo(B, W, D, h) {
+  const t = B.door[0], fl = B.door[1];
+  const { pts, cz } = planProfile(B, W, D);
+  const outer = pts.slice(1, -1); // без точек у стены: бортик короче боковины
+  outer.unshift({ x: -W / 2, z: cz - fl, nx: -1, nz: 0 });
+  outer.push({ x: W / 2, z: cz - fl, nx: 1, nz: 0 });
+  const inner = inset(outer, t);
+  const len = [0];
+  for (let i = 1; i < outer.length; i++) len.push(len[i - 1] + Math.hypot(outer[i].x - outer[i - 1].x, outer[i].z - outer[i - 1].z));
+  const L = len[len.length - 1];
+  const pos = [], nrm = [], uv = [], idx = [], m = outer.length;
+  for (const y of [-h / 2, h / 2])
+    outer.forEach((p, i) => { pos.push(p.x, y, p.z); nrm.push(p.nx, 0, p.nz); uv.push(len[i] / L, (y + h / 2) / h); });
+  for (let j = 0; j < m - 1; j++) idx.push(j, j + 1, j + 1 + m, j, j + 1 + m, j + m);
+  const sheet = geo(pos, nrm, idx, uv);
+  // торцы: сверху, снизу и на концах бортиков
+  const ring = [...outer, ...inner.slice().reverse()].map((p) => ({ x: p.x, z: p.z }));
+  const ends = [];
+  for (const [o, n] of [[outer[0], inner[0]], [outer[m - 1], inner[m - 1]]]) {
+    const e = new THREE.PlaneGeometry(Math.hypot(o.x - n.x, o.z - n.z) || t, h);
+    e.rotateY(-Math.atan2(n.z - o.z, n.x - o.x)); // ширина по отрезку от внешней точки к внутренней
+    e.translate((o.x + n.x) / 2, 0, (o.z + n.z) / 2);
+    ends.push(e);
+  }
+  // концы левого и правого скругления по контуру: точки 1…9 и m−10…m−2
+  const s = [len[1], len[9], len[m - 10], len[m - 2], L];
+  return { sheet, edges: [capY(ring, h / 2, true), capY(ring, -h / 2, false), ...ends], s, L };
+}
+
+// рисунок дверцы поверх тонированного листа: рёбра вдоль боковых краёв, плотная кромка сверху и снизу,
+// светлая полоска у кромки и блик на изгибе. wcm — длина развёртки, hcm — высота, s — из doorGeo
+function doorTex(wcm, hcm, s) {
+  const k = 40; // пикселей на сантиметр
+  const c = document.createElement('canvas');
+  c.width = Math.round(wcm * k);
+  c.height = Math.round(hcm * k);
+  const g = c.getContext('2d');
+  g.scale(k, k);
+  const ink = (a) => `rgba(28,33,38,${a})`, frost = (a) => `rgba(222,228,234,${a})`, lite = (a) => `rgba(255,255,255,${a})`;
+  // рёбра: бортик, изгиб и ещё 1,8 см лица у каждого края — полоса плотнее листа, поперечные рёбра через 5 мм со светлой гранью
+  for (const [x0, x1] of [[0, s[1] + 1.8], [s[2] - 1.8, wcm]]) {
+    g.fillStyle = ink(0.12);
+    g.fillRect(x0, 0, x1 - x0, hcm);
+    for (let y = 0.7; y < hcm - 0.7; y += 0.5) {
+      g.fillStyle = lite(0.42);
+      g.fillRect(x0, y, x1 - x0, 0.11);
+      g.fillStyle = ink(0.14);
+      g.fillRect(x0, y + 0.11, x1 - x0, 0.08);
+    }
+    // граница полосы рёбер на лице
+    g.fillStyle = frost(0.4);
+    g.fillRect(x0 === 0 ? x1 - 0.1 : x0, 0, 0.1, hcm);
+  }
+  // кромка сверху и снизу: плотная светлая полоса, по самому краю блик, с внутренней стороны тонкая тень
+  for (const [y, dy] of [[0, 1], [hcm, -1]]) {
+    g.fillStyle = frost(0.5);
+    g.fillRect(0, Math.min(y, y + dy * 0.55), wcm, 0.55);
+    g.fillStyle = lite(0.75);
+    g.fillRect(0, Math.min(y, y + dy * 0.1), wcm, 0.1);
+    g.fillStyle = ink(0.2);
+    g.fillRect(0, Math.min(y + dy * 0.55, y + dy * 0.63), wcm, 0.08);
+  }
+  // концы бортиков плотнее и светлее
+  g.fillStyle = frost(0.6);
+  g.fillRect(0, 0, 0.3, hcm);
+  g.fillRect(wcm - 0.3, 0, 0.3, hcm);
+  // блик посередине каждого изгиба
+  for (const x of [(s[0] + s[1]) / 2, (s[2] + s[3]) / 2]) {
+    const gr = g.createLinearGradient(x - 0.4, 0, x + 0.4, 0);
+    gr.addColorStop(0, lite(0));
+    gr.addColorStop(0.5, lite(0.7));
+    gr.addColorStop(1, lite(0));
+    g.fillStyle = gr;
+    g.fillRect(x - 0.4, 0, 0.8, hcm);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
 }
 
 // ---------- сборка модели ----------
-export async function buildBlock({ variant = 'aquaservice', font = 'sans-serif', logoUrl, lcd = [' Малый бассейн', 'Насос-1-Норма'], accent = false } = {}) {
+// box — ключ BOXES или свой объект с теми же полями; без него щит выбирается по версии
+export async function buildBlock({ variant = 'aquaservice', box, font = 'sans-serif', logoUrl, lcd = [' Малый бассейн', 'Насос-1-Норма'], accent = false } = {}) {
   const rows = LAYOUTS[variant] || LAYOUTS.aquaservice;
   const n = Math.max(...rows.map((row) => row.reduce((s, [, m]) => s + m, 0))); // модулей в ряду
-  const W = n * M + 4.2, H = 21 + (rows.length - 1) * ROW, D = 6.3;
-  const rowY = rows.map((_, r) => ((rows.length - 1) / 2 - r) * ROW); // центр каждой рейки по высоте
-  const [logo, pr, sticker] = await Promise.all([
+  const B = typeof box === 'object' ? box : BOXES[box] || BOXES[VARIANT_BOX[variant]] || (rows.length > 1 ? BOXES.n24 : BOXES.n18);
+  const W = B.B, H = B.A, D = B.C;
+  const Hd = H - 2 * B.band; // высота проёма под дверцей
+  const rowY = rows.map((_, r) => ((rows.length - 1) / 2 - r) * ROW + B.rowShift); // центр каждой рейки по высоте
+  const prof = planProfile(B, W, D);
+  const zs = prof.zf(W / 2); // лицо у боковин
+  const t = B.door[0];
+  const zStrip = zs - B.stripIn; // полоски по бокам проёма
+  const zP = zStrip - B.panelIn; // панель с окнами
+  const zFace = zP + 0.35; // лица модулей чуть впереди панели, в окне
+  const z0 = zFace - 5.8; // задняя плоскость модулей
+  const zRail = z0 - 0.75;
+  const [logo, pr] = await Promise.all([
     logoUrl ? logoImage(logoUrl) : null,
     loadPR().catch((e) => { console.warn('3D: контроллер упрощённый', e); return null; }),
-    stickerTex(),
   ]);
 
   const root = new THREE.Group();
   const parts = {}; // для разбора на части
   const anchors = {}; // точки для подписей
 
-  const plastic = new THREE.MeshPhysicalMaterial({ color: C.shell, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.25 });
+  // пластик двусторонний: стенки корпуса — одиночные поверхности, и сквозь щели у окон и панели
+  // иначе была бы видна изнанка боковин, то есть фон за щитом
+  const shellPl = new THREE.MeshPhysicalMaterial({ color: C.shell, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.25, side: THREE.DoubleSide });
+  const panelPl = new THREE.MeshPhysicalMaterial({ color: C.panel, roughness: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.4, side: THREE.DoubleSide });
+  const basePl = new THREE.MeshStandardMaterial({ color: C.base, roughness: 0.5, side: THREE.DoubleSide });
   const modMat = new THREE.MeshStandardMaterial({ color: C.module, roughness: 0.55 });
   const metal = new THREE.MeshStandardMaterial({ color: C.rail, metalness: 0.9, roughness: 0.35 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x24282e, roughness: 0.45 });
 
-  // корпус
-  const shell = new THREE.Mesh(new RoundedBoxGeometry(W, H, D, 4, 0.7), plastic);
-  shell.position.z = D / 2;
+  // ---- основание: плита у стены, стойки реек и винтов крышки, шина N/PE
   const back = new THREE.Group();
-  back.add(shell);
+  back.add(new THREE.Mesh(slab(rrect(W, H, B.R, 4), [], B.base, B.base, 0.06), basePl));
+  // бортик основания: на него садится крышка, в собранном щите его не видно
+  {
+    const o = rrect(W - 0.6, H - 0.6, 0.4, 4), i = rrect(W - 1.1, H - 1.1, 0.2, 4), zt = B.base + 0.9;
+    back.add(new THREE.Mesh(loftZ([{ pts: o, z: B.base }, { pts: o, z: zt }]), basePl));
+    back.add(new THREE.Mesh(loftZ([{ pts: i, z: B.base }, { pts: i, z: zt }], true), basePl));
+    back.add(new THREE.Mesh(plate(o, [i], zt), basePl));
+  }
+  const postX = n * M / 2 + 0.9;
+  for (const y of rowY)
+    for (const sx of [-1, 1]) {
+      const p = new THREE.Mesh(new RoundedBoxGeometry(1.4, 3.0, zRail - B.base, 2, 0.15), basePl);
+      p.position.set(sx * postX, y, (zRail + B.base) / 2);
+      back.add(p);
+    }
+  const scr = [[-W / 2 + B.screw[0], 1], [W / 2 - B.screw[1], 1]].flatMap(([x]) => [Hd / 2 - B.screw[2], -Hd / 2 + B.screw[2]].map((y) => [x, y]));
+  for (const [x, y] of scr) {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, zStrip - B.base - 0.05, 16), basePl);
+    p.rotation.x = Math.PI / 2;
+    p.position.set(x, y, (zStrip + B.base) / 2);
+    back.add(p);
+  }
+  // шина N/PE: серая гребёнка с винтами клемм над верхней рейкой, за верхней полосой крышки
+  {
+    const bw = Math.min(n * M + 1, W - 6), by = Hd / 2 + 1.2;
+    const bar = new THREE.Mesh(new RoundedBoxGeometry(bw, 1.5, 1.4, 2, 0.12), new THREE.MeshStandardMaterial({ color: 0x9aa1aa, roughness: 0.5 }));
+    bar.position.set(0, by, zRail + 0.2);
+    back.add(bar);
+    const brass = new THREE.MeshStandardMaterial({ color: 0xc8a75a, metalness: 0.85, roughness: 0.35 });
+    const cnt = Math.floor((bw - 1) / 0.9);
+    const scrG = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.2, 0.2, 12), brass, cnt);
+    const mtx = new THREE.Matrix4(), rot = new THREE.Matrix4().makeRotationX(Math.PI / 2);
+    for (let i = 0; i < cnt; i++) {
+      mtx.makeTranslation(-bw / 2 + 0.5 + i * 0.9 + 0.45, by, zRail + 0.95).multiply(rot);
+      scrG.setMatrixAt(i, mtx);
+    }
+    back.add(scrG);
+    for (const sx of [-1, 1]) {
+      const p = new THREE.Mesh(new RoundedBoxGeometry(1.1, 1.5, zRail - 0.5 - B.base, 2, 0.12), basePl);
+      p.position.set(sx * (bw / 2 - 0.8), by, (zRail - 0.5 + B.base) / 2);
+      back.add(p);
+    }
+  }
   // DIN-рейки
   const railG = new THREE.Group();
   for (const y of rowY) {
     const rail = new THREE.Mesh(new RoundedBoxGeometry(n * M + 1.4, 3.5, 0.75, 2, 0.08), metal);
-    rail.position.set(0, y, 0.6 + 0.375);
+    rail.position.set(0, y, zRail + 0.375);
     railG.add(rail);
   }
   root.add(back, railG);
@@ -442,7 +741,6 @@ export async function buildBlock({ variant = 'aquaservice', font = 'sans-serif',
 
   // модули
   const modsG = new THREE.Group();
-  const z0 = 1.35; // задняя плоскость модулей
   const blanks = []; // свободные места на рейке: [левый край, правый край, центр ряда]
   let idx = 0;
   rows.forEach((row, r) => {
@@ -507,41 +805,116 @@ export async function buildBlock({ variant = 'aquaservice', font = 'sans-serif',
   root.add(modsG);
   parts.mods = modsG;
 
-  // лицевая крышка с прорезью под модули на каждой рейке
+  // ---- крышка: полосы, боковины в проёме, полоски с винтами, панель с окнами и козырьками, заглушки, наклейка
   const coverG = new THREE.Group();
-  const slotW = n * M + 0.3, slotH = 4.7, cw = W - 0.5, ch = H - 0.5, ct = 0.6;
-  const piece = (w, h, px, py) => {
-    const p = new THREE.Mesh(new RoundedBoxGeometry(w, h, ct, 2, 0.12), plastic);
-    p.position.set(px, py, D + ct / 2);
-    coverG.add(p);
-  };
-  // полосы крышки над, между и под прорезями
-  const edges = [ch / 2, ...rowY.flatMap((y) => [y + slotH / 2, y - slotH / 2]), -ch / 2];
-  for (let i = 0; i < edges.length; i += 2) piece(cw, edges[i] - edges[i + 1], 0, (edges[i] + edges[i + 1]) / 2);
-  const side = (cw - slotW) / 2;
-  for (const y of rowY) {
-    piece(side, slotH + 0.2, -slotW / 2 - side / 2, y);
-    piece(side, slotH + 0.2, slotW / 2 + side / 2, y);
+  const add = (g, mat = shellPl) => { const m = new THREE.Mesh(g, mat); coverG.add(m); return m; };
+  for (const s of [1, -1]) {
+    const band = bandGeo(B, W, H, D, s);
+    band.children.forEach((m) => (m.material = shellPl));
+    coverG.add(band);
   }
-  // заглушка свободного места: прорезь закрыта вровень с крышкой
-  blanks.forEach(([l, r, y]) => piece(r - l, slotH + 0.2, (l + r) / 2, y));
-  // фирменная планка над верхней прорезью
-  const strip = new THREE.Mesh(new THREE.PlaneGeometry(cw - 1, 2.2), new THREE.MeshStandardMaterial({ map: stripTex(cw - 1, font, variant, logo), transparent: true, roughness: 0.4 }));
-  strip.position.set(0, rowY[0] + slotH / 2 + 2.3, D + ct + 0.01);
-  coverG.add(strip);
-  // заглушки винтов
-  const screwMat = new THREE.MeshStandardMaterial({ color: 0xe6e9ee, roughness: 0.3 });
-  for (const sx of [-1, 1])
-    for (const sy of [-1, 1]) {
-      const s = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.08, 24), screwMat);
-      s.rotation.x = Math.PI / 2;
-      s.position.set(sx * (cw / 2 - 0.8), sy * (ch / 2 - 0.8), D + ct + 0.04);
-      coverG.add(s);
+  // боковины в проёме утоплены на толщину дверцы: её бортики ложатся заподлицо с полосами
+  for (const side of ['left', 'right']) {
+    const p = inset(planProfile(B, W, D, side).pts, t + 0.06); // зазор под бортиком дверцы, иначе поверхности совпадают
+    const pos = [], nrm = [], idx = [], m = p.length;
+    for (const y of [-Hd / 2, Hd / 2]) for (const q of p) { pos.push(q.x, y, q.z); nrm.push(q.nx, 0, q.nz); }
+    for (let j = 0; j < m - 1; j++) idx.push(j, j + 1, j + 1 + m, j, j + 1 + m, j + m);
+    add(geo(pos, nrm, idx));
+    // торец боковины у проёма: от края угла назад до полосок
+    const e = p[side === 'left' ? m - 1 : 0];
+    const sx = side === 'left' ? 1 : -1;
+    const lip = new THREE.PlaneGeometry(e.z - zStrip + 0.02, Hd);
+    lip.rotateY(sx > 0 ? Math.PI / 2 : -Math.PI / 2);
+    lip.translate(e.x, 0, (e.z + zStrip) / 2);
+    add(lip);
+  }
+  // края полос в проёме: от лица назад до полосок
+  {
+    const p = prof.pts.filter((q) => q.z > zStrip);
+    const left = { x: -W / 2, z: zStrip }, right = { x: W / 2, z: zStrip };
+    const ring = [left, ...p, right];
+    add(capY(ring, Hd / 2, false));
+    add(capY(ring, -Hd / 2, true));
+  }
+  // полоски по бокам проёма и утопленная панель
+  const xa = Math.abs(prof.xa) + 0.02; // край проёма у угла
+  const fx0 = -W / 2 + B.strip[0], fx1 = W / 2 - B.strip[1], fw = fx1 - fx0, fcx = (fx0 + fx1) / 2;
+  const fh = Hd - 0.9;
+  const field = rrect(fw, fh, 0.5, 4).map((p) => ({ ...p, x: p.x + fcx }));
+  const opening = [{ x: -xa, y: -Hd / 2 }, { x: xa, y: -Hd / 2 }, { x: xa, y: Hd / 2 }, { x: -xa, y: Hd / 2 }];
+  add(plate(opening, [field], zStrip), panelPl);
+  add(loftZ([{ pts: field, z: zP - 0.12 }, { pts: field, z: zStrip }], true), panelPl); // заходит за скруглённый край панели
+  const slotW = n * M + 0.4;
+  const wins = rowY.map((y) => rrect(slotW, B.win, 0.25, 3).map((p) => ({ ...p, y: p.y + y })));
+  add(slab(field, wins, 0.25, zP, 0.04), panelPl);
+  // козырёк под окном: от нижнего края окна выгибается вперёд, сильнее посередине; снизу торец назад к панели
+  const vb = (x) => { const u = (x - fcx) / (fw / 2); return B.visor[1] * (0.3 + 0.7 * Math.max(0, 1 - u * u)); };
+  for (const y of rowY) {
+    const yt = y - B.win / 2 - 0.02, yb = yt - B.visor[0];
+    const hgt = (x, yy) => vb(x) * Math.pow(Math.sin((Math.PI / 2) * Math.min(1, Math.max(0, (yt - yy) / B.visor[0]))), 0.75);
+    const v = heightGeo(fx0 + 0.02, fx1 - 0.02, yb, yt, hgt, 72, 14);
+    v.translate(0, 0, zP);
+    add(v, panelPl);
+    // торец козырька снизу
+    const pos = [], nrm = [], idx = [];
+    for (let i = 0; i <= 72; i++) {
+      const x = fx0 + 0.02 + ((fw - 0.04) * i) / 72;
+      pos.push(x, yb, zP, x, yb, zP + vb(x));
+      nrm.push(0, -1, 0, 0, -1, 0);
+      if (i < 72) { const a = 2 * i; idx.push(a, a + 2, a + 3, a, a + 3, a + 1); }
     }
+    add(geo(pos, nrm, idx), panelPl);
+  }
+  // заглушки свободного места: вровень с лицами модулей, с рисками по модулям.
+  // У каждой детали один материал: сцена «что внутри» делает крышку прозрачной, клонируя материалы
+  blanks.forEach(([l, r, y]) => {
+    const w = r - l - 0.2, x = l + 0.1 + w / 2;
+    const bl = new THREE.Mesh(new RoundedBoxGeometry(w, 4.5, 0.8, 2, 0.06), panelPl);
+    bl.position.set(x, y, zFace - 0.4);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.12, 4.38), new THREE.MeshStandardMaterial({ map: blankTex(w - 0.12, 4.38), roughness: 0.5 }));
+    face.position.set(x, y, zFace + 0.005);
+    coverG.add(bl, face);
+  });
+  // винты панели: белые колпачки со шлицем
+  const capMat = new THREE.MeshStandardMaterial({ color: 0xf4f5f6, roughness: 0.3 });
+  for (const [x, y] of scr) {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.45, 0.16, 24), capMat);
+    c.rotation.x = Math.PI / 2;
+    c.position.set(x, y, zStrip + 0.08);
+    const sl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.55, 0.04), dark);
+    sl.position.set(x, y, zStrip + 0.17);
+    sl.rotation.z = 0.35;
+    coverG.add(c, sl);
+  }
+  // ответные прорези защёлки и выемка на правой полоске
+  const rx = W / 2 - B.strip[1] / 2 - 0.15;
+  for (const f of B.slots) {
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.8), dark);
+    s.position.set(rx, Hd / 2 - f * Hd, zStrip + 0.01);
+    coverG.add(s);
+  }
+  {
+    const nt = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.6), new THREE.MeshStandardMaterial({ color: 0xd9dcdf, roughness: 0.6 }));
+    nt.position.set(rx + 0.2, Hd / 2 - B.notch * Hd, zStrip + 0.005);
+    coverG.add(nt);
+  }
+  // наша наклейка на верхней полосе вместо наклейки производителя корпуса, лежит по дуге лица
+  {
+    const yb0 = Hd / 2, yt0 = H / 2 - B.R;
+    const sh = Math.min(2.6, yt0 - yb0 - 0.9), sw = W - 2 * B.R - 1.4, sy = (yb0 + yt0) / 2;
+    const sg = new THREE.PlaneGeometry(sw, sh, 48, 1);
+    const sp = sg.attributes.position;
+    for (let i = 0; i < sp.count; i++) sp.setZ(i, prof.zf(sp.getX(i)) + 0.04);
+    sg.computeVertexNormals();
+    const strip = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ map: stripTex(sw, sh, font, variant, logo), transparent: true, roughness: 0.4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+    strip.position.y = sy;
+    strip.userData.noShadow = true;
+    coverG.add(strip);
+  }
   root.add(coverG);
   parts.cover = coverG;
 
-  // антенна модуля связи
+  // антенна модуля связи: выходит через верх крышки
   const gsm = modsG.children.find((g) => g.userData.kind === 'gsm');
   if (gsm) {
     const ant = new THREE.Group();
@@ -550,60 +923,95 @@ export async function buildBlock({ variant = 'aquaservice', font = 'sans-serif',
     const stick = new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 5.2, 6, 20), rubber);
     stick.position.y = 3.2;
     ant.add(base, stick);
-    ant.position.set(gsm.position.x + 0.5, H / 2 + 0.45, D * 0.55);
+    ant.position.set(gsm.position.x + 0.5, H / 2 + 0.45, D * 0.5);
     ant.rotation.z = -0.12;
     back.add(ant);
     anchors.antenna = new THREE.Vector3(ant.position.x, H / 2 + 6, ant.position.z);
   }
 
-  // дверца из дымчатого пластика на петле слева
+  // ---- дверца: тонированный прозрачный лист во всю ширину, петли слева, защёлка справа.
+  // Лист один, без внутренней поверхности: два слоя дымки складываются и открытая дверца выглядит сплошной.
+  // Плотность листа меняется с открытием (setExplode): закрытая заметно тонирована, но начинка читается,
+  // открытая светлая, сквозь неё видно фон, как на фото. Рёбра, кромка и блик — рисунком поверх листа.
   const hinge = new THREE.Group();
-  hinge.position.set(-W / 2, 0, D + ct + 1.45);
-  const doorMat = new THREE.MeshPhysicalMaterial({ color: 0x6f86a0, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.2, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
-  const fr = 1.1; // белая рамка дверцы
-  const door = new THREE.Mesh(new RoundedBoxGeometry(W - fr * 1.2, H - fr * 1.2, 0.18, 2, 0.08), doorMat);
-  door.position.x = W / 2;
-  door.renderOrder = 2;
-  const frame = (w, h, px, py) => {
-    const f = new THREE.Mesh(new RoundedBoxGeometry(w, h, 0.4, 2, 0.15), plastic);
-    f.position.set(px, py, 0);
-    hinge.add(f);
-  };
-  frame(W, fr, W / 2, H / 2 - fr / 2);
-  frame(W, fr, W / 2, -H / 2 + fr / 2);
-  frame(fr, H - fr * 2 + 0.1, fr / 2, 0);
-  frame(fr, H - fr * 2 + 0.1, W - fr / 2, 0);
-  const latch = new THREE.Mesh(new RoundedBoxGeometry(0.7, 3.2, 0.5, 2, 0.2), plastic);
-  latch.position.set(W - 0.55, 0, 0.35);
-  hinge.add(door, latch);
-  // наклейка в правом нижнем углу дверцы
-  const st = new THREE.Mesh(new THREE.PlaneGeometry(sticker.w, sticker.h), new THREE.MeshStandardMaterial({ map: sticker.map, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -1 }));
-  st.position.set(W - fr - 1.3 - sticker.w / 2, -H / 2 + fr + 1.3 + sticker.h / 2, 0.1);
-  st.renderOrder = 3;
-  hinge.add(st);
+  {
+    const hgt = Hd - 0.12, dg = doorGeo(B, W, D, hgt);
+    const ax = -W / 2 + t / 2, az = prof.cz - B.door[1] / 2; // ось петель в левом бортике
+    hinge.position.set(ax, 0, az);
+    const smoke = new THREE.MeshPhysicalMaterial({ name: 'smoke', color: C.smoke, roughness: 0.05, metalness: 0, transparent: true, opacity: DOOR_TINT[0], clearcoat: 1, clearcoatRoughness: 0.04, side: THREE.DoubleSide, depthWrite: false });
+    const relief = new THREE.MeshStandardMaterial({ map: doorTex(dg.L, hgt, dg.s), transparent: true, roughness: 0.3, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    const edgeMat = new THREE.MeshPhysicalMaterial({ color: 0xdde4ea, roughness: 0.15, transparent: true, opacity: 0.85, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
+    const g = new THREE.Group();
+    g.position.set(-ax, 0, -az);
+    const sheet = new THREE.Mesh(dg.sheet, smoke);
+    sheet.renderOrder = 2;
+    const over = new THREE.Mesh(dg.sheet, relief);
+    over.renderOrder = 3;
+    g.add(sheet, over);
+    for (const e of dg.edges) {
+      const m = new THREE.Mesh(e, edgeMat);
+      m.renderOrder = 3;
+      g.add(m);
+    }
+    // защёлка: тёмная круглая кнопка с гребнем
+    const lx = W / 2 - B.latch[0], ly = Hd / 2 - B.notch * Hd, lz = prof.zf(lx);
+    const knob = new THREE.Mesh(new THREE.CylinderGeometry(B.latch[1], B.latch[1] + 0.04, 0.32, 32), dark);
+    knob.rotation.x = Math.PI / 2;
+    knob.position.set(lx, ly, lz + 0.16);
+    const ridge = new THREE.Mesh(new RoundedBoxGeometry(0.28, B.latch[1] * 1.5, 0.28, 2, 0.1), dark);
+    ridge.position.set(lx, ly, lz + 0.4);
+    g.add(knob, ridge);
+    // петли: на оси в левом бортике чередуются втулка дверцы (серая) и палец крышки (белый), выступают за бортик
+    const hingeMat = new THREE.MeshStandardMaterial({ color: 0x59616a, roughness: 0.3 });
+    const kn = (h) => new THREE.CylinderGeometry(0.42, 0.42, h, 24);
+    const hy = B.hinges === 3 ? [Hd / 2 - 2.6, 0, -Hd / 2 + 2.6] : [Hd / 2 - 2.4, -Hd / 2 + 2.4];
+    for (const y of hy) {
+      const sleeve = new THREE.Mesh(kn(1.3), hingeMat);
+      sleeve.position.set(0, y + 0.66, 0);
+      hinge.add(sleeve);
+      const pin = new THREE.Mesh(kn(1.3), shellPl);
+      pin.position.set(ax, y - 0.66, az);
+      coverG.add(pin);
+    }
+    g.traverse((o) => (o.userData.noShadow = true)); // дверца тени не бросает
+    hinge.add(g);
+    hinge.userData.tint = (open) => {
+      const k = Math.min(1, Math.max(0, open / 0.3));
+      smoke.opacity = DOOR_TINT[0] + (DOOR_TINT[1] - DOOR_TINT[0]) * k * k * (3 - 2 * k);
+    };
+  }
   root.add(hinge);
   parts.door = hinge;
 
   anchors.box = new THREE.Vector3(W / 2, -H / 2 + 2, D / 2);
-  anchors.door = new THREE.Vector3(W / 2 - 1, H / 2 - 2, D + 2);
+  anchors.door = new THREE.Vector3(W / 2 - 1, Hd / 2 - 2, D + 0.5);
+
+  // тени: все детали принимают, отбрасывают только непрозрачные
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const tr = [].concat(o.material).some((m) => m.transparent);
+    o.castShadow = !tr && !o.userData.noShadow;
+    o.receiveShadow = true;
+  });
 
   // базовые позиции для анимаций
   for (const k of ['back', 'rail', 'mods', 'cover']) parts[k].userData.z = parts[k].position.z;
-  root.userData = { W, H, D, parts, anchors, n, rows: rows.length };
+  root.userData = { W, H, D, parts, anchors, n, rows: rows.length, box: B, z: { panel: zP, strip: zStrip, modules: z0 } };
   return root;
 }
 
-// разбор: 0 — собран, 1 — детали разнесены вперёд
+// разбор: 0 — собран, 1 — детали разнесены вперёд. Дверца уезжает вместе с крышкой: она на её петлях
 export function setExplode(block, e, open = 0) {
   const { parts } = block.userData;
   const k = e * e * (3 - 2 * e);
   parts.back.position.z = -8 * k;
   parts.rail.position.z = -8 * k;
   parts.mods.position.z = 3 * k;
-  parts.cover.position.z = 12 * k;
+  parts.cover.position.z = 14 * k;
   parts.door.position.z = parts.door.userData.z0 ?? (parts.door.userData.z0 = parts.door.position.z);
-  parts.door.position.z = parts.door.userData.z0 + 21 * k;
+  parts.door.position.z = parts.door.userData.z0 + 14 * k;
   parts.door.rotation.y = -Math.max(open, 0) * 1.95;
+  parts.door.userData.tint?.(Math.max(open, 0));
   parts.mods.children.forEach((g, i, a) => {
     g.userData.x0 ??= g.position.x;
     g.position.x = g.userData.x0 + (g.userData.sp ?? i - (a.length - 1) / 2) * 0.35 * k;
@@ -623,6 +1031,16 @@ export function createStage(canvas, { fov = 28, shadow = true } = {}) {
   scene.environmentIntensity = 0.75;
   const key = new THREE.DirectionalLight(0xffffff, 2.4);
   key.position.set(-25, 35, 45);
+  // мягкие тени от ключевого света: без них ниша рамки и окна панели не читаются
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  Object.assign(key.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 200 });
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.03;
+  key.shadow.radius = 5;
+  key.shadow.blurSamples = 16;
   const rim = new THREE.DirectionalLight(0x8fc4ff, 1.6);
   rim.position.set(40, 10, -30);
   const fill = new THREE.DirectionalLight(0xffffff, 0.5);

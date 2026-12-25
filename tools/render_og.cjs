@@ -21,7 +21,7 @@ srv.listen(0, async () => {
     const p = await b.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
     p.on('pageerror', (e) => console.log('pageerror:', e.message));
     await p.goto(`http://localhost:${srv.address().port}/lab/og.html?${qs}`);
-    await p.waitForFunction(() => document.title === 'ready', null, { timeout: 60000 });
+    await p.waitForFunction(() => document.title === 'ready', null, { timeout: 300000 }); // программный WebGL с тенями рисует долго
     await p.waitForTimeout(300);
     const png = /\.png$/i.test(out);
     fs.mkdirSync(path.dirname(out), { recursive: true });

@@ -8,20 +8,20 @@ const root = path.join(__dirname, '..', 'site', 'src');
 const img = path.join(root, 'assets', 'img');
 
 // q — параметры lab/block.html, size — размер файла, pad — поля [верх, право, низ, лево].
-// Боксы: Aquaservice и Plus на 18 модулей в один ряд, PRO и PRO Cl на 24 модуля (две рейки по 12).
-// Рендеры версий в одном масштабе: ширина файла пропорциональна ширине бокса (на сайте --w = ширина / 835),
-// поэтому однорядный бокс 835×473, двухрядный, он уже и выше, 604×662.
+// Щиты IP40: Aquaservice и Plus на 18 модулей в один ряд, PRO и PRO Cl на 24 модуля (две рейки по 12).
+// Рендеры версий в одном масштабе: ширина файла пропорциональна ширине щита (на сайте --w = ширина / 835),
+// поэтому однорядный щит 835×473, двухрядный, он уже и выше, 619×644.
 // «Что внутри»: без дверцы и с еле видной крышкой, иначе светлый контроллер за двумя слоями пластика блёкнет.
 const POSTERS = {
   // hero: обрезка закреплена (crop, в пикселях рендера 2800×2000), чтобы кадр не зависел от покачивания модели;
   // живая сцена на главной ставит камеру по тому же кадру (HERO_FRAME в scene.js). При смене q или crop
   // перенесите туда строку frame из вывода, а дверцу и камеру — в HERO_DOOR и hero().
-  hero: { file: 'hero-poster.webp', size: [992, 717], pad: [0, 30, 0, 30], crop: [182, 281, 2178, 1675], q: 'v=pro-cl&o=0.7&ry=-0.42&rx=0.1&d=122&cy=6.5&ly=2.5' },
+  hero: { file: 'hero-poster.webp', size: [992, 717], pad: [0, 30, 0, 30], crop: [290, 300, 1950, 1500], q: 'v=pro-cl&o=0.7&ry=-0.42&rx=0.1&d=135&cy=6.5&ly=2.5' },
   inside: { file: 'inside-poster.webp', size: [960, 669], pad: [14, 14, 14, 14], q: 'v=pro-cl&e=1&nodoor=1&gh=0.14&ry=-0.7&rx=0.14&d=112&cy=6&ly=2' },
   aquaservice: { file: 'blok-aquaservice.webp', size: [835, 473], pad: [11, 29, 7, 29], q: 'v=aquaservice&nodoor=1&acc=1&ry=-0.42&d=110' },
   plus: { file: 'blok-plus.webp', size: [835, 473], pad: [11, 29, 7, 29], q: 'v=plus&nodoor=1&acc=1&ry=-0.42&d=110' },
-  pro: { file: 'blok-pro.webp', size: [604, 662], pad: [11, 29, 7, 29], q: 'v=pro&nodoor=1&acc=1&ry=-0.42&d=110' },
-  'pro-cl': { file: 'blok-pro-cl.webp', size: [604, 662], pad: [11, 29, 7, 29], q: 'v=pro-cl&nodoor=1&acc=1&ry=-0.42&d=110' },
+  pro: { file: 'blok-pro.webp', size: [619, 644], pad: [11, 29, 7, 29], q: 'v=pro&nodoor=1&acc=1&ry=-0.42&d=110' },
+  'pro-cl': { file: 'blok-pro-cl.webp', size: [619, 644], pad: [11, 29, 7, 29], q: 'v=pro-cl&nodoor=1&acc=1&ry=-0.42&d=110' },
 };
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
@@ -77,7 +77,7 @@ srv.listen(0, async () => {
       const p = await b.newPage({ viewport: { width: 1400, height: 1000 }, deviceScaleFactor: 2 });
       p.on('pageerror', (e) => console.log('pageerror:', e.message));
       await p.goto(`http://localhost:${srv.address().port}/lab/block.html?bg=none&${P.q}`);
-      await p.waitForFunction(() => document.title === 'ready', null, { timeout: 90000 });
+      await p.waitForFunction(() => document.title === 'ready', null, { timeout: 300000 }); // программный WebGL с тенями рисует долго
       await p.waitForTimeout(200);
       const png = await p.screenshot({ omitBackground: true });
       const { url, alpha, frame } = await fit(p, png, P.size, P.pad, P.crop);

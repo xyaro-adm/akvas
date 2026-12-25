@@ -43,12 +43,12 @@ function loop(el, frame) {
 
 // ---------- первый экран ----------
 // Сцена встаёт ровно на постер hero-poster.webp: тот же ракурс, дверца, тень и камера, что в tools/render_posters.cjs
-// (hero: lab/block.html?o=0.7&ry=-0.42&rx=0.1&d=122&cy=6.5&ly=2.5, fov 28, камера (0, 6.5, 122) → (0, 2.5, 0)).
-// Бокс PRO Cl на 24 модуля высокий, поэтому камера дальше и смотрит чуть выше центра; дверца открыта настежь,
+// (hero: lab/block.html?o=0.7&ry=-0.42&rx=0.1&d=135&cy=6.5&ly=2.5, fov 28, камера (0, 6.5, 135) → (0, 2.5, 0)).
+// Щит PRO Cl на 24 модуля высокий, поэтому камера дальше и смотрит чуть выше центра; дверца открыта настежь,
 // чтобы не закрывать контроллер. HERO_FRAME — кадр этой камеры в пикселях постера 992×717 (строка frame из вывода
 // render_posters): кадр вписывается в холст так же, как постер (object-fit: contain и object-position),
 // поэтому при смене картинки на живую сцену ничего не прыгает.
-const HERO_FRAME = [-47.88, -120.12, 1198.16, 855.83];
+const HERO_FRAME = [-108.61, -143.35, 1338.26, 955.9];
 const HERO_DOOR = 0.7;
 const posPart = (v, free) => (v.endsWith('%') ? (parseFloat(v) / 100) * free : parseFloat(v) || 0);
 async function hero(stageEl) {
@@ -62,7 +62,7 @@ async function hero(stageEl) {
   const { W, H } = block.userData;
   st.blob.scale.set(W * 1.6, W * 0.7, 1);
   st.blob.position.set(0, -H / 2 - 1.5, 2);
-  st.camera.position.set(0, 6.5, 122);
+  st.camera.position.set(0, 6.5, 135);
   st.camera.lookAt(0, 2.5, 0);
   setExplode(block, 0, HERO_DOOR);
   const place = () => {
@@ -112,7 +112,7 @@ async function inside(sec) {
   const block = await makeBlock(L);
   st.scene.add(block);
   const { W, H, anchors } = block.userData;
-  st.blob.scale.set(W * 1.2, W * 0.5, 1); // тень чуть шире бокса, по центру
+  st.blob.scale.set(W * 1.2, W * 0.5, 1); // тень чуть шире щита, по центру
   st.blob.position.set(0, -H / 2 - 3, 0);
   const pick = (kind) => Object.keys(anchors).find((k) => k.startsWith(kind));
   // холст на всю ширину секции, чтобы тень не упиралась в край; на широком экране
@@ -157,7 +157,7 @@ async function inside(sec) {
     cd ??= far;
     // пока дверца открыта, камера чуть левее: блок с дверцей уходит вправо от текста
     cx = lerp(cx, target ? target.x * 0.5 : -W * (side ? 0.16 : 0.13) * open * (1 - e), 0.07);
-    // бокс PRO Cl двухрядный: к модулю нижней рейки камера опускается, к верхней поднимается
+    // щит PRO Cl двухрядный: к модулю нижней рейки камера опускается, к верхней поднимается
     cy = lerp(cy, target ? target.y * 0.5 : 0, 0.07);
     cd = lerp(cd, target ? far * 0.86 : far, 0.07);
     ry = lerp(ry, -0.35 - e * 0.4 + (p - 0.17) * 0.25, 0.08);

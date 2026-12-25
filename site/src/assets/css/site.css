@@ -830,8 +830,8 @@ fieldset.f { border: 0; margin: 0; padding: 0; min-width: 0; }
 .trio a:hover { transform: translateY(-4px); }
 .trio a.trio--top { background: var(--navy); color: #fff; box-shadow: var(--navy-shadow); }
 .trio a.trio--top small { color: var(--on-deep-2); }
-/* картинки в одном масштабе: бокс на 12 модулей уже бокса на 18, высота у всех одна, подписи на одной линии */
-.trio img { width: 100%; height: auto; aspect-ratio: 835 / 662; object-fit: contain; object-position: 50% 100%; transition: transform 400ms var(--ease-out); }
+/* картинки в одном масштабе: щит на 24 модуля (ряды по 12) уже щита на 18, высота у всех одна, подписи на одной линии */
+.trio img { width: 100%; height: auto; aspect-ratio: 835 / 644; object-fit: contain; object-position: 50% 100%; transition: transform 400ms var(--ease-out); }
 
 .trio span { display: block; font: 600 28px/1 var(--font-display); letter-spacing: -.03em; margin-top: 12px; }
 .trio small { display: block; font-size: 14px; color: var(--ink-600); margin-top: 6px; }

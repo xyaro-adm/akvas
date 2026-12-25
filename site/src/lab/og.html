@@ -4,7 +4,7 @@
      Проверка читаемости: Telegram показывает карточку шириной 350–450 px, заголовок от 72 px держится на ней.
      ?l=a — текст слева, контроллер справа, «сам управляет бассейном» фирменным синим (по умолчанию, он и стоит в og.jpg);
      ?l=b — заголовок по центру, контроллер выходит снизу; ?l=c — текст слева, контроллер на тёмно-синей полосе.
-     Ракурс правится в адресе: cx, cy (центр контроллера на карточке), d (дальше — мельче), rx, ry, door (прозрачность дверцы, 0 — без неё). -->
+     Ракурс правится в адресе: cx, cy (центр контроллера на карточке), d (дальше — мельче), rx, ry, door (плотность тонированного листа дверцы, 0 — без дверцы). -->
 <link rel="stylesheet" href="../assets/css/site.css">
 <style>
 html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--bg); }
@@ -83,11 +83,11 @@ await document.fonts.ready;
 
 // контроллер PRO Cl из нашей 3D-модели, дверца закрыта: сквозь дымчатый пластик видны экран и модули
 // cx, cy — где на карточке центр контроллера; d — расстояние камеры (больше — мельче); door — прозрачность дверцы, 0 — без дверцы
-// бокс PRO Cl на 24 модуля (две рейки) высокий: камера дальше, поворот меньше, чтобы бокс не заходил на заголовок
+// щит PRO Cl на 24 модуля (две рейки) высокий и глубокий: камера дальше, поворот меньше, чтобы щит не заходил на заголовок
 const VIEW = {
-  a: { cx: 1012, cy: 318, d: 110, ry: -0.3, rx: 0.1, door: 0.1 },
-  b: { cx: 600, cy: 548, d: 90, ry: -0.22, rx: 0.1, door: 0.1 },
-  c: { cx: 1012, cy: 318, d: 110, ry: -0.3, rx: 0.1, door: 0.1 },
+  a: { cx: 1012, cy: 318, d: 124, ry: -0.3, rx: 0.1, door: 0.18 },
+  b: { cx: 600, cy: 548, d: 102, ry: -0.22, rx: 0.1, door: 0.18 },
+  c: { cx: 1012, cy: 318, d: 124, ry: -0.3, rx: 0.1, door: 0.18 },
 }[L];
 const num = (k) => (q.has(k) ? +q.get(k) : VIEW[k]);
 const canvas = document.getElementById('c');
@@ -102,7 +102,7 @@ const { W, H } = block.userData;
 setExplode(block, 0, 0);
 const door = num('door');
 if (!door) block.userData.parts.door.visible = false;
-else block.userData.parts.door.traverse((m) => { if (m.isMesh && m.material.transparent) m.material.opacity = door; });
+else block.userData.parts.door.traverse((m) => { if (m.isMesh && m.material.name === 'smoke') m.material.opacity = door; }); // плотность листа; рёбра и кромка как есть
 block.rotation.set(num('rx'), num('ry'), 0);
 st.blob.scale.set(W * 1.6, W * 0.7, 1); st.blob.position.set(0, -H / 2 - 1.5, 2);
 st.camera.position.set(0, 4, num('d')); st.camera.lookAt(0, 0, 0);
