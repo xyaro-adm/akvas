@@ -215,3 +215,5 @@ if __name__ == '__main__':
     d = np.abs(out.astype(int) - src.astype(int)).max(axis=2)
     print('plovec-print.png: в маске %.1f %% кадра (w > 0,05); изменение канала: медиана %d, 99 %% ≤ %d, макс. %d'
           % ((wmap > 0.05).mean() * 100, np.median(d), np.percentile(d, 99), d.max()))
+    # 26.12: форсунка в стене чаши под строкой «Наслаждайтесь…» (раскладка стопкой) — убрать
+    import subprocess; subprocess.run([sys.executable, '-I', os.path.join(HERE, 'prep-plovec-forsunka.py')], check=True)

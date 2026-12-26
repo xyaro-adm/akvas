@@ -61,3 +61,6 @@ output/vizitki/mokap/tex/
 output/bannery-vystavka/v4/pdf/
 output/bannery-vystavka/v4/pdf-cmyk/
 output/tehshema/_old/
+
+# календарь: копия «Пловца» до ретуши форсунки (оригинал есть в git)
+output/kalendar-2027/otec/src/foto/plovec-print-s-forsunkoj.png

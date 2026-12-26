@@ -67,34 +67,29 @@ const DEEP_TONE = (w, h, x, y, a) =>
   `radial-gradient(${w}mm ${h}mm at ${x}mm ${y}mm, rgba(6,44,84,${a}) 0%, rgba(6,44,84,${(a * 0.72).toFixed(2)}) 45%, rgba(6,44,84,${(a * 0.25).toFixed(2)}) 78%, rgba(6,44,84,0) 100%)`;
 const VARIANTS = {
   1: {
-    key: 'pryzhok-a', title: 'Прыжок', note: 'после ручной ретуши, строка на линии воды',
+    key: 'pryzhok-a', title: 'Прыжок', note: 'заголовок, логотип, подзаголовок стопкой слева',
     kind: 'photo', photo: 'pryzhok-a-voda.jpg', x: 30, y: 0, z: 1,
-    tone: [NAVY_TONE(150, 125, 0, 20, 0.5), SKY(0.54, 150, 112, 138), NAVY_TONE(95, 42, 62, 80, 0.32), WATER(166, 153, 0.34)],
-    logo: { x: 14, y: 14, h: 30, color: 'white' },
+    tone: [NAVY_TONE(150, 125, 0, 20, 0.5), SKY(0.54, 150, 112, 138), NAVY_TONE(95, 42, 62, 80, 0.32)],   // WATER снята: подзаголовка на воде больше нет
     year: { x: 287, y: 14, size: 12.5, color: C.year, align: 'right' },
-    col: { x: 14, y: 54, size: 11.5, color: '#fff' },
-    tag: { gap: 5.5, size: 3.3, color: '#fff' },
-    // «Техника под контролем» на воде, сразу под дальним бортиком: эмоция над водой, контроль под ней.
-    // Вода под строкой чуть глубже (тонировка WATER), чтобы правый край не терялся на отражении неба.
-    tagAt: '133,151.5',
+    // 26.12, Миша: заголовок → логотип → «Техника под контролем» стопкой, просветы одинаковые (было: логотип сверху,
+    // подзаголовок на воде под дальним бортиком)
+    stack: { x: 14, y: 11.88, size: 11.5, logoH: 30, gap: 7.5, dLogo: -0.39, tagSize: 3.3, color: '#fff' },
     grid: 'sinyaya', theme: 'deep',
   },
   2: {
-    key: 'smeh', title: 'Смех', note: 'кадр 04, текст как у «Прыжка»',
+    key: 'smeh', title: 'Смех', note: 'кадр 04, стопка как у «Прыжка»',
     kind: 'photo', photo: 'smeh-04-voda.jpg', x: 50, y: 0, z: 1,
     tone: [
       'linear-gradient(90deg, rgba(6,40,60,.55) 0%, rgba(6,40,60,.4) 30%, rgba(6,40,60,0) 52%)',
       NAVY_TONE(110, 50, 60, 76, 0.3),
       NAVY_TONE(42, 22, 272, 19, 0.55),    // под «2027»: прядь волос за цифрами (критик 25.12: было 0,4, под «2» 2,3:1)
     ],
-    logo: { x: 14, y: 14, h: 30, color: 'white' },
     year: { x: 287, y: 14, size: 12.5, color: '#fff', align: 'right' },
-    col: { x: 14, y: 54, size: 11.5, color: '#fff' },
-    tag: { gap: 5.5, size: 3.3, color: '#fff' },
+    stack: { x: 14, y: 11.88, size: 11.5, logoH: 30, gap: 7.5, dLogo: -0.39, tagSize: 3.3, color: '#fff' },
     grid: 'sinyaya', theme: 'deep',
   },
   3: {
-    key: 'plovec', title: 'Пловец', note: 'фото заказчика, текст справа, логотип внизу',
+    key: 'plovec', title: 'Пловец', note: 'фото заказчика, стопка справа внизу',
     kind: 'photo', photo: 'plovec-print.png', x: 0, y: 0, z: 1,
     // тонировки (раскладка v2–v3, 26.12): правый верх под «2027» — как в v1 (критик 25.12, 0,66); низ слева — под логотипом
     // (без неё светлый пузырёк под «A» даёт 1,4:1; в v3 логотип выше и крупнее, тонировка 170 × 110 → 190 × 135 мм, иначе
@@ -104,24 +99,28 @@ const VARIANTS = {
     // нижняя левая вырезана вокруг ребёнка (критик 26.12: без выреза кисть темнела на 7–12 %): маска
     // MASKA_PLOVEC (assets/maska-plovec-rebenok.js, tools/maska-rebenok.py) — на коже и брызгах тонировки нет, край 4 мм
     tone: [NAVY_TONE(120, 80, 301, 0, 0.66), { bg: NAVY_TONE(190, 135, 0, 214, 0.58), mask: `url(${MASKA_PLOVEC})`, maskSize: '100% 100%' },
-      NAVY_TONE(220, 125, 301, 214, 0.40)],
+      NAVY_TONE(220, 125, 301, 214, 0.40),
+      // 26.12, стопка: заголовок поднялся на 35 мм, на светлой мозаике у «Дарите настроение» худшая точка была 2,6:1 —
+      // мягкая тонировка под строками заголовка, ребёнок и брызги (выше 75 мм, левее 185 мм) вне её
+      NAVY_TONE(125, 48, 262, 126, 0.34)],
     // логотип по горизонталям заголовка (раскладка v3, 26.12): верх рамки — верх прописной «Д» первой строки (145,13 мм
     // файла), низ — базовая линия «Техники под контролем» (189,15). Левый край краски 11,97 от реза, пропорции прежние.
     // Краска знака выходит за рамку img: верх −0,00097·h, низ +1,00093·h, лево −0,001·h (замер при h 30)
-    logo: { x: 13.97, y: 145.13, h: 44.015, color: 'white' },
+    logo: { x: 13.97, y: 145.13, h: 44.015, color: 'white' },   // для 3b и проб; в стопке не используется
     year: { x: 287, y: 14, size: 12.5, color: '#fff', align: 'right' },
     col: { right: 287, y: 143, size: 11.5, color: '#fff', align: 'right', rOpt: { 1: 0.025, 2: 0.0062, tag: 0.3224 } },
     tag: { gap: 5.5, size: 3.3, color: '#fff' },
+    // 26.12, Миша: стопка заголовок → логотип → подзаголовок; весь блок справа, по правому краю, низ — прежняя базовая
+    // линия «Техники под контролем» (189,15 мм файла)
+    stack: { right: 287, base: 189.15, align: 'right', size: 11.5, logoH: 30, gap: 7.5, dLogo: -0.39, tagSize: 3.3, color: '#fff', rOpt: { 1: 0.025, 2: 0.0062, tag: 0.3224 } },
     grid: 'sinyaya', theme: 'deep',
   },
   4: {
     key: 'voda', title: 'Вода', note: 'фото заказчика, рябь без людей',
     kind: 'photo', photo: 'voda-retush.png', x: 0, y: 50, z: 1,
     tone: [DEEP_TONE(235, 180, 0, 50, 0.66), DEEP_TONE(120, 80, 301, 0, 0.52)],
-    logo: { x: 14, y: 14, h: 30, color: 'white' },
     year: { x: 287, y: 14, size: 12.5, color: '#fff', align: 'right' },
-    col: { x: 14, y: 54, size: 11.5, color: '#fff' },
-    tag: { gap: 5.5, size: 3.3, color: '#fff' },
+    stack: { x: 14, y: 11.88, size: 11.5, logoH: 30, gap: 7.5, dLogo: -0.39, tagSize: 3.3, color: '#fff' },
     grid: 'sinyaya', theme: 'deep',
   },
 };
@@ -129,7 +128,7 @@ const VARIANTS = {
 // «Наслаждайтесь…» (178,82); «Техника под контролем» остаётся справа под заголовком. Отдельный ключ, чтобы
 // `render.js print 350 3b` собирал его одной командой (файл shapka-3-plovec-var2.png). В лист и шапки по умолчанию
 // не входит: туда идут только числовые ключи (MAIN_IDS)
-VARIANTS['3b'] = Object.assign({}, VARIANTS[3], { key: 'plovec-var2', title: 'Пловец, вариант 2', note: 'логотип в высоту трёх строк',
+VARIANTS['3b'] = Object.assign({}, VARIANTS[3], { stack: null, key: 'plovec-var2', title: 'Пловец, вариант 2', note: 'логотип в высоту трёх строк',
   logo: { x: 13.97, y: 145.13, h: 33.686, color: 'white' } });
 const MAIN_IDS = Object.keys(VARIANTS).filter((k) => /^\d+$/.test(k));
 // Пробы раскладки «Пловца» (README, раздел «Вариант 3»), в лист и в печать не идут: ?view=head&v=3-sleva | 3-sprava
@@ -189,6 +188,7 @@ function buildHead(v) {
   }
   // ?hide=text — шапка без логотипа и текста: фон для замера контраста (tools/kontrast.py)
   if (Q.get('hide') === 'text') { if (Q.get('guides')) headGuides(head); return head; }
+  if (V.stack) { buildStack(head, V); if (Q.get('guides')) headGuides(head); return head; }
   // логотип
   const L = V.logo, lw = L.h * CFG.logoAspect;
   head.append(img(CFG.logo, 'logo' + (L.color === 'white' ? ' white' : ''), { left: mm(L.x), top: mm(L.y), height: mm(L.h), width: mm(lw) }));
@@ -232,6 +232,42 @@ function buildHead(v) {
   }
   if (Q.get('guides')) headGuides(head);
   return head;
+}
+// Раскладка «стопкой» (Миша, 26.12): сначала заголовок, под ним логотип, под логотипом «Техника под контролем»,
+// оба просвета одинаковые на глаз: от базовой линии последней строки заголовка до верха рамки логотипа
+// и от низа рамки до верха прописных подзаголовка — по S.gap мм. Метрики Inter Tight: базовая линия строки
+// заголовка (line-height 1,1) на 0,914 em от верха строки, низ строки на 0,186 em ниже базовой; у подзаголовка
+// (line-height 1) верх прописных на 0,137 em от верха строки, базовая на 0,864 em. Замер по краске — tools/stopka.py.
+// S.x / S.y — левый край и верх первой строки; S.right / S.base — правый край и базовая линия подзаголовка (блок снизу справа).
+const STACK_M = { colBaseBelow: 0.186, tagCapTop: 0.137, tagBase: 0.864 };
+function buildStack(head, V) {
+  const S = V.stack, toRight = S.align === 'right';
+  const Y = V.year;
+  const yc = { top: mm(Y.y), fontSize: mm(Y.size), color: Y.color };
+  if (Y.align === 'right') yc.right = mm(HEAD.W - Y.x); else yc.left = mm(Y.x);
+  head.append(el('p', 'year', yc, T.year));
+  const pos = toRight ? { right: mm(HEAD.W - S.right) } : { left: mm(S.x) };
+  if (S.base != null) pos.bottom = mm(HEAD.H - S.base - (1 - STACK_M.tagBase) * S.tagSize); else pos.top = mm(S.y - (S.capTop || 0));
+  const b = el('div', 'colblock', pos);
+  if (toRight) b.style.textAlign = 'right';
+  const col = el('div', 'col', { fontSize: mm(S.size), color: S.color });
+  const OPT = { 'Н': -0.044 };
+  const RO = S.rOpt || {};
+  T.col.forEach((line, i) => {
+    const st = toRight ? (RO[i] ? { marginRight: -RO[i] + 'em' } : null) : (OPT[line[0]] ? { marginLeft: OPT[line[0]] + 'em' } : null);
+    col.append(el('p', '', st, line));
+  });
+  b.append(col);
+  const lw = S.logoH * CFG.logoAspect;
+  const lg = img(CFG.logo, 'logo white', { position: 'relative', display: 'block', height: mm(S.logoH), width: mm(lw),
+    marginTop: mm(S.gap - STACK_M.colBaseBelow * S.size + (S.dLogo || 0)) });
+  if (toRight) { lg.style.marginLeft = 'auto'; if (S.logoR) lg.style.marginRight = mm(-S.logoR); }
+  else if (S.logoL) lg.style.marginLeft = mm(-S.logoL);
+  b.append(lg);
+  const ts = { marginTop: mm(S.gap - STACK_M.tagCapTop * S.tagSize + (S.dTag || 0)), fontSize: mm(S.tagSize), color: S.color };
+  if (toRight && RO.tag) ts.marginRight = -RO.tag + 'em';
+  b.append(el('p', 'tag', ts, T.tag));
+  head.append(b);
 }
 function headGuides(h) {
   const b = HEAD.bleed;
