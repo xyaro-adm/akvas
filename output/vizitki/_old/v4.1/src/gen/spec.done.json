@@ -1,0 +1,45 @@
+{
+ "sides": [
+  {
+   "name": "dark",
+   "kind": "dark",
+   "glow": {
+    "cx": 76,
+    "cy": -2,
+    "rx": 58,
+    "ry": 36,
+    "a": 0.95,
+    "cmyk": [
+     80,
+     45,
+     0,
+     6
+    ]
+   },
+   "controller": {
+    "right": 85,
+    "y": 5,
+    "h": 40,
+    "shadows": [
+     {
+      "sigma": 2.6,
+      "dx": -1.6,
+      "dy": 2.2,
+      "a": 0.75
+     },
+     {
+      "sigma": 0.7,
+      "dx": -0.3,
+      "dy": 0.7,
+      "a": 0.6
+     }
+    ]
+   }
+  },
+  {
+   "name": "light",
+   "kind": "light"
+  }
+ ],
+ "bg_py_sha1": "96b2ca0f8ec06568df3d8f2d6485f45512eb3e6c"
+}

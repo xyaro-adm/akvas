@@ -1,0 +1,26 @@
+{
+ "alpha_bbox_mm": [
+  58.615,
+  5.0,
+  85.0,
+  45.0
+ ],
+ "body_h_mm": 34.4,
+ "antenna_h_mm": 5.6,
+ "total_h_mm": 40.0,
+ "w_mm": 26.37,
+ "render_px": [
+  1953,
+  2963
+ ],
+ "render_dpi_at_size": 1882.0,
+ "render_alpha_touches_frame": false,
+ "alpha_px_at_frame_edge": 0,
+ "alpha_px_at_cut_edge": 0,
+ "size_px": [
+  1248,
+  728
+ ],
+ "dpi": 330.2,
+ "tac_max": 267.8
+}
