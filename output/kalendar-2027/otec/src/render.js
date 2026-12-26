@@ -3,7 +3,8 @@
 //                                    shapki.png (четыре шапки, по две в ряд), shapka-N-*.png (шапки 1:1, 300 dpi), polosa-N.png (полосы 1:1, 300 dpi),
 //                                    polosy.png (три полосы на листе), proby/ (отклонённые пробы для сравнения).
 //                                    Во всех PNG прописано 300 dpi (pHYs) — постобработка tools/png-dpi-proof.py
-//   node render.js print [dpi]    → ../print/: те же шапки и полосы без пометок, по умолчанию 350 dpi (перед CMYK)
+//   node render.js print [dpi] [варианты] → ../print/: шапки и полосы без пометок, по умолчанию 350 dpi (перед CMYK);
+//                                    варианты через запятую (1,2,3,4,3b), без списка — четыре шапки листа; 3b — «Пловец», вариант 2
 //   node render.js one "<query>" out.png <px на мм>   → любой вид, например "view=head&v=3&guides=1"
 //   node render.js kontrast <v>   → таблица контраста шапки (tools/kontrast.py)
 //   node render.js proverka <3|4> → самопроверка «Пловца» и «Воды» в ../proverka-plovec/, ../proverka-voda/ (tools/proverka.py)
@@ -14,7 +15,9 @@ const fs = require('fs');
 
 const SRC = __dirname;
 const OUT = path.join(SRC, '..');
-const KEYS = { 1: 'pryzhok-a', 2: 'smeh', 3: 'plovec', 4: 'voda' };
+const KEYS = { 1: 'pryzhok-a', 2: 'smeh', 3: 'plovec', 4: 'voda' };              // варианты листа и шапок
+const ALT = { '3b': 'shapka-3-plovec-var2.png' };                                 // запасные варианты шапки (VARIANTS в lib.js)
+const headFile = (v) => ALT[v] || `shapka-${v}-${KEYS[v]}.png`;
 const { execFileSync } = require('child_process');
 const post = (args) => execFileSync('python3', ['-I', path.join(SRC, 'tools', 'png-dpi-proof.py'), ...args], { stdio: 'inherit' });
 
@@ -58,6 +61,8 @@ async function kontrast(browser, v, extra, dir) {
     await S('view=list', path.join(OUT, 'list.png'), 2.6);
     await S('view=sheet', path.join(OUT, 'shapki.png'), 1000 / 297);
     for (const v of Object.keys(KEYS)) await S(`view=head&v=${v}`, path.join(OUT, `shapka-${v}-${KEYS[v]}.png`), 300 / 25.4);
+    // запасные варианты шапки: «Пловец», раскладка v3, вариант 2 (логотип в высоту трёх строк) — пока заказчик выбирает
+    for (const v of Object.keys(ALT)) await S(`view=head&v=${v}`, path.join(OUT, headFile(v)), 300 / 25.4);
     for (let n = 1; n <= 3; n++) await S(`view=strip&n=${n}`, path.join(OUT, `polosa-${n}.png`), 300 / 25.4);
     await S('view=strips', path.join(OUT, 'polosy.png'), 6);
     const P = path.join(OUT, 'proby');
@@ -66,9 +71,13 @@ async function kontrast(browser, v, extra, dir) {
     post(['dpi', ...files]);
     post(['proof', path.join(OUT, 'list.png'), path.join(OUT, 'list-proba-cmyk.png')]);
   } else if (mode === 'print') {
+    // node render.js print [dpi] [варианты через запятую: 1,2,3,4,3b] — без списка все четыре шапки листа; полосы всегда
     const dpi = +a1 || 350, P = path.join(OUT, 'print');
-    const files = [];
-    for (const v of Object.keys(KEYS)) { const f = path.join(P, `shapka-${v}-${KEYS[v]}.png`); await shot(browser, `view=head&v=${v}`, f, dpi / 25.4); files.push(`${f}::${dpi}`); }
+    const files = [], vs = a2 ? a2.split(',') : Object.keys(KEYS);
+    for (const v of vs) {
+      if (!KEYS[v] && !ALT[v]) throw new Error('нет варианта ' + v);
+      const f = path.join(P, headFile(v)); await shot(browser, `view=head&v=${v}`, f, dpi / 25.4); files.push(`${f}::${dpi}`);
+    }
     for (let n = 1; n <= 3; n++) { const f = path.join(P, `polosa-${n}.png`); await shot(browser, `view=strip-print&n=${n}`, f, dpi / 25.4); files.push(`${f}::${dpi}`); }
     post(['dpi', ...files]);
   } else if (mode === 'kontrast') {
@@ -90,6 +99,10 @@ async function kontrast(browser, v, extra, dir) {
       await shot(browser, 'view=head&v=3', path.join(DO, 'shapka-300dpi.png'), 300 / 25.4);
       delete process.env.PHOTOS;
       fs.unlinkSync(path.join(DO, 'plovec-print.png'));
+      // раскладка v3, вариант 2: логотип в высоту трёх строк — снимки для замера и сравнения (raskladka_v3)
+      await kontrast(browser, '3b', '', path.join(dir, 'logo-var2'));
+      // раскладка v2: та же шапка без тонировок — для кропа «зона тонировки: без / с» (tools/proverka.py, raskladka_v2)
+      await shot(browser, 'view=head&v=3&tone=off', path.join(dir, 'raskladka-v2', 'shapka-300dpi-bez-tona.png'), 300 / 25.4);
     }
     const L = path.join(dir, `list-${KEYS[v]}.png`);
     await shot(browser, `view=calendar&v=${v}`, L, 2.6); files.push(`${L}::66`);

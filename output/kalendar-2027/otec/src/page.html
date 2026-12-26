@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8">
 <title>loading</title>
 <!-- Одна страница — все виды. Параметры адреса:
-  ?view=head&v=1..4                  шапка, файл 301×214 мм (1 «Прыжок», 2 «Смех», 3 «Пловец», 4 «Вода» — VARIANTS в lib.js;
+  ?view=head&v=1..4 | 3b             шапка, файл 301×214 мм (1 «Прыжок», 2 «Смех», 3 «Пловец», 4 «Вода», 3b «Пловец» вар. 2 — VARIANTS в lib.js;
                                      пробы раскладки «Пловца»: v=3-sleva, v=3-sprava — PROBY)
   &hide=text                         шапка без логотипа и текста (фон для замера контраста)
   ?view=strip&n=1..3                 полоса, файл 301×62 мм
@@ -40,6 +40,7 @@
 .sheet-head .m-piece { top: 0; }
 .strip-cut { position: absolute; overflow: hidden; width: 297mm; height: 55mm; filter: drop-shadow(0 .6mm 1mm rgba(45,38,30,.18)); }
 </style>
+<script src="assets/maska-plovec-rebenok.js"></script>
 <script src="lib.js"></script>
 </head><body>
 <script>
@@ -58,7 +59,7 @@
     body.append(buildStrip(+Q.get('n') || 1, Q.get('theme') || 'deep'));
   } else if (view === 'list') {
     // все варианты целиком, как висят на стене
-    const ids = (Q.get('ids') || Object.keys(VARIANTS).join(',')).split(',').map(Number);
+    const ids = (Q.get('ids') || MAIN_IDS.join(',')).split(',').map((k) => (/^\d+$/.test(k) ? +k : k));
     const m = 60, gx = 70, top = 62;
     W = 2 * m + ids.length * 297 + (ids.length - 1) * gx; H = top + calH + 50;
     const wall = el('div', 'wall', { width: mm(W), height: mm(H) });
@@ -71,7 +72,7 @@
     });
     body.append(wall);
   } else if (view === 'sheet') {
-    const ids = (Q.get('ids') || Object.keys(VARIANTS).join(',')).split(',').map(Number);
+    const ids = (Q.get('ids') || MAIN_IDS.join(',')).split(',').map((k) => (/^\d+$/.test(k) ? +k : k));
     // до двух шапок в ряд; три-четыре — сеткой по две
     const m = 22, gx = 22, gy = 16, lab = 24, cols = Math.min(2, ids.length), rows = Math.ceil(ids.length / cols);
     W = m * 2 + 297 * cols + gx * (cols - 1); H = m + rows * (lab + 216) + (rows - 1) * gy + m;

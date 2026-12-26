@@ -94,15 +94,23 @@ const VARIANTS = {
     grid: 'sinyaya', theme: 'deep',
   },
   3: {
-    key: 'plovec', title: 'Пловец', note: 'фото заказчика, текст внизу на мозаике',
+    key: 'plovec', title: 'Пловец', note: 'фото заказчика, текст справа, логотип внизу',
     kind: 'photo', photo: 'plovec-print.png', x: 0, y: 0, z: 1,
-    // тонировки: левый и правый верхние углы под логотипом и годом, низ слева под столбиком; маленькая — гасит конец
-    // рыжего блика отражения у правой рамки логотипа (46; 33–36 мм), чтобы блик не упирался в рамку
-    tone: [NAVY_TONE(120, 95, 0, 0, 0.6), NAVY_TONE(120, 80, 301, 0, 0.66), NAVY_TONE(230, 120, 0, 214, 0.48),
-      NAVY_TONE(26, 9, 49, 35, 0.5)],
-    logo: { x: 14, y: 14, h: 30, color: 'white' },
+    // тонировки (раскладка v2–v3, 26.12): правый верх под «2027» — как в v1 (критик 25.12, 0,66); низ слева — под логотипом
+    // (без неё светлый пузырёк под «A» даёт 1,4:1; в v3 логотип выше и крупнее, тонировка 170 × 110 → 190 × 135 мм, иначе
+    // светлая точка под рамкой (44,3; 161,0) даёт 2,9:1), низ справа — под столбиком. Нижние — мягкие угловые, читаются как
+    // глубина бассейна, а не пятно. Сняты: левый верх (120 × 95 мм, 0,6) — без логотипа контрасту не нужен, без него верх
+    // ровнее; малая у рамки логотипа (49; 35 мм) — логотипа там больше нет. Замеры — README «Раскладка v2»
+    // нижняя левая вырезана вокруг ребёнка (критик 26.12: без выреза кисть темнела на 7–12 %): маска
+    // MASKA_PLOVEC (assets/maska-plovec-rebenok.js, tools/maska-rebenok.py) — на коже и брызгах тонировки нет, край 4 мм
+    tone: [NAVY_TONE(120, 80, 301, 0, 0.66), { bg: NAVY_TONE(190, 135, 0, 214, 0.58), mask: `url(${MASKA_PLOVEC})`, maskSize: '100% 100%' },
+      NAVY_TONE(220, 125, 301, 214, 0.40)],
+    // логотип по горизонталям заголовка (раскладка v3, 26.12): верх рамки — верх прописной «Д» первой строки (145,13 мм
+    // файла), низ — базовая линия «Техники под контролем» (189,15). Левый край краски 11,97 от реза, пропорции прежние.
+    // Краска знака выходит за рамку img: верх −0,00097·h, низ +1,00093·h, лево −0,001·h (замер при h 30)
+    logo: { x: 13.97, y: 145.13, h: 44.015, color: 'white' },
     year: { x: 287, y: 14, size: 12.5, color: '#fff', align: 'right' },
-    col: { x: 14, y: 143, size: 11.5, color: '#fff' },
+    col: { right: 287, y: 143, size: 11.5, color: '#fff', align: 'right', rOpt: { 1: 0.025, 2: 0.0062, tag: 0.3224 } },
     tag: { gap: 5.5, size: 3.3, color: '#fff' },
     grid: 'sinyaya', theme: 'deep',
   },
@@ -117,12 +125,19 @@ const VARIANTS = {
     grid: 'sinyaya', theme: 'deep',
   },
 };
+// «Пловец», раскладка v3, вариант 2: логотип в высоту трёх строк — верх прописной «Д» (145,13), низ — базовая
+// «Наслаждайтесь…» (178,82); «Техника под контролем» остаётся справа под заголовком. Отдельный ключ, чтобы
+// `render.js print 350 3b` собирал его одной командой (файл shapka-3-plovec-var2.png). В лист и шапки по умолчанию
+// не входит: туда идут только числовые ключи (MAIN_IDS)
+VARIANTS['3b'] = Object.assign({}, VARIANTS[3], { key: 'plovec-var2', title: 'Пловец, вариант 2', note: 'логотип в высоту трёх строк',
+  logo: { x: 13.97, y: 145.13, h: 33.686, color: 'white' } });
+const MAIN_IDS = Object.keys(VARIANTS).filter((k) => /^\d+$/.test(k));
 // Пробы раскладки «Пловца» (README, раздел «Вариант 3»), в лист и в печать не идут: ?view=head&v=3-sleva | 3-sprava
 const PROBY = {
   // столбик слева под логотипом, как у «Прыжка» и «Смеха»: проверка, влезает ли (не влезает — лицо и левая рука)
-  '3-sleva': Object.assign({}, VARIANTS[3], { title: 'Пловец, проба: столбик слева', tone: [NAVY_TONE(120, 95, 0, 0, 0.6), NAVY_TONE(120, 80, 301, 0, 0.56), NAVY_TONE(150, 110, 0, 75, 0.5)], col: { x: 14, y: 54, size: 11.5, color: '#fff' } }),
+  '3-sleva': Object.assign({}, VARIANTS[3], { title: 'Пловец, проба: столбик слева', logo: { x: 14, y: 14, h: 30, color: 'white' }, tone: [NAVY_TONE(120, 95, 0, 0, 0.6), NAVY_TONE(120, 80, 301, 0, 0.56), NAVY_TONE(150, 110, 0, 75, 0.5)], col: { x: 14, y: 54, size: 11.5, color: '#fff' } }),
   // столбик справа на мозаике под брызгами, прижат правым краем к оси года (287)
-  '3-sprava': Object.assign({}, VARIANTS[3], { title: 'Пловец, проба: столбик справа', tone: [NAVY_TONE(120, 95, 0, 0, 0.6), NAVY_TONE(120, 80, 301, 0, 0.56), NAVY_TONE(200, 110, 301, 116, 0.42)], col: { right: 287, y: 92, size: 11.5, color: '#fff' } }),
+  '3-sprava': Object.assign({}, VARIANTS[3], { title: 'Пловец, проба: столбик справа', logo: { x: 14, y: 14, h: 30, color: 'white' }, tone: [NAVY_TONE(120, 95, 0, 0, 0.6), NAVY_TONE(120, 80, 301, 0, 0.56), NAVY_TONE(200, 110, 301, 116, 0.42)], col: { right: 287, y: 92, size: 11.5, color: '#fff' } }),
 };
 // Пробы раскладки (README, раздел «Вариант 3»): ?colat=x,y — столбик слева от x; ?colat=r287,y — прижат правым краем к 287;
 // ?tone=off — без тонировок. Проба «Техника под контролем» на линии воды (только «Прыжок»): ?tagat=x,y в мм — левый край и верх строки
@@ -168,6 +183,7 @@ function buildHead(v) {
       const t = typeof g === 'string' ? { bg: g } : g;
       const d = el('div', 'tone', { background: t.bg });
       if (t.mask) { d.style.webkitMaskImage = t.mask; d.style.maskImage = t.mask; }
+      if (t.maskSize) { d.style.webkitMaskSize = d.style.maskSize = t.maskSize; d.style.webkitMaskRepeat = d.style.maskRepeat = 'no-repeat'; }
       head.append(d);
     }
   }
@@ -181,21 +197,34 @@ function buildHead(v) {
   const yc = { top: mm(Y.y), fontSize: mm(Y.size), color: Y.color };
   if (Y.align === 'right') yc.right = mm(HEAD.W - Y.x); else yc.left = mm(Y.x);
   head.append(el('p', 'year', yc, T.year));
-  // столбик и «Техника под контролем»; col.right — блок прижат правым краем к x (строки внутри по левому краю)
+  // столбик и «Техника под контролем»; col.right — блок прижат правым краем к x; строки внутри по левому краю,
+  // а при col.align = 'right' — по правому (шапка 3, раскладка v2)
   if (V.col) {
-    const c = V.col;
+    const c = V.col, toRight = c.align === 'right';
     const b = el('div', 'colblock', c.right != null ? { right: mm(HEAD.W - c.right), top: mm(c.y) } : { left: mm(c.x), top: mm(c.y) });
+    if (toRight) b.style.textAlign = 'right';
     const col = el('div', 'col', { fontSize: mm(c.size), color: c.color });
     // оптический край: у «Н» левая боковина отступает от края на 0,5 мм больше, чем у «Д» и «Т» (замер по глифам,
     // README «Правки по критику»); строку на «Н» сдвигаем влево, чтобы края штрихов стояли на одной линии
     const OPT = { 'Н': -0.044 };
-    for (const line of T.col) col.append(el('p', '', OPT[line[0]] ? { marginLeft: OPT[line[0]] + 'em' } : null, line));
+    // правый край: у последней буквы своя правая боковина, плюс хвост трекинга; c.rOpt — сдвиг строки вправо в em
+    // (ключ — номер строки или tag), подобран по замеру краёв глифов (README «Раскладка v2»)
+    const RO = c.rOpt || {};
+    T.col.forEach((line, i) => {
+      const st = toRight ? (RO[i] ? { marginRight: -RO[i] + 'em' } : null) : (OPT[line[0]] ? { marginLeft: OPT[line[0]] + 'em' } : null);
+      col.append(el('p', '', st, line));
+    });
     b.append(col);
     const at = (Q.get('tagat') || V.tagAt || '').toString();
     if (at && at !== 'col') {
       const [tx, ty] = at.split(',').map(Number);
       head.append(el('p', 'tag', { position: 'absolute', left: mm(tx), top: mm(ty), fontSize: mm(V.tag.size), color: V.tag.color }, T.tag));
-    } else b.append(el('p', 'tag', { marginTop: mm(V.tag.gap), fontSize: mm(V.tag.size), color: V.tag.color }, T.tag));
+    } else {
+      const ts = { marginTop: mm(V.tag.gap), fontSize: mm(V.tag.size), color: V.tag.color };
+      // трекинг .26em стоит и после последней буквы: при выключке вправо этот хвост снимаем (+ правка по глифу)
+      if (toRight && RO.tag) ts.marginRight = -RO.tag + 'em';
+      b.append(el('p', 'tag', ts, T.tag));
+    }
     head.append(b);
   } else {
     const t = V.tag;
