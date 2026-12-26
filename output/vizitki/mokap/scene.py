@@ -1,9 +1,9 @@
-"""Мокап визиток в Blender (Cycles): все три варианта на светлом камне, мягкий дневной свет.
+"""Мокап визитки v4.1 в Blender (Cycles): обе стороны, шахматкой, на светлом камне, мягкий дневной свет.
 
     blender -b -P scene.py -- OUT.png [ширина высота сэмплы]
 
 Карточка — коробка 90 × 50 × 0,45 мм: сверху печатная текстура, торцы — белый картон.
-Текстуры берутся из tex/ (их готовит tex.py из печатных PNG). Бумага матовая, с лёгким рельефом волокон.
+Текстуры берутся из tex/ (их готовит tex.py прямо из печатных PDF). Бумага матовая, с лёгким рельефом волокон.
 """
 import math
 import os
@@ -172,8 +172,9 @@ def place(ob, x, y, rz, z=0.0, tilt=(0.0, 0.0)):
     ob.rotation_euler = (math.radians(tilt[0]), math.radians(tilt[1]), math.radians(rz))
 
 
-IMGS = ['v1-blue.png', 'v1-white.png', 'v2-blue.png', 'v2-white.png', 'v3-blue.png', 'v3-white.png']
-MATS = {i: mat_print(i, i, 0.62 if 'blue' in i else 0.74) for i in IMGS}
+IMGS = ['dark.png', 'light.png']
+# синяя сторона — матовая (или soft-touch), белая — матовый картон без ламинации, под ручку
+MATS = {i: mat_print(i, i, 0.60 if 'dark' in i else 0.76) for i in IMGS}
 EDGE = mat_edge()
 
 # стол
@@ -182,14 +183,12 @@ table = bpy.context.active_object
 table.data.materials.append(mat_stone())
 
 layouts = {
-    # (верх, низ, x, y, поворот, стопка)
+    # (верх, низ, x, y, поворот, стопка): шахматкой — стопка синей стороной вверх, белая, синяя, белая у ручки
     'all': [
-        ('v1-blue.png', 'v1-white.png', -0.103, 0.034, 6.5, 1),
-        ('v2-blue.png', 'v2-white.png', 0.000, 0.041, -2.5, 4),
-        ('v3-blue.png', 'v3-white.png', 0.104, 0.031, -5.5, 1),
-        ('v1-white.png', 'v1-blue.png', -0.097, -0.031, -3.5, 1),
-        ('v2-white.png', 'v2-blue.png', 0.004, -0.027, 2.0, 1),
-        ('v3-white.png', 'v3-blue.png', 0.107, -0.033, 4.0, 1),
+        ('dark.png', 'light.png', -0.051, 0.031, 4.0, 3),
+        ('light.png', 'dark.png', 0.052, 0.034, -3.0, 1),
+        ('dark.png', 'light.png', -0.049, -0.032, -2.5, 1),
+        ('light.png', 'dark.png', 0.054, -0.029, 2.0, 1),
     ],
 }
 for i, (ti, bi, x, y, rz, stack) in enumerate(layouts['all']):
@@ -197,6 +196,7 @@ for i, (ti, bi, x, y, rz, stack) in enumerate(layouts['all']):
         ob = card(f'c{i}_{s}', ti, bi, EDGE)
         jx, jy, jr = [(0, 0, 0), (0.0012, -0.0009, 1.4), (-0.0008, 0.0011, -1.1), (0.0016, 0.0004, 2.2)][s]
         place(ob, x + jx, y + jy, rz + jr, z=(stack - 1 - s) * CT)
+
 
 # ручка рядом с подписанной визиткой
 def pen():
@@ -231,8 +231,8 @@ def pen():
     bpy.context.view_layer.objects.active = body
     bpy.ops.object.join()
     ob = bpy.context.active_object
-    ob.rotation_euler = (0, math.radians(90), math.radians(-14))
-    ob.location = (-0.040, -0.083, 0.0052)
+    ob.rotation_euler = (0, math.radians(90), math.radians(-7))
+    ob.location = (0.040, -0.090, 0.0052)
     return ob
 
 
@@ -267,12 +267,12 @@ fill.rotation_mode = 'QUATERNION'
 fill.rotation_quaternion = Vector((-fill.location.x, -fill.location.y, -fill.location.z)).to_track_quat('-Z', 'Y')
 
 # камера
-bpy.ops.object.camera_add(location=(0.0, -0.36, 0.52))
+bpy.ops.object.camera_add(location=(0.0, -0.285, 0.405))
 cam = bpy.context.active_object
 sc.camera = cam
 cam.data.lens = 63
 cam.data.sensor_width = 36
-target = Vector((0.003, -0.016, 0.0))
+target = Vector((0.002, -0.012, 0.0))
 cam.rotation_mode = 'QUATERNION'
 cam.rotation_quaternion = (target - cam.location).to_track_quat('-Z', 'Y')
 cam.data.dof.use_dof = True
