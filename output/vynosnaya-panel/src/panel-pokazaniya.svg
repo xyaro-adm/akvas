@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4000" height="3060" viewBox="0 0 4000 3060">
+<style>
+  text { text-rendering: geometricPrecision; }
+</style>
+<defs>
+  <linearGradient id="gPipeH" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#8a9098"/><stop offset=".45" stop-color="#f1f3f5"/><stop offset="1" stop-color="#9aa0a8"/>
+  </linearGradient>
+  <linearGradient id="gPipeV" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#8a9098"/><stop offset=".45" stop-color="#f1f3f5"/><stop offset="1" stop-color="#9aa0a8"/>
+  </linearGradient>
+  <pattern id="gGrille" width="5" height="5" patternUnits="userSpaceOnUse">
+    <rect width="5" height="5" fill="#dcdfe3"/><rect x="1" y="1" width="2.4" height="2.4" fill="#a3a8af"/>
+  </pattern>
+  <linearGradient id="gBodyShade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/>
+  </linearGradient>
+  <linearGradient id="gMotor" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#9ea4ab"/><stop offset=".35" stop-color="#f2f4f6"/><stop offset="1" stop-color="#8d939a"/>
+  </linearGradient>
+  <radialGradient id="gLampG" cx=".42" cy=".38" r=".7">
+    <stop offset="0" stop-color="#b8ffb0"/><stop offset=".45" stop-color="#2fd63c"/><stop offset="1" stop-color="#0f7a1c"/>
+  </radialGradient>
+  <radialGradient id="gPow" cx=".45" cy=".4" r=".7">
+    <stop offset="0" stop-color="#d8f08a"/><stop offset=".7" stop-color="#a5d33c"/><stop offset="1" stop-color="#7db22a"/>
+  </radialGradient>
+  <radialGradient id="gPowOuter" cx=".5" cy=".5" r=".5">
+    <stop offset=".7" stop-color="#c9ec6a" stop-opacity=".9"/><stop offset="1" stop-color="#c9ec6a" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="gBtnRed" cx=".42" cy=".36" r=".72">
+    <stop offset="0" stop-color="#ff8aa0"/><stop offset=".45" stop-color="#ea4a68"/><stop offset="1" stop-color="#b3274a"/>
+  </radialGradient>
+  <radialGradient id="gBtnRing" cx=".5" cy=".5" r=".5">
+    <stop offset=".72" stop-color="#121218"/><stop offset=".93" stop-color="#2c2c36"/><stop offset="1" stop-color="#16161c"/>
+  </radialGradient>
+  <linearGradient id="gBarCap" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#16804a"/><stop offset=".5" stop-color="#58c07e"/><stop offset="1" stop-color="#1b8a52"/>
+  </linearGradient>
+  <linearGradient id="gBarFrame" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#5aa87c"/><stop offset=".5" stop-color="#d6e8dc"/><stop offset="1" stop-color="#7cb896"/>
+  </linearGradient>
+  <linearGradient id="gBarMag" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#b42fd8"/><stop offset=".45" stop-color="#d45af0"/><stop offset="1" stop-color="#a926cc"/>
+  </linearGradient>
+  <linearGradient id="gFilter" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#1478c8"/><stop offset=".22" stop-color="#7fd4ff"/><stop offset=".5" stop-color="#3db2f2"/><stop offset="1" stop-color="#1268b4"/>
+  </linearGradient>
+  <linearGradient id="gHeater" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#b4409a"/><stop offset=".4" stop-color="#f7a6e2"/><stop offset="1" stop-color="#c24aa6"/>
+  </linearGradient>
+  <linearGradient id="gCan" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#c9cdd3"/><stop offset=".35" stop-color="#f7f8fa"/><stop offset="1" stop-color="#b9bec6"/>
+  </linearGradient>
+  <linearGradient id="gDrain" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#a9afb6"/><stop offset=".4" stop-color="#f5f6f8"/><stop offset="1" stop-color="#9aa1a9"/>
+  </linearGradient>
+  <linearGradient id="gHeadGrey" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#9aa0a7"/><stop offset=".45" stop-color="#f0f2f4"/><stop offset="1" stop-color="#9097a0"/>
+  </linearGradient>
+  <linearGradient id="gValve" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#a49c8c"/><stop offset=".45" stop-color="#f3efe6"/><stop offset="1" stop-color="#9c9484"/>
+  </linearGradient>
+  <linearGradient id="gValveV" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#a49c8c"/><stop offset=".45" stop-color="#f3efe6"/><stop offset="1" stop-color="#9c9484"/>
+  </linearGradient>
+  <radialGradient id="gSensor" cx=".4" cy=".35" r=".7">
+    <stop offset="0" stop-color="#9cc8ff"/><stop offset=".45" stop-color="#2f6fd6"/><stop offset="1" stop-color="#0e2f7e"/>
+  </radialGradient>
+  <radialGradient id="gBulb" cx=".4" cy=".35" r=".7">
+    <stop offset="0" stop-color="#f2f8ff"/><stop offset=".5" stop-color="#7fa8ec"/><stop offset="1" stop-color="#2a56b0"/>
+  </radialGradient>
+  <linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#7fd2f6"/><stop offset="1" stop-color="#5cbdee"/>
+  </linearGradient>
+  <linearGradient id="gHome" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#dfe2fb"/><stop offset="1" stop-color="#b7bdf0"/>
+  </linearGradient>
+</defs>
+<defs>
+  <linearGradient id="hFace" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#d9dcda"/><stop offset=".5" stop-color="#cfd2d0"/><stop offset="1" stop-color="#c4c7c5"/>
+  </linearGradient>
+  <linearGradient id="hFaceX" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity=".06"/><stop offset=".4" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#000" stop-opacity=".05"/>
+  </linearGradient>
+  <linearGradient id="hLip" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#a3a6a3"/><stop offset=".5" stop-color="#d4d6d4"/><stop offset="1" stop-color="#e8eae8"/>
+  </linearGradient>
+  <linearGradient id="hGlassTop" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".07"/><stop offset=".12" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="hGlassDiag" x1="0" y1="0" x2=".55" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".09"/><stop offset=".28" stop-color="#fff" stop-opacity=".03"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <clipPath id="cpAct"><rect x="646.80" y="660.69" width="2706.40" height="1509.17"/></clipPath>
+  <clipPath id="cpBody"><rect x="240.00" y="204.00" width="3520.00" height="2580.28" rx="73.77"/></clipPath>
+  <filter id="fShadow" x="-10%" y="-10%" width="120%" height="125%"><feGaussianBlur stdDeviation="15.81"/></filter>
+  <filter id="fShadowNear" x="-5%" y="-5%" width="110%" height="115%"><feGaussianBlur stdDeviation="5.27"/></filter>
+  <filter id="fSoft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="6.15"/></filter>
+  <filter id="fAO" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="12.30"/></filter>
+</defs>
+<rect x="254.05" y="232.10" width="3491.90" height="2580.28" rx="73.77" fill="#000" fill-opacity=".22" filter="url(#fShadow)"/>
+<rect x="245.27" y="212.78" width="3509.46" height="2580.28" rx="73.77" fill="#000" fill-opacity=".25" filter="url(#fShadowNear)"/>
+<rect x="240.00" y="204.00" width="3520.00" height="2580.28" rx="73.77" fill="#cfd2d0"/>
+<g clip-path="url(#cpBody)"><g filter="url(#fSoft)">
+  <polygon points="206.63,170.63 3793.37,170.63 3726.63,237.37 273.37,237.37" fill="#f6f7f6"/>
+  <polygon points="206.63,170.63 273.37,237.37 273.37,2750.91 206.63,2817.65" fill="#eceeed"/>
+  <polygon points="206.63,2817.65 273.37,2750.91 3726.63,2750.91 3793.37,2817.65" fill="#9a9d9b"/>
+  <polygon points="3793.37,170.63 3793.37,2817.65 3726.63,2750.91 3726.63,237.37" fill="#b2b5b3"/>
+</g></g>
+<g filter="url(#fSoft)"><rect x="271.70" y="235.70" width="3456.59" height="2516.87" rx="48.41" fill="url(#hFace)"/></g>
+<rect x="278.73" y="242.73" width="3442.54" height="2502.82" rx="42.07" fill="url(#hFace)"/>
+<rect x="271.70" y="235.70" width="3456.59" height="2516.87" rx="48.41" fill="url(#hFaceX)"/>
+<rect x="240.00" y="204.00" width="3520.00" height="2580.28" rx="73.77" fill="none" stroke="#7f8280" stroke-width="3.51"/>
+<rect x="566.88" y="575.50" width="2862.72" height="1667.26" fill="#000" fill-opacity=".16" filter="url(#fAO)"/>
+<rect x="571.27" y="585.16" width="2857.45" height="1660.23" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="5.27" filter="url(#fShadowNear)" clip-path="url(#cpHi)"/>
+<clipPath id="cpHi"><polygon points="3449.80,564.08 3449.80,2266.47 550.20,2266.47"/></clipPath>
+<rect x="577.42" y="591.31" width="2845.16" height="1647.94" fill="#2a2c2b"/>
+<rect x="585.33" y="599.21" width="2829.35" height="1632.13" fill="url(#hLip)"/>
+<g clip-path="url(#cpLip)"><rect x="567.76" y="581.64" width="2864.48" height="1667.26" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="28.10" filter="url(#fShadowNear)" transform="translate(4.39,6.15)"/></g>
+<clipPath id="cpLip"><rect x="585.33" y="599.21" width="2829.35" height="1632.13"/></clipPath>
+<rect x="627.48" y="641.37" width="2745.04" height="1547.82" fill="#14161c"/>
+<svg x="646.80" y="660.69" width="2706.40" height="1509.17" viewBox="0 0 800 480" preserveAspectRatio="none"><rect width="800" height="480" fill="#5a7cf0"/>
+<rect x="174" y="0" width="2" height="480" fill="#d3dcfb"/>
+<rect x="345" y="0" width="2" height="480" fill="#d3dcfb"/>
+<rect x="519" y="0" width="2" height="480" fill="#d3dcfb"/>
+<rect x="691" y="0" width="2" height="480" fill="#d3dcfb"/>
+<rect x="0" y="130" width="692" height="2" fill="#d3dcfb"/>
+<rect x="0" y="203" width="692" height="2" fill="#d3dcfb"/>
+<rect x="0" y="240" width="346" height="2" fill="#d3dcfb"/>
+<rect x="0" y="304" width="346" height="2" fill="#d3dcfb"/>
+<rect x="346" y="344" width="174" height="2" fill="#d3dcfb"/>
+<rect x="520" y="389" width="172" height="2" fill="#d3dcfb"/>
+<rect x="87" y="131" width="2" height="73" fill="#d3dcfb"/>
+<rect x="260" y="131" width="2" height="73" fill="#d3dcfb"/>
+<text x="87" y="52" font-size="45" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">pH</text>
+<text x="87" y="121" font-size="63" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="bold">7.2</text>
+<text x="262" y="50" font-size="45" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">CL</text>
+<text x="262" y="67" font-size="15" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="bold">mg/l</text>
+<text x="262" y="121" font-size="63" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="bold">0.32</text>
+<text x="434" y="52" font-size="45" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">Rx</text>
+<text x="434" y="68" font-size="15" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="bold">mv</text>
+<text x="434" y="121" font-size="63" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="bold">583</text>
+<text x="602" y="52" font-size="45" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">T</text>
+<text x="602" y="121" font-size="63" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="bold">28.4</text>
+<text x="44" y="148" font-size="15" fill="#eef2ff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">нижний</text>
+<text x="44" y="168" font-size="15" fill="#eef2ff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">уровень</text>
+<text x="131" y="148" font-size="15" fill="#eef2ff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">верхний</text>
+<text x="131" y="168" font-size="15" fill="#eef2ff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">уровень</text>
+<text x="218" y="148" font-size="15" fill="#eef2ff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">нижний</text>
+<text x="218" y="168" font-size="15" fill="#eef2ff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">уровень</text>
+<text x="302" y="148" font-size="15" fill="#eef2ff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">верхний</text>
+<text x="302" y="168" font-size="15" fill="#eef2ff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">уровень</text>
+<text x="47" y="197" font-size="25" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">7.00</text>
+<text x="136" y="197" font-size="25" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">7.60</text>
+<text x="218" y="197" font-size="25" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">0.30</text>
+<text x="301" y="197" font-size="25" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">0.50</text>
+<text x="87" y="228" font-size="16" fill="#3fe0b4" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" textLength="160" lengthAdjust="spacingAndGlyphs">дозация разрешена</text>
+<text x="261" y="228" font-size="16" fill="#3fe0b4" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" textLength="160" lengthAdjust="spacingAndGlyphs">дозация разрешена</text>
+<text x="86" y="258" font-size="15" fill="#e9edff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">мощность дозации</text>
+<text x="86" y="299" font-size="44" fill="#f4f6ff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">100%</text>
+<text x="262" y="291" font-size="44" fill="#f4f6ff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">OK</text>
+<rect x="12" y="313" width="38" height="165" rx="2" fill="url(#gBarFrame)" stroke="#2f6e4c" stroke-width="1"/><rect x="12" y="313" width="38" height="13" rx="2" fill="url(#gBarCap)"/><rect x="17" y="328" width="28" height="40" fill="#f4f6fb"/><rect x="17" y="368" width="28" height="90" fill="url(#gBarMag)"/><rect x="17" y="458" width="28" height="15" fill="#c6dccc"/><rect x="17" y="328" width="28" height="145" fill="none" stroke="#5f7f74" stroke-width="1"/>
+<rect x="186" y="313" width="38" height="165" rx="2" fill="url(#gBarFrame)" stroke="#2f6e4c" stroke-width="1"/><rect x="186" y="313" width="38" height="13" rx="2" fill="url(#gBarCap)"/><rect x="191" y="328" width="28" height="14" fill="#f4f6fb"/><rect x="191" y="342" width="28" height="116" fill="url(#gBarMag)"/><rect x="191" y="458" width="28" height="15" fill="#c6dccc"/><rect x="191" y="328" width="28" height="145" fill="none" stroke="#5f7f74" stroke-width="1"/>
+<text x="113" y="327" font-size="20" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="bold" stroke="#1c2758" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">остаток</text>
+<text x="108" y="354" font-size="20" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="bold" stroke="#1c2758" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">в канистре</text>
+<text x="285" y="327" font-size="20" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="bold" stroke="#1c2758" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">остаток</text>
+<text x="282" y="354" font-size="20" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="bold" stroke="#1c2758" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">в канистре</text>
+<text x="108" y="407" font-size="48" fill="#32d24c" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">20.8</text>
+<text x="97" y="466" font-size="46" fill="#32d24c" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">L</text>
+<text x="281" y="407" font-size="48" fill="#32d24c" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">25.7</text>
+<text x="270" y="466" font-size="46" fill="#32d24c" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">L</text>
+<text x="434" y="163" font-size="17" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="bold" stroke="#1c2758" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">Нагрев</text>
+<text x="434" y="184" font-size="17" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="bold" stroke="#1c2758" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">включен</text>
+<text x="433" y="233" font-size="27" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">Противоток</text>
+<circle cx="431" cy="288" r="47" fill="url(#gBtnRing)"/><circle cx="431" cy="288" r="33.8" fill="#5a1022"/><circle cx="431" cy="288" r="32.3" fill="url(#gBtnRed)"/>
+<text x="434" y="358" font-size="14" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" stroke="#1c2758" stroke-width="2.0" paint-order="stroke" stroke-linejoin="round">Внешнее</text>
+<text x="434" y="373" font-size="14" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" stroke="#1c2758" stroke-width="2.0" paint-order="stroke" stroke-linejoin="round">оборудование</text>
+<circle cx="431" cy="431" r="47" fill="url(#gBtnRing)"/><circle cx="431" cy="431" r="33.8" fill="#5a1022"/><circle cx="431" cy="431" r="32.3" fill="url(#gBtnRed)"/>
+<text x="609" y="149" font-size="18" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="bold" stroke="#1c2758" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">уставка</text>
+<text x="607" y="172" font-size="18" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="bold" stroke="#1c2758" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">температуры</text>
+<text x="604" y="198" font-size="23" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="bold" stroke="#1c2758" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">31.0</text>
+<text x="602" y="234" font-size="22" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="bold" stroke="#1c2758" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">Фильтрация</text>
+<text x="602" y="266" font-size="22" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="bold" stroke="#1c2758" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">режим</text>
+<text x="602" y="298" font-size="22" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="bold" stroke="#1c2758" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">Круглосут.</text>
+<g transform="translate(549,324) scale(0.765)">
+  <rect x="-14" y="22" width="16" height="26" fill="url(#gPipeV)" stroke="#6c7178" stroke-width="1"/><rect x="38" y="-22" width="16" height="24" fill="url(#gPipeH)" stroke="#6c7178" stroke-width="1"/><rect x="30" y="-24" width="32" height="7" rx="1.5" fill="url(#gPipeH)" stroke="#6c7178" stroke-width="1"/>
+  <rect x="24" y="68" width="44" height="9" fill="#7d838c" stroke="#4a4f56" stroke-width="1"/>
+  <rect x="106" y="64" width="50" height="12" fill="#7d838c" stroke="#4a4f56" stroke-width="1"/>
+  <rect x="0" y="8" width="15" height="56" rx="2" fill="url(#gPipeH)" stroke="#5f646b" stroke-width="1.2"/>
+  <rect x="14" y="0" width="67" height="70" rx="6" fill="url(#gGrille)" stroke="#646970" stroke-width="1.2"/>
+  <rect x="14" y="0" width="67" height="70" rx="6" fill="url(#gBodyShade)"/>
+  <rect x="80" y="-3" width="11" height="78" rx="3" fill="url(#gPipeH)" stroke="#5f646b" stroke-width="1.2"/>
+  <path d="M91,3 L158,3 Q168,3 168,18 L168,52 Q168,67 158,67 L91,67 Z" fill="url(#gMotor)" stroke="#5f646b" stroke-width="1.2"/>
+  <line x1="98" y1="9" x2="158" y2="9" stroke="#7b8088" stroke-width="1.6"/><line x1="98" y1="14" x2="158" y2="14" stroke="#7b8088" stroke-width="1.6"/><line x1="98" y1="19" x2="158" y2="19" stroke="#7b8088" stroke-width="1.6"/><line x1="98" y1="24" x2="158" y2="24" stroke="#7b8088" stroke-width="1.6"/><line x1="98" y1="29" x2="158" y2="29" stroke="#7b8088" stroke-width="1.6"/><line x1="98" y1="34" x2="158" y2="34" stroke="#7b8088" stroke-width="1.6"/><line x1="98" y1="39" x2="158" y2="39" stroke="#7b8088" stroke-width="1.6"/><line x1="98" y1="44" x2="158" y2="44" stroke="#7b8088" stroke-width="1.6"/><line x1="98" y1="49" x2="158" y2="49" stroke="#7b8088" stroke-width="1.6"/><line x1="98" y1="54" x2="158" y2="54" stroke="#7b8088" stroke-width="1.6"/><line x1="98" y1="59" x2="158" y2="59" stroke="#7b8088" stroke-width="1.6"/>
+  <circle cx="128" cy="35" r="14" fill="#3a3f48"/>
+  <circle cx="128" cy="35" r="11" fill="url(#gLampG)"/>
+  <ellipse cx="124.5" cy="30.5" rx="4" ry="2.8" fill="#d9ffd9" opacity=".75"/>
+</g>
+<text x="638" y="411" font-size="14" fill="#fff" font-family="'Liberation Serif', 'Times New Roman', serif" text-anchor="middle" font-weight="bold" stroke="#1c2758" stroke-width="1.2" paint-order="stroke" stroke-linejoin="round">последнее</text>
+<text x="638" y="431" font-size="14" fill="#fff" font-family="'Liberation Serif', 'Times New Roman', serif" text-anchor="middle" font-weight="bold" stroke="#1c2758" stroke-width="1.2" paint-order="stroke" stroke-linejoin="round">наполнение</text>
+<text x="627" y="457" font-size="26" fill="#fff" font-family="'Liberation Serif', 'Times New Roman', serif" text-anchor="middle" font-weight="bold" stroke="#1c2758" stroke-width="1.4" paint-order="stroke" stroke-linejoin="round">430.0</text>
+<text x="674" y="452" font-size="17" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle" stroke="#1c2758" stroke-width="1.2" paint-order="stroke" stroke-linejoin="round">L</text>
+<text x="718" y="33" font-size="25" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">15</text>
+<text x="748" y="31" font-size="18" fill="#b0405e" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">:</text>
+<text x="779" y="33" font-size="25" fill="#fff" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" text-anchor="middle">07</text>
+<g transform="translate(699,37) scale(1.0)">
+  <rect x="70" y="2" width="11" height="26" fill="#e9952c" stroke="#3b2814" stroke-width="2"/>
+  <rect x="11" y="34" width="74" height="52" fill="#ec9a30" stroke="#3b2814" stroke-width="2.2"/>
+  <rect x="11" y="34" width="74" height="10" fill="#c97818" opacity=".55"/>
+  <polyline points="3,44 48,6 93,44" fill="none" stroke="#3b2814" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="3,44 48,6 93,44" fill="none" stroke="#2f73c6" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="6,42 48,8" fill="none" stroke="#7fb3f0" stroke-width="2" stroke-linecap="round"/>
+  <rect x="36" y="48" width="24" height="38" fill="#f6f6f2" stroke="#3b2814" stroke-width="2"/>
+</g>
+<g transform="translate(730,131)">
+  <rect x="2" y="4" width="46" height="56" rx="3" fill="#c03a58" stroke="#3a1622" stroke-width="1.6"/>
+  <rect x="6" y="9" width="38" height="47" fill="#f3f5fb" stroke="#8c90a8" stroke-width="1"/>
+  <rect x="16" y="1" width="18" height="8" rx="2" fill="#5a6488" stroke="#262c44" stroke-width="1.2"/>
+  <rect x="8" y="18" width="6" height="6" fill="#fff" stroke="#3c3c50" stroke-width="1.2"/><rect x="18" y="19.5" width="18" height="3" fill="#4a5a8a"/><rect x="8" y="28" width="6" height="6" fill="#fff" stroke="#3c3c50" stroke-width="1.2"/><rect x="18" y="29.5" width="22" height="3" fill="#4a5a8a"/><rect x="8" y="38" width="6" height="6" fill="#fff" stroke="#3c3c50" stroke-width="1.2"/><rect x="18" y="39.5" width="18" height="3" fill="#4a5a8a"/><rect x="8" y="48" width="6" height="6" fill="#fff" stroke="#3c3c50" stroke-width="1.2"/><rect x="18" y="49.5" width="22" height="3" fill="#4a5a8a"/>
+  <circle cx="52" cy="32" r="13" fill="#e8f2ff" stroke="#2b5aa8" stroke-width="3"/>
+  <path d="M42,32 Q52,24 62,32 Q52,40 42,32Z" fill="#fff" stroke="#22406e" stroke-width="1.3"/>
+  <circle cx="52" cy="32" r="3.6" fill="#22406e"/>
+  <rect x="44" y="45" width="5" height="12" rx="2" transform="rotate(35 46 51)" fill="#c03a58" stroke="#3a1622" stroke-width="1"/>
+</g>
+<g transform="translate(727,212)">
+  <polygon points="32.00,13.00 31.77,15.34 28.65,16.58 27.78,18.20 28.49,21.49 26.67,22.98 23.58,21.65 21.83,22.18 20.00,25.00 17.66,24.77 16.42,21.65 14.80,20.78 11.51,21.49 10.02,19.67 11.35,16.58 10.82,14.83 8.00,13.00 8.23,10.66 11.35,9.42 12.22,7.80 11.51,4.51 13.33,3.02 16.42,4.35 18.17,3.82 20.00,1.00 22.34,1.23 23.58,4.35 25.20,5.22 28.49,4.51 29.98,6.33 28.65,9.42 29.18,11.17" fill="#d0574f" stroke="#5a1e1a" stroke-width="1.2" stroke-linejoin="round"/><circle cx="20" cy="13" r="4.56" fill="#f4f2ec" stroke="#5a1e1a" stroke-width="1.2"/>
+  <polygon points="56.00,26.00 55.79,28.43 52.26,29.73 51.46,31.46 52.72,35.00 51.00,36.72 47.46,35.46 45.73,36.26 44.43,39.79 42.00,40.00 40.10,36.75 38.27,36.26 35.00,38.12 33.00,36.72 33.63,33.02 32.54,31.46 28.84,30.79 28.21,28.43 31.08,26.00 31.25,24.10 28.84,21.21 29.88,19.00 33.63,18.98 34.98,17.63 35.00,13.88 37.21,12.84 40.10,15.25 42.00,15.08 44.43,12.21 46.79,12.84 47.46,16.54 49.02,17.63 52.72,17.00 54.12,19.00 52.26,22.27 52.75,24.10" fill="#e7b744" stroke="#6a4a10" stroke-width="1.2" stroke-linejoin="round"/><circle cx="42" cy="26" r="5.32" fill="#f4f2ec" stroke="#6a4a10" stroke-width="1.2"/>
+  <path d="M2,44 Q8,36 20,38 L34,40 Q40,41 38,46 L26,46 Q36,48 46,42 Q54,38 58,42 Q52,52 36,55 L10,55 Z" fill="#43b3a8" stroke="#164a46" stroke-width="1.4" stroke-linejoin="round"/>
+  <rect x="0" y="40" width="9" height="16" rx="1.5" fill="#2f6fa8" stroke="#163452" stroke-width="1.2"/>
+</g>
+<g>
+  <circle cx="757" cy="316" r="32" fill="url(#gPowOuter)"/>
+  <circle cx="757" cy="316" r="27" fill="url(#gPow)"/>
+  <line x1="775.35" y1="320.92" x2="781.15" y2="322.47" stroke="#7d5cc8" stroke-width="1.6" stroke-linecap="round"/><line x1="770.44" y1="329.44" x2="774.68" y2="333.68" stroke="#7d5cc8" stroke-width="1.6" stroke-linecap="round"/><line x1="761.92" y1="334.35" x2="763.47" y2="340.15" stroke="#7d5cc8" stroke-width="1.6" stroke-linecap="round"/><line x1="752.08" y1="334.35" x2="750.53" y2="340.15" stroke="#7d5cc8" stroke-width="1.6" stroke-linecap="round"/><line x1="743.56" y1="329.44" x2="739.32" y2="333.68" stroke="#7d5cc8" stroke-width="1.6" stroke-linecap="round"/><line x1="738.65" y1="320.92" x2="732.85" y2="322.47" stroke="#7d5cc8" stroke-width="1.6" stroke-linecap="round"/><line x1="738.65" y1="311.08" x2="732.85" y2="309.53" stroke="#7d5cc8" stroke-width="1.6" stroke-linecap="round"/><line x1="743.56" y1="302.56" x2="739.32" y2="298.32" stroke="#7d5cc8" stroke-width="1.6" stroke-linecap="round"/><line x1="752.08" y1="297.65" x2="750.53" y2="291.85" stroke="#7d5cc8" stroke-width="1.6" stroke-linecap="round"/><line x1="761.92" y1="297.65" x2="763.47" y2="291.85" stroke="#7d5cc8" stroke-width="1.6" stroke-linecap="round"/><line x1="770.44" y1="302.56" x2="774.68" y2="298.32" stroke="#7d5cc8" stroke-width="1.6" stroke-linecap="round"/><line x1="775.35" y1="311.08" x2="781.15" y2="309.53" stroke="#7d5cc8" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="757" cy="316" r="15" fill="#d6cdf6"/>
+  <path d="M750.5,309 A9.5,9.5 0 1,0 763.5,309" fill="none" stroke="#7a52d0" stroke-width="3.4" stroke-linecap="round"/>
+  <line x1="757" y1="304" x2="757" y2="315" stroke="#7a52d0" stroke-width="3.4" stroke-linecap="round"/>
+</g></svg>
+<g clip-path="url(#cpAct)"><rect x="627.48" y="641.37" width="2745.04" height="1547.82" fill="url(#hGlassTop)"/><rect x="646.80" y="660.69" width="2706.40" height="1509.17" fill="url(#hGlassDiag)"/></g>
+<rect x="627.48" y="641.37" width="2745.04" height="8.78" fill="#000" fill-opacity=".35"/>
+</svg>
