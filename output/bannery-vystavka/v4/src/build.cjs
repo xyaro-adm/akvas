@@ -1,3 +1,5 @@
+// v4.7: замечания критика и пропущенные правки отца (README «Что изменилось в v4.7»). v4.6 — в ../_old/v4.6/.
+// v4.6: правки отца 26.12, вечер (тексты стенда 1, «20 лет», «Поможем…», второй телефон), см. README «Что изменилось в v4.6». v4.5 — в ../_old/v4.5/.
 // Ролл-апы PoolM 2027, v4.2: правки критика к v4.1 (блок поднят, сетка фото 3 × 2, ретушь техпомещения, дверца, лупа, фон).
 // v4.1: правки отца 25.12, разбор Миши («липнут», лого и «20 лет» не того размера) и замечания критика.
 // Две темы: d2 (светлая) и k2 (тёмная); два ролл-апа: kontroller, stroitelstvo. Прошлый круг v4 лежит в ../_old/.
@@ -33,17 +35,21 @@ const WAVE2 = +(process.env.WAVE || 1600);        // средняя линия �
 const PROBA = process.env.PROBA || 'b';   // основная — b (выбор и причины в README); проба a: PROBA=a
 // v4.4: волна целиком над блоком. Кромка волны — линия 2,2 мм: её верх (гребень −15,6 от средней линии, −1,1 линия) ≥ 45 мм
 // ниже пунктов (926,6), её низ (впадина +19,05, +1,1 линия) ≥ 40 мм выше антенны (1050,5): средняя линия 988,3…990,35 — берём 989,3
-const WAVE1 = +(process.env.WAVE1 || (PROBA === 'b' ? 989.3 : 1488));
+// v4.6: пункты стали на две строки пояснений выше, подстрока ниже на 8 мм (низ пунктов 987,0): средняя 987,0 + 46 + 16,7 = 1049,7;
+// низ кромки над блоком 1049,7 + 19,9 = 1069,6, антенна 1110,8 (41,2)
+const WAVE1 = +(process.env.WAVE1 || (PROBA === 'b' ? 1040.7 : 1488));   // v4.7: пункты ниже на 9,6 мм короче — волна выше
 const SAFE = 1950;                                // ниже — ничего важного: низ блока и схемы
 // отступы потока, мм (по рамкам строк). Подобраны так, чтобы по видимым краям вышло: между блоками ≥ 80, заголовок → подстрока 15–20,
 // между пунктами ≥ 40, текст → QR ≥ 30 (проверяет zamery.py)
 // v4.4 (заказчик выбрал D2): подстрока дальше от заголовка (28 по чернилам), волна целиком над блоком (≥ 45 от пунктов до гребня,
 // ≥ 40 от впадины до антенны), подписи у плашек 16 и 24. Место взято из больших интервалов: над волной 80 → 60, в воде 80 → ≈ 65
-const G1 = { h1: 48.7, sub: 1.3, feat: 56.3, hero: 116.2, kits: 52.4, kitT: 17.7, kitF: 19.15, cta: 58.7 };
+// v4.6: подстрока ниже на 8 мм («б» в «больших» выше строчных: по краске 28), блок 366 (см. README), опции одной строкой
+const G1 = { h1: 48.7, sub: +(process.env.GSUB || 9.3), feat: 57.0, hero: +(process.env.GHERO || 114.8), kits: +(process.env.GKITS || 49.0), kitT: +(process.env.GKITT || 17.7), kitF: +(process.env.GKITF || 11.55), cta: +(process.env.GCTA || 55.7) };
 const QR1 = 110, LAB = 30;                        // QR «Контроллера», мм (без подписи, верх по верху прописных призыва); подписи к модулям 30 мм
-const G2 = { y20: +(process.env.Y20 || 61.85), vdele: 14, what: 65, sub: 14, photos: +(process.env.PH2 || 96.9), cta: +(process.env.CTA2 || 91.8) };   // v4.5: логотип → «20 лет» как на «Контроллере» (60), освободившиеся 20,4 мм — поровну в три интервала ниже (≈ 96)
+// v4.6: «20» меньше, добавлено «Поможем…» (подстрока → «Поможем…» ≈ 23); три интервала ниже снова поровну (≈ 87,8)
+const G2 = { y20: +(process.env.Y20 || 61.52), vdele: 14, what: +(process.env.WHATG || 67.3), sub: +(process.env.SUB2 || 20.5), help: +(process.env.HELP2 || 23.8), photos: +(process.env.PH2 || 106.2), cta: +(process.env.CTA2 || 101.8) };   // v4.5: логотип → «20 лет» как на «Контроллере» (60), освободившиеся 20,4 мм — поровну в три интервала ниже (≈ 96)
 //   // v4.4: cta 77 → 89,2 — без подписи под QR строка стала на 24 мм короче; интервалы фото → строка и строка → вода снова почти равны (93,7 / 93,5)
-const FEAT_ROW = 36, FEAT_COL = 40;               // зазоры сетки пунктов
+const FEAT_ROW = +(process.env.FROW || 36), FEAT_COL = 40;               // зазоры сетки пунктов
 const PH_W = (CW - 2 * 12) / 3, PH_H = 146;        // фото 3 × 2, интервал 12: 228,7 × 146 (v4.2, критик Б2; было 4 × 2 по 168,5)
 
 // гребень и впадина волны: верх и низ кривой wave() (кубические Безье), в мм от верха холста при средней линии w
@@ -62,30 +68,35 @@ const crestOf = (w) => w + WAVE_EXT[0], troughOf = (w) => w + WAVE_EXT[1];
 
 // ---------- тексты (дословно по расшифровке inbox/2026-12-25/rasshifrovka.md, остальное — с сайта site/src/data.mjs) ----------
 const PHONE = '+7&nbsp;905&nbsp;017&#8209;00&#8209;01';  // телефон для стенда (Миша, 23.12)
+const PHONE2 = '+7&nbsp;910&nbsp;739&#8209;18&#8209;41'; // v4.6: второй телефон (отец 26.12, context/company.md)
+// v4.6: контакты — два телефона, под ними с чуть большим отступом сайт. CONTACTS=a — каждый телефон своей строкой,
+// CONTACTS=b (по умолчанию) — оба телефона в одной строке через « · », сайт ниже (почему b — README, «Что изменилось в v4.6»)
+const CONTACTS = process.env.CONTACTS || 'b';
+const contacts = (dm) => `<p class="contact"${dm ? ` data-m="${dm}"` : ''}>${CONTACTS === 'a' ? `${PHONE}<br>${PHONE2}` : `${PHONE}&nbsp;· ${PHONE2}`}</p><p class="contact site">${SITE}</p>`;
 const SITE = 'aquaservice.pro';
 const SCHEMA = '/output/tehshema/shema-print.png';
 const BBOX = path.join(ROOT, 'output/tehshema/shchit-bbox.json');
 const T1 = {
   head: 'Система управления<br>бассейнами',                              // отец 00:13
-  sub: 'от&nbsp;частных до&nbsp;коммерческих',                             // отец 00:13, «ниже более мелким шрифтом»
+  sub: 'от&nbsp;частных до&nbsp;больших коммерческих',                     // v4.6: отец 26.12 «от частных до больших коммерческих»; кегль прежний
   feat: [                                                                 // [иконка, заголовок, пояснение, оранжевая]; переносы заданы вручную
     // колонки по столбцам (grid-auto-flow: column): слева функции, справа защиты и аварии. v4.2: «Аварии» поднялись в первый ряд —
     // в одном ряду оба двухстрочных заголовка, ряды ниже на 6 мм (нужно под блок в зоне 950–1460)
-    ['filter', 'Фильтрация<br>и&nbsp;нагрев', 'по&nbsp;расписанию'],
-    ['drop', 'Долив воды', 'по&nbsp;поплавку или<br>по&nbsp;расписанию'],
-    ['flask', 'Химия', 'pH, Redox, хлор'],
-    ['phone', 'Аварии сразу<br>в&nbsp;телефоне', 'и&nbsp;удалённое управление', 1],
+    ['filter', 'Фильтрация<br>и&nbsp;нагрев', 'постоянно<br>или по&nbsp;расписанию'],                       // v4.6: отец 26.12; v4.7: «или» на вторую строку
+    ['drop', 'Долив воды', 'интеллектуальный<br>контроль уровня<br>или по&nbsp;датчику'],                // v4.6: отец 26.12
+    ['flask', 'Химия', 'pH, Redox&nbsp;+&nbsp;Cl'],                                                        // v4.6: хлор значком Cl, через плюс
+    ['phone', 'Аварии сразу<br>в&nbsp;телефоне и&nbsp;ПК', 'и&nbsp;удалённое управление', 1],                // v4.6: «и ПК»
     ['motor', 'Защита двигателя', 'от&nbsp;сухого хода<br>и&nbsp;максимальной нагрузки', 1], // отец 00:00, вместо «сухой ход»
-    ['floor', 'Защита от&nbsp;затопления', 'поплавок включит<br>дренажный насос', 1],         // Миша: «ЗАЩИТА ОТ ЗАТОПЛЕНИЯ», одной строкой
+    ['floor', 'Защита от&nbsp;затопления', 'отключит оборудование<br>и&nbsp;включит дренажный насос', 1],   // Миша: «ЗАЩИТА ОТ ЗАТОПЛЕНИЯ», одной строкой; v4.6: пояснение отца 26.12
   ],
   kitHead: 'Четыре основные комплектации',                                // отец: «3 или 4 основных комплектаций»; на сайте их четыре
   kit: [                                                                  // подписи — по указанию координатора 25.12; переносы под плашку 170 мм
-    ['Aquaservice', 'фильтрация,<br>нагрев,<br>аттракционы'],
+    ['Aquaservice', 'фильтрация, нагрев,<br>аттракционы'],                    // v4.7: две строки, плашка шире (202)
     ['Plus', '+&nbsp;автодолив<br>воды'],
     ['PRO', '+&nbsp;химия:<br>pH и&nbsp;Redox'],
-    ['PRO&nbsp;Cl', '+&nbsp;хлор'],
+    ['PRO&nbsp;Cl', '+&nbsp;Cl'],                                          // v4.7: у отца «pH, Redox + Cl»
   ],
-  kitFoot: 'Дополнительные опции можно купить сразу<br>или установить свои', // отец, дословно
+  kitFoot: 'Дополнительные опции можно купить сразу или установить свои',   // отец, дословно; v4.6: одной строкой (23 мм), чтобы стенд влез до 1950
   cta: ['Контроллер работает на&nbsp;стенде.', 'Попробуйте'],               // критик: разбить по смыслу; v4.2 — точка после «стенде»
   qr: ['bloki', null],                                                     // QR → https://aquaservice.pro/bloki/; подпись «Все комплектации» снята (v4.4)
 };
@@ -96,20 +107,26 @@ const T1 = {
 const HERO = 'assets/box-hero2.png';
 const LABELS = [
   { t: 'Контроллер<br>с&nbsp;экраном', route: 1074, at: [1304, 1221], line: 2 },                // ctrl0: верх лица контроллера
-  { t: 'Модуль связи:<br>аварии в&nbsp;телефоне', route: 1744, at: [1964, 1559], line: 1 },     // низ лица GSM
+  { t: 'Модуль связи:<br>аварии в&nbsp;телефоне и&nbsp;ПК', route: 1744, at: [1964, 1559], line: 1 },   // v4.7: «и ПК». Одной строкой — ≈ 530 мм при месте 368: две строки, как было, выноска на прежней высоте     // низ лица GSM
   { t: 'Модули pH и&nbsp;Redox', route: 2654, at: [1104, 2509], line: 1 },                       // стык pH и Rx, снизу
 ];
 const T2 = {
   n: '20', l: 'лет', vdele: 'в&nbsp;деле',                                // отец 00:00: «20 лет в центре, ниже в деле… крупнее»
-  what: 'Монтируем<br>оборудование, строим<br>и&nbsp;обслуживаем бассейны',// отец, дословно; без одиночного «бассейны» в последней строке
+  // v4.7б (координатор): «строим» одно в средней строке выглядело ошибкой вёрстки. Две строки, кегль 56 → 46,5 (−17 %, см. README):
+  // при ≤ 10 % вторая строка 770 мм > 710, а у трёх строк (WHAT3=1) короткая строка ≤ 48 % длинной
+  what: process.env.WHAT3 === '1' ? 'Монтируем<br>оборудование, строим<br>и&nbsp;обслуживаем бассейны' : 'Монтируем оборудование,<br>строим и&nbsp;обслуживаем бассейны',
   sub: process.env.SUB_ALT === '1'
     ? 'от&nbsp;частных спа-комплексов до&nbsp;больших муниципальных бассейнов' // второй вариант отца
     : 'от&nbsp;небольших частных до&nbsp;муниципальных',                       // первый вариант отца
-  cta: 'Покажем объекты<br>и&nbsp;свяжем с&nbsp;инженером',               // из v3
+  help: 'Поможем укомплектовать объект,<br>смонтировать оборудование и&nbsp;провести пусконаладку', // v4.6: отец 26.12, дословно; перенос по смыслу
+  cta: 'Покажем объекты в&nbsp;работе',                                    // v4.6: отец 26.12 (было «Покажем объекты и свяжем с инженером»)
   qr: ['obekty', null],                                                    // QR → https://aquaservice.pro/obekty/; подпись «Наши объекты» снята (v4.4)
   lupa: 'Блок управления<br>Aquaservice',                                 // критик: связь стенда с контроллером через схему
 };
-const N20 = 232, L20 = 110, V20 = 105;            // кегли «20», «лет», «в деле», мм
+// v4.6 (отец 26.12): «20» меньше и на ступень легче (800 → 700): высота цифр по краске ≤ 2 высоты строчных «лет»; «в деле» чуть крупнее
+const N20 = +(process.env.N20 || 163), L20 = 110, V20 = +(process.env.V20 || 112);   // кегли «20», «лет», «в деле», мм (v4.5: 232, 110, 105)
+const WHATK = +(process.env.WHATK || (process.env.WHAT3 === '1' ? 56 : 46.5));   // v4.7б: «Монтируем…» в две строки (было 56 в три)
+const HELP = +(process.env.HELPK || 28);   // v4.7: 23 → 28 (критик), цвет темнее (v4.css)                                  // v4.6: «Поможем укомплектовать…» — кегль пояснений стенда 1
 // заголовок «Контроллера»: при 80 мм строка «Система управления» шире колонки 710 (749 мм) и залезает в поля 70 мм.
 // Поля важнее: 77 мм и трекинг −0,05 em — строка 708 мм, в поля не выходит
 const H1 = 77;
@@ -119,7 +136,7 @@ const H1 = 77;
 // Чужих станций, щитов и табличек с марками тоже нет: на техпомещении стёрта станция дозации и настенный блок с дисплеем
 // (ИИ-ретушь, output/foto-v3/tehpom-nasosy-bez-stancii.jpg — одна ретушь на стенд, буклет и сайт; там же убраны бутылки, ведро
 // с ветошью и рюкзак справа внизу; v2 мастера (v4.3) — дочищены остаток бокса, голубая распаечная коробка между трубами
-// и синий датчик на полу, вне этих мест файл совпадает с v1 бит в бит; см. README). Закат убран (критик).
+// и (по README v4.3) синий датчик на полу — на деле он оставался, снят клон-ретушью в v4.7; см. README). Закат убран (критик).
 // Ряд 1: пловчиха, дорожки 25 м, техпомещение. Ряд 2: монтаж плёнки, база отдыха с лежаками, 25 м с поручнями.
 // Поручни (baza-plovec и sport-25m) — в противоположных углах сетки.
 // win — окно кадра в пикселях исходника [x0, y0, x1]: ширина окна — x1 − x0, высота — по пропорции ячейки 228,7 × 146.
@@ -187,8 +204,8 @@ function water(th, w) {
 // ---------- «Контроллер» ----------
 // Блок: видимая высота 420 мм (критик: ≥ 420), рендер с полем 60 px по краям. Блок стоит в потоке сразу под пунктами,
 // комплектации и призыв — следом, в воде. Отступы подобраны по замерам zamery.py (по видимым краям)
-const HB_INK = 420;
-const KIT_GAP = 9.3, KIT_W = (CW - 3 * KIT_GAP) / 4;  // плашки одной ширины: 4 × 170,3, интервал 9,3 (критик В5)
+const HB_INK = +(process.env.HB || 410);   // v4.6: видимая высота блока, мм (см. README «Что изменилось в v4.6»)
+const KIT_GAP = 9.3, KIT_W2 = 160, KIT_W1 = CW - 3 * KIT_GAP - 3 * KIT_W2;  // v4.7: 202,1 / 160 / 160 / 160 — «фильтрация, нагрев, / аттракционы» в две строки (было 4 × 170,3)
 function kontroller(th) {
   const t = T1;
   return `
@@ -201,10 +218,10 @@ function kontroller(th) {
     ${hero(th)}
     <div class="inwater">
       <p class="kit-h" data-m="kit-h" style="margin-top:${G1.kits}mm">${t.kitHead}</p>
-      <div class="kit" data-m="kit" style="margin-top:${G1.kitT}mm;grid-template-columns:repeat(4, ${KIT_W.toFixed(2)}mm);column-gap:${KIT_GAP}mm">${t.kit.map(([n, s]) => `<div><b>${n}</b><span>${s}</span></div>`).join('')}</div>
+      <div class="kit" data-m="kit" style="margin-top:${G1.kitT}mm;grid-template-columns:${KIT_W1.toFixed(2)}mm repeat(3, ${KIT_W2}mm);column-gap:${KIT_GAP}mm">${t.kit.map(([n, s]) => `<div><b>${n}</b><span>${s}</span></div>`).join('')}</div>
       <p class="kit-f" data-m="kit-f" style="margin-top:${G1.kitF}mm">${t.kitFoot}</p>
       <div class="ctarow c1" data-m="ctarow" style="margin-top:${G1.cta}mm">
-        <div class="ctatext" data-m="ctatext"><p class="cta" data-m="cta1">${t.cta[0]}<br>${t.cta[1]}</p><p class="contact" data-m="contact">${PHONE} · ${SITE}</p></div>
+        <div class="ctatext" data-m="ctatext"><p class="cta" data-m="cta1">${t.cta[0]}<br>${t.cta[1]}</p>${contacts('contact')}</div>
         ${qr(t.qr[0], QR1, null, 'r')}
       </div>
     </div>
@@ -277,14 +294,15 @@ function stroitelstvo(th) {
   return `
   <div class="stack" style="top:${TOP}mm;left:${M}mm;width:${CW}mm">
     ${logo(th)}
-    <div class="y20" data-m="y20" style="margin-top:${G2.y20}mm;transform:translateX(-3.6mm)"><span class="n" style="font-size:${N20}mm">${t.n}</span><span class="l" style="font-size:${L20}mm">${t.l}</span></div>
+    <div class="y20" data-m="y20" style="margin-top:${G2.y20}mm;transform:translateX(-3.25mm)"><span class="n" data-m="n20" style="font-size:${N20}mm">${t.n}</span><span class="l" data-m="l20" style="font-size:${L20}mm">${t.l}</span></div>
     <p class="vdele" data-m="vdele" style="margin-top:${G2.vdele}mm;font-size:${V20}mm;transform:translateX(-2.3mm)">${t.vdele}</p>
-    <p class="what" data-m="what" style="margin-top:${G2.what}mm;font-size:56mm">${t.what}</p>
+    <p class="what" data-m="what" style="margin-top:${G2.what}mm;font-size:${WHATK}mm">${t.what}</p>
     <p class="sub" data-m="sub" style="margin-top:${G2.sub}mm;font-size:34mm">${t.sub}</p>
+    <p class="help" data-m="help" style="margin-top:${G2.help}mm;font-size:${HELP}mm">${t.help}</p>
     <div class="grid" data-m="photos" style="margin-top:${G2.photos}mm;grid-template-columns:repeat(3, ${PH_W.toFixed(2)}mm);gap:12mm">${photos}</div>
     <div class="ctarow c2" data-m="ctarow" style="margin-top:${G2.cta}mm;transform:translateX(${C2_SHIFT}mm)">
       ${qr(t.qr[0], QR2, null, 'l')}
-      <div class="ctatext" data-m="ctatext"><p class="cta" data-m="cta2">${t.cta}</p><p class="contact">${PHONE} · ${SITE}</p></div>
+      <div class="ctatext" data-m="ctatext"><p class="cta" data-m="cta2">${t.cta}</p>${contacts()}</div>
     </div>
   </div>
   ${water(th, WAVE2)}
@@ -368,7 +386,7 @@ document.fonts.ready.then(() => {
     lab.dataset.xmid = ((base(lab, true) - XH / 2 * fs) / MM).toFixed(3); lab.dataset.lead = (want / MM).toFixed(3);
   }
   for (const row of document.querySelectorAll('.ctarow')) {
-    const c = row.querySelector('.cta'), k = row.querySelector('.contact'), q = row.querySelector('.qrbox'); if (!c || !q) continue;
+    const ks = row.querySelectorAll('.contact'), c = row.querySelector('.cta'), k = ks[ks.length - 1], q = row.querySelector('.qrbox'); if (!c || !q) continue;   // v4.6: низ QR — по базе последней строки контактов (сайт)
     const qr = q.querySelector('.qr'), l = q.classList.contains('l');
     for (let it = 0; it < 3; it++) {
       const cap = base(c) - CAP * parseFloat(getComputedStyle(c).fontSize), kb = base(k, true);
@@ -390,8 +408,8 @@ document.fonts.ready.then(() => {
 });
 </script>`;
 function page(th, name) {
-  return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>v4.5 · ${th} · ${name}</title>
-<!-- Ролл-ап PoolM 2027, v4.5. Тема ${th}, ролл-ап «${name}». Печатный файл 850 × 2160 мм: видимое поле 0–2000 мм, кассета 2000–2160,
+  return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>v4.7 · ${th} · ${name}</title>
+<!-- Ролл-ап PoolM 2027, v4.7. Тема ${th}, ролл-ап «${name}». Печатный файл 850 × 2160 мм: видимое поле 0–2000 мм, кассета 2000–2160,
      ничего важного ниже 1950. Собран output/bannery-vystavka/v4/src/build.cjs, стили v4.css. -->
 <link rel="stylesheet" href="/output/bannery-vystavka/v4/src/v4.css">
 </head><body><div class="page ${th} ${name}${name === 'kontroller' ? ' proba-' + PROBA : ''}">${PAGES[name](th)}</div>${TRIM}${ALIGN.replace('C2_FIX', C2_FIX)}</body></html>`;
@@ -431,12 +449,15 @@ async function measure(p) {
 // куски в 100 % (x, y, ширина, высота в мм)
 const KUSKI = {
   // v4.4: окна сдвинуты под новую вёрстку (волна 973–1009 над блоком 1050–1470, комплектации 1527–1763)
-  kontroller: { 'logo-zagolovok': [0, 40, 850, 520], 'h1-j': [60, 320, 420, 200], 'punkty': [0, 560, 850, 400], 'punkty-zagolovki': [60, 580, 730, 150],
-    'volna-antenna': [0, 900, 850, 200], 'blok-vynoski': [40, 1030, 770, 470], 'vynoski-100': [400, 1100, 300, 300], 'dverca': [40, 1070, 180, 420],
-    'blok-niz': [60, 1390, 400, 110], 'komplektacii': [0, 1505, 850, 290], 'plashki-100': [60, 1565, 730, 140], 'prizyv-qr': [0, 1780, 850, 190] },
-  stroitelstvo: { '20-let': [0, 40, 850, 620], 'v-dele': [240, 500, 370, 160], 'tekst-foto': [0, 660, 850, 660], 'foto-ryad-1': [60, 980, 730, 170],
-    'foto-ryad-2': [60, 1140, 730, 170], 'foto-tehpom': [541, 982, 250, 166], 'foto-montazh': [60, 1140, 250, 166], 'foto-lezhaki': [300, 1140, 250, 166],
-    'qr-stroka': [0, 1350, 850, 180], 'qr-shema': [0, 1340, 850, 630], 'lupa': [540, 1650, 270, 300] },
+  // v4.6: окна сдвинуты под новую вёрстку (пункты 597–987, волна 1035–1069, блок 1111–1477, комплектации 1530–1736, призыв 1787–1942);
+  // новые куски: kontakty (стенд 1), pomozhem (стенд 2)
+  kontroller: { 'logo-zagolovok': [0, 40, 850, 520], 'h1-j': [60, 320, 420, 200], 'punkty': [0, 575, 850, 430], 'punkty-zagolovki': [60, 590, 730, 150],
+    'volna-antenna': [0, 1000, 850, 200], 'blok-vynoski': [40, 1080, 770, 430], 'vynoski-100': [360, 1150, 300, 270], 'dverca': [40, 1090, 160, 400],
+    'blok-niz': [60, 1400, 360, 100], 'komplektacii': [0, 1505, 850, 250], 'plashki-100': [60, 1570, 730, 130], 'prizyv-qr': [0, 1770, 850, 190],
+    'kontakty': [40, 1860, 560, 95] },
+  stroitelstvo: { '20-let': [0, 40, 850, 620], 'v-dele': [230, 430, 390, 160], 'tekst-foto': [0, 590, 850, 740], 'pomozhem': [100, 790, 650, 140],
+    'foto-ryad-1': [60, 995, 730, 170], 'foto-ryad-2': [60, 1153, 730, 170], 'foto-tehpom': [541, 997, 250, 166], 'foto-montazh': [60, 1155, 250, 166],
+    'foto-lezhaki': [300, 1155, 250, 166], 'qr-stroka': [0, 1360, 850, 170], 'qr-shema': [0, 1340, 850, 630], 'lupa': [540, 1650, 270, 300] },
 };
 
 const BLEED = +(process.env.BLEED || 5);           // вылеты печатного PDF, мм (v4.4)
@@ -472,6 +493,7 @@ const THEMES = (process.env.THEMES || 'd2').split(',');   // v4.4: заказч�
       all[id]._qrBase = await p.evaluate(() => { const R = {}; for (const e of document.querySelectorAll('[data-m^="cta"]')) { const q = e.closest('.ctarow').querySelector('.qrbox'); if (q) R[e.dataset.m] = { base: +q.dataset.base, size: +q.dataset.size }; } return R; });
       // v4.5: выноски — высота горизонтали и середина строчных первой строки подписи, мм
       all[id]._labs = await p.evaluate(() => [...document.querySelectorAll('.lab[data-y]')].map((e) => ({ lead: +e.dataset.lead, xmid: +e.dataset.xmid })));
+      if (name === 'stroitelstvo') all[id]._kegli = { n20: N20, l20: L20, vdele: V20, help: HELP };   // v4.6: для zamery.py
       if (name === 'stroitelstvo') all[id]._lupaRing = await p.evaluate(() => { const L = document.querySelector('.lupa'), pa = document.querySelector('.lupa-l path'); return L ? { ring: +L.dataset.ring, path: pa.getAttribute('d') } : null; });
       if (name === 'kontroller') {   // v4.4: по неокруглённой рамке картинки (раньше округление рамки давало 419,9 вместо 420,0)
         const hb = await p.evaluate(() => { const r = document.querySelector('[data-m="hero"]').getBoundingClientRect(), mm = 96 / 25.4; return [r.left / mm, r.top / mm, r.right / mm, r.bottom / mm]; });

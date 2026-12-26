@@ -52,6 +52,8 @@ p, h1, ul { margin: 0; padding: 0; }
 .d2 .h1 { color: var(--brand); }
 .sub { width: 100%; text-align: center; font-weight: 520; letter-spacing: -.015em; line-height: 1.1; white-space: nowrap; }
 .d2 .sub { color: var(--accent); }
+/* v4.6: «от частных до больших коммерческих» при кегле 42 и трекинге −0,015 em — 727 мм, шире колонки 710; трекинг −0,03 em — 706 мм */
+.kontroller .sub { letter-spacing: -.03em; }
 .k2 .sub { color: var(--sky); }
 
 /* ---------- пункты: две колонки по три ----------
@@ -66,7 +68,7 @@ p, h1, ul { margin: 0; padding: 0; }
 .k2 .feat .ic { background: var(--accent); color: #fff; box-shadow: 0 0 0 1.4mm rgba(169,194,224,.25); }
 .k2 .feat .al .ic { background: var(--signal); }
 .feat b { display: block; font-size: 31mm; line-height: 1.04; font-weight: 720; letter-spacing: -.025em; }
-.feat span { display: block; margin-top: 4mm; font-size: 23mm; line-height: 1.14; font-weight: 470; letter-spacing: -.01em; }
+.feat span { display: block; margin-top: 3mm; /* v4.7: 4 → 3 */ font-size: 23mm; line-height: 1.1; /* v4.7: 1,14 → 1,1 — место блоку */ font-weight: 470; letter-spacing: -.01em; }
 .d2 .feat b { color: var(--ink); }
 .d2 .feat span { color: var(--ink-600); }
 .k2 .feat span { color: var(--sky); }
@@ -78,10 +80,10 @@ p, h1, ul { margin: 0; padding: 0; }
 .inwater > * { flex: none; }
 .kit-h { width: 100%; font-size: 30mm; line-height: 1; font-weight: 640; letter-spacing: -.02em; color: var(--sky); }
 .kit { width: 100%; display: grid; align-items: stretch; }
-.kit div { border-radius: 5mm; padding: 8mm 8mm 8mm; white-space: nowrap; background: #fff; }
+.kit div { border-radius: 5mm; padding: 7mm 8mm 7mm; /* v4.7: 8 → 7 по вертикали */ white-space: nowrap; background: #fff; }
 .kit b { display: block; font-size: 26mm; line-height: 1; font-weight: 770; letter-spacing: -.045em; color: var(--brand); }
 .kit span { display: block; margin-top: 4mm; font-size: 20mm; line-height: 1.05; font-weight: 520; letter-spacing: -.01em; color: var(--ink-600); }
-.kit-f { width: 100%; font-size: 25mm; line-height: 1.12; font-weight: 560; letter-spacing: -.018em; color: #fff; white-space: nowrap; }
+.kit-f { width: 100%; font-size: 23mm; /* v4.6: одной строкой (678 мм), было 25 мм в две строки */ line-height: 1.12; font-weight: 560; letter-spacing: -.018em; color: #fff; white-space: nowrap; }
 /* низ (v4.4): призыв и контакты слева, QR справа в той же строке, верх QR = верх прописных первой строки призыва; подписи под QR нет */
 
 /* ---------- призыв, QR, контакты ---------- */
@@ -103,12 +105,15 @@ p, h1, ul { margin: 0; padding: 0; }
 .qr-cap { margin-top: 7mm; font-size: 20mm; line-height: 1.1; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
 .d2 .qr-cap { color: var(--ink-600); }
 .k2 .qr-cap, .inwater .qr-cap { color: var(--sky); }
-.cta { font-size: 38mm; line-height: 1.06; font-weight: 760; letter-spacing: -.03em; white-space: nowrap; }
+.cta { font-size: 36mm; /* v4.6: было 38; QR стал выше на строку контактов, строка «Контроллер работает на стенде.» при 38 мм упиралась в QR */ line-height: 1.06; font-weight: 760; letter-spacing: -.03em; white-space: nowrap; }
 .c2 .cta { font-size: 33mm; }
+.kontroller .cta { line-height: 1.02; /* v4.7: 1,06 → 1,02 — место блоку */ }
 .d2 .cta { color: var(--brand); }
 .d2 .inwater .cta, .d2 .inwater .contact { color: #fff; }
 .contact { margin-top: 10mm; font-size: 27mm; line-height: 1.1; font-weight: 600; letter-spacing: -.012em; white-space: nowrap; }
 .c2 .contact { font-size: 25mm; margin-top: 8mm; }
+/* v4.6: два телефона, под ними сайт с чуть большим отступом (база → база: строка + 5 мм) */
+.contact.site { margin-top: 5mm; }
 .d2 .contact { color: var(--ink); }
 
 /* ---------- герой «Контроллера» и подписи к модулям ---------- */
@@ -127,15 +132,19 @@ p, h1, ul { margin: 0; padding: 0; }
 
 /* ---------- «Строительство» ---------- */
 .y20 { width: 100%; /* сдвиг к центру по видимым краям задаёт build.cjs */ display: flex; justify-content: center; align-items: baseline; white-space: nowrap; font-weight: 800; }
-.y20 .n { letter-spacing: -.045em; line-height: .74; }
-.y20 .l { letter-spacing: -.02em; line-height: .74; margin-left: 10mm; }
+.y20 .n { letter-spacing: -.045em; line-height: .74; font-weight: 700; /* v4.6: на ступень легче (было 800, отец: «слишком жирная») */ }
+.y20 .l { letter-spacing: -.02em; line-height: .74; margin-left: var(--gap20, 18.8mm); /* v4.7: 10 → 18,8 (просвет по краске 9,7 → ≈ 18,5) */ }
 .d2 .y20 { color: var(--brand); }
 /* «в деле»: трекинг −0,02 em — «е» и «л» не слипаются */
 .vdele { width: 100%; text-align: center; font-weight: 760; letter-spacing: -.02em; line-height: .8; white-space: nowrap; }
 .d2 .vdele { color: var(--accent); }
 .k2 .vdele { color: #91B3FA; }
-.what { width: 100%; text-align: center; font-weight: 720; letter-spacing: -.03em; line-height: 1.04; white-space: nowrap; }
+.what { width: 100%; text-align: center; font-weight: 720; letter-spacing: -.035em; /* v4.7б: −0,03 → −0,035, две строки */ line-height: 1.04; white-space: nowrap; }
 .d2 .what { color: var(--ink); }
+/* v4.6: «Поможем укомплектовать объект…» — кегль и цвет пояснений стенда 1, отступ от подстроки больше её межстрочного */
+.help { width: 100%; text-align: center; font-weight: 470; letter-spacing: -.01em; line-height: 1.14; white-space: nowrap; }
+.d2 .help { color: #3F4856; /* v4.7: темнее #4F5A68 (7,0:1) — 9,2:1 к белому */ }
+.k2 .help { color: var(--sky); }
 .grid { width: 100%; display: grid; }
 .ph { border-radius: 4mm; background-size: cover; background-repeat: no-repeat; }
 .d2 .ph { box-shadow: 0 0 0 .6mm rgba(16,42,131,.10); }

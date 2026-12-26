@@ -27,7 +27,7 @@
    },
    {
     "interval": "заголовок → подстрока",
-    "mm": 28.0,
+    "mm": 28.3,
     "norma": [
      28,
      30
@@ -36,7 +36,7 @@
    },
    {
     "interval": "подстрока → пункты",
-    "mm": 60.0,
+    "mm": 60.3,
     "norma": [
      60,
      null
@@ -54,15 +54,6 @@
    },
    {
     "interval": "пункт 2 → 3",
-    "mm": 40.7,
-    "norma": [
-     40,
-     null
-    ],
-    "ok": true
-   },
-   {
-    "interval": "пункт 4 → 5",
     "mm": 40.0,
     "norma": [
      40,
@@ -71,8 +62,17 @@
     "ok": true
    },
    {
+    "interval": "пункт 4 → 5",
+    "mm": 65.0,
+    "norma": [
+     40,
+     null
+    ],
+    "ok": true
+   },
+   {
     "interval": "пункт 5 → 6",
-    "mm": 40.3,
+    "mm": 65.0,
     "norma": [
      40,
      null
@@ -81,7 +81,7 @@
    },
    {
     "interval": "колонки пунктов",
-    "mm": 90.7,
+    "mm": 67.0,
     "norma": [
      40,
      null
@@ -90,7 +90,7 @@
    },
    {
     "interval": "пункты → верх волны",
-    "mm": 46.0,
+    "mm": 45.0,
     "norma": [
      45,
      null
@@ -99,7 +99,7 @@
    },
    {
     "interval": "низ кромки над блоком → антенна",
-    "mm": 41.2,
+    "mm": 40.0,
     "norma": [
      40,
      null
@@ -108,7 +108,7 @@
    },
    {
     "interval": "пункты → блок",
-    "mm": 123.8,
+    "mm": 121.6,
     "norma": [
      null,
      null
@@ -117,16 +117,16 @@
    },
    {
     "interval": "блок: видимая высота",
-    "mm": 420.0,
+    "mm": 410.0,
     "norma": [
-     420,
+     410,
      null
     ],
     "ok": true
    },
    {
     "interval": "блок → «Четыре основные…»",
-    "mm": 63.8,
+    "mm": 60.4,
     "norma": [
      60,
      null
@@ -144,16 +144,16 @@
    },
    {
     "interval": "плашки → строка про опции",
-    "mm": 24.0,
+    "mm": 16.3,
     "norma": [
-     24,
-     24.5
+     16,
+     16.5
     ],
     "ok": true
    },
    {
     "interval": "опции → призыв",
-    "mm": 64.3,
+    "mm": 60.0,
     "norma": [
      60,
      null
@@ -162,7 +162,7 @@
    },
    {
     "interval": "призыв → QR",
-    "mm": 38.0,
+    "mm": 39.0,
     "norma": [
      30,
      null
@@ -171,7 +171,7 @@
    },
    {
     "interval": "опции → QR",
-    "mm": 65.3,
+    "mm": 60.7,
     "norma": [
      60,
      null
@@ -180,7 +180,7 @@
    },
    {
     "interval": "призыв (контакты) → 1950",
-    "mm": 8.3,
+    "mm": 8.0,
     "norma": [
      8,
      null
@@ -189,7 +189,7 @@
    },
    {
     "interval": "QR → 1950",
-    "mm": 14.0,
+    "mm": 13.7,
     "norma": [
      0,
      null
@@ -198,7 +198,7 @@
    },
    {
     "interval": "верх QR − верх прописных призыва",
-    "mm": 0.24,
+    "mm": 0.06,
     "norma": [
      -0.3,
      0.3
@@ -207,7 +207,7 @@
    },
    {
     "interval": "низ QR (плашка) − база контактов",
-    "mm": -0.04,
+    "mm": 0.02,
     "norma": [
      -0.3,
      0.3
@@ -216,7 +216,7 @@
    },
    {
     "interval": "выноска 1: горизонталь − середина строчных посл. строки",
-    "mm": -0.13,
+    "mm": -0.08,
     "norma": [
      -0.3,
      0.3
@@ -225,7 +225,7 @@
    },
    {
     "interval": "выноска 2: горизонталь − середина строчных посл. строки",
-    "mm": -0.03,
+    "mm": -0.17,
     "norma": [
      -0.3,
      0.3
@@ -234,7 +234,7 @@
    },
    {
     "interval": "выноска 3: горизонталь − середина строчных посл. строки",
-    "mm": -0.06,
+    "mm": -0.18,
     "norma": [
      -0.3,
      0.3
@@ -243,7 +243,7 @@
    },
    {
     "interval": "подпись 1 → 2",
-    "mm": 55.7,
+    "mm": 53.3,
     "norma": [
      20,
      null
@@ -252,7 +252,7 @@
    },
    {
     "interval": "подпись 2 → 3",
-    "mm": 52.3,
+    "mm": 49.7,
     "norma": [
      20,
      null
@@ -266,8 +266,8 @@
     70.0
    ],
    "sub": [
-    150.0,
-    149.0
+    73.0,
+    71.3
    ],
    "feat": [
     82.3,
@@ -275,7 +275,7 @@
    ],
    "hero": [
     70.0,
-    447.6
+    455.5
    ],
    "kit-h": [
     72.3,
@@ -287,14 +287,14 @@
    ],
    "kit-f": [
     70.0,
-    278.0
+    102.3
    ],
    "ctatext": [
-    71.7,
-    217.0
+    70.7,
+    246.7
    ]
   },
-  "greben_vody": 973.7,
+  "greben_vody": 1025.1,
   "verh_zagolovka": 327.3,
   "zagolovki_v_ryadu": [
    0.3,
@@ -303,60 +303,60 @@
   ],
   "qr": {
    "x": [
-    671.0,
+    642.3,
     780.0
    ],
    "y": [
-    1827.3,
-    1936.0
+    1798.7,
+    1936.3
    ],
-   "razmer": 109.0,
-   "niz_kontaktov": 1941.7,
-   "verh_propisnyh_prizyva": 1827.095,
-   "baza_kontaktov": 1936.035
+   "razmer": 137.7,
+   "niz_kontaktov": 1942.0,
+   "verh_propisnyh_prizyva": 1798.607,
+   "baza_kontaktov": 1936.316
   },
   "vynoski": [
    {
-    "gorizontal_px": 1176.33,
-    "gorizontal_dom": 1176.461,
-    "seredina_strochnyh": 1176.459
+    "gorizontal_px": 1223.5,
+    "gorizontal_dom": 1223.581,
+    "seredina_strochnyh": 1223.583
    },
    {
-    "gorizontal_px": 1292.67,
-    "gorizontal_dom": 1292.691,
-    "seredina_strochnyh": 1292.693
+    "gorizontal_px": 1337.67,
+    "gorizontal_dom": 1337.831,
+    "seredina_strochnyh": 1337.834
    },
    {
-    "gorizontal_px": 1372.67,
-    "gorizontal_dom": 1372.731,
-    "seredina_strochnyh": 1372.73
+    "gorizontal_px": 1415.0,
+    "gorizontal_dom": 1415.181,
+    "seredina_strochnyh": 1415.183
    }
   ],
   "volna": {
-   "srednyaya": 989.3,
-   "greben_krivoy": 973.7,
-   "vpadina_krivoy": 1008.3,
-   "verh_kromki": 972.7,
-   "niz_kromki_nad_blokom": 1009.3
+   "srednyaya": 1040.7,
+   "greben_krivoy": 1025.1,
+   "vpadina_krivoy": 1059.7,
+   "verh_kromki": 1024.0,
+   "niz_kromki_nad_blokom": 1060.7
   },
   "podpisi_pravoe_pole": [
-   263.7,
-   170.0,
-   165.7
+   271.7,
+   108.7,
+   173.7
   ],
   "blok": {
    "x": [
     70.0,
-    402.4
+    394.5
    ],
    "y": [
-    1050.5,
-    1470.5
+    1100.6,
+    1510.6
    ],
-   "vysota": 420.0
+   "vysota": 410.0
   },
   "proba": "b",
-  "plashki_mm": 109.0
+  "plashki_mm": 86.0
  },
  "d2-stroitelstvo": {
   "logo": {
@@ -386,7 +386,7 @@
    },
    {
     "interval": "«20 лет» → «в деле»",
-    "mm": 35.3,
+    "mm": 37.0,
     "norma": [
      null,
      null
@@ -395,7 +395,7 @@
    },
    {
     "interval": "«в деле» → «Монтируем…»",
-    "mm": 60.3,
+    "mm": 60.0,
     "norma": [
      60,
      null
@@ -404,19 +404,37 @@
    },
    {
     "interval": "«Монтируем…» → подстрока",
-    "mm": 17.0,
+    "mm": 24.0,
     "norma": [
-     15,
-     20
+     23.7,
+     24.3
     ],
     "ok": true
    },
    {
-    "interval": "подстрока → фото",
-    "mm": 96.3,
+    "interval": "подстрока → «Поможем…»",
+    "mm": 28.0,
+    "norma": [
+     27.7,
+     28.3
+    ],
+    "ok": true
+   },
+   {
+    "interval": "«Поможем…» → фото",
+    "mm": 106.3,
     "norma": [
      80,
      null
+    ],
+    "ok": true
+   },
+   {
+    "interval": "«20» / строчные «лет» (по краске)",
+    "mm": 1.957,
+    "norma": [
+     null,
+     2.0
     ],
     "ok": true
    },
@@ -467,7 +485,7 @@
    },
    {
     "interval": "фото → QR и призыв",
-    "mm": 96.3,
+    "mm": 106.0,
     "norma": [
      80,
      null
@@ -476,7 +494,7 @@
    },
    {
     "interval": "QR → текст",
-    "mm": 42.3,
+    "mm": 41.3,
     "norma": [
      30,
      null
@@ -485,7 +503,7 @@
    },
    {
     "interval": "поле слева → QR",
-    "mm": 160.7,
+    "mm": 148.7,
     "norma": [
      null,
      null
@@ -494,7 +512,7 @@
    },
    {
     "interval": "текст → поле справа",
-    "mm": 160.7,
+    "mm": 148.0,
     "norma": [
      null,
      null
@@ -503,7 +521,7 @@
    },
    {
     "interval": "верх QR − верх прописных призыва",
-    "mm": -0.17,
+    "mm": -0.12,
     "norma": [
      -0.3,
      0.3
@@ -512,7 +530,7 @@
    },
    {
     "interval": "низ модулей QR − база контактов",
-    "mm": -0.11,
+    "mm": 0.09,
     "norma": [
      -0.3,
      0.3
@@ -548,7 +566,7 @@
    },
    {
     "interval": "QR и призыв → гребень воды",
-    "mm": 96.1,
+    "mm": 106.4,
     "norma": [
      80,
      null
@@ -558,46 +576,58 @@
   ],
   "polya_l_r": {
    "y20": [
-    194.0,
-    194.0
+    234.0,
+    234.0
    ],
    "vdele": [
-    270.0,
-    270.0
+    259.7,
+    259.7
    ],
    "what": [
-    99.0,
-    97.0
+    74.0,
+    73.3
    ],
    "sub": [
     103.0,
     102.3
+   ],
+   "help": [
+    81.0,
+    80.3
    ],
    "photos": [
     70.0,
     70.0
    ],
    "ctarow": [
-    160.7,
-    160.7
+    148.7,
+    148.0
    ]
   },
   "greben_vody": 1584.4,
   "verh_zagolovka": 327.7,
+  "pomozhem_mezhstrochnyj_prosvet": 5.0,
+  "20_i_let": {
+   "20_vysota": 122.0,
+   "let_vysota": 62.33,
+   "otnoshenie": 1.957,
+   "20_baza": 449.67,
+   "let_baza": 449.33
+  },
   "qr": {
    "x": [
-    160.7,
-    256.3
+    148.7,
+    241.7
    ],
    "y": [
-    1387.3,
-    1483.0
+    1379.3,
+    1472.7
    ],
-   "razmer": 95.7,
-   "verh_propisnyh_prizyva": 1387.502,
-   "baza_kontaktov": 1483.109,
-   "plashka_mm": 121.982,
-   "modul_mm": 3.297
+   "razmer": 93.0,
+   "verh_propisnyh_prizyva": 1379.453,
+   "baza_kontaktov": 1472.58,
+   "plashka_mm": 118.817,
+   "modul_mm": 3.211
   },
   "lupa": {
    "krug_centr": [
@@ -616,19 +646,20 @@
    "zazor_min": 5.93
   },
   "20_let": {
-   "kegl": 232,
-   "shirina": 462.0,
-   "vysota_cifr": 173.3,
-   "dolya_shiriny_polotna_%": 54.4,
+   "kegl": 163,
+   "kegl_let": 110,
+   "shirina": 382.0,
+   "vysota_cifr": 122.0,
+   "dolya_shiriny_polotna_%": 44.9,
    "polya": [
-    194.0,
-    194.0
+    234.0,
+    234.0
    ]
   },
   "v_dele": {
-   "kegl": 105,
-   "verh": 536.3,
-   "niz": 611.3
+   "kegl": 112,
+   "verh": 486.7,
+   "niz": 566.3
   },
   "foto_mm": [
    [

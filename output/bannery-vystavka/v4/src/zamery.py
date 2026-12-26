@@ -25,11 +25,15 @@ V4_LOGO = {'kontroller': (376.0, 354.0), 'stroitelstvo': (148.7, 140.0)}
 # плашки → опции 24, пункты → гребень волны ≥ 45, впадина над блоком → антенна ≥ 40, интервалы 80 можно сжать до 60,
 # низ контактов → 1950 ≥ 8, верх QR = верх прописных призыва ±0,3
 NORM = {'blok': (80, None), 'pod': (15, 20), 'punkt': (40, None), 'qr': (30, None), 'what': (60, None), 'kitF': (15, None),
-        'foto': (12, 12), 'free': (None, None), 'lab': (20, None), 'blokH': (420, None), 'safe': (0, None),
-        'pod44': (28, 30), 'kitH44': (16, 16.5), 'kitF44': (24, 24.5), 'blok60': (60, None), 'greben': (45, None), 'vpadina': (40, None),
-        'safe8': (8, None), 'qrcap': (-0.3, 0.3), 'lupa4': (4, None)}
+        'foto': (12, 12), 'free': (None, None), 'lab': (20, None), 'blokH': (410, None), 'safe': (0, None),
+        'pod44': (28, 30), 'kitH44': (16, 16.5), 'kitF44': (16, 16.5), 'blok60': (60, None), 'greben': (45, None), 'vpadina': (40, None),
+        'safe8': (8, None), 'qrcap': (-0.3, 0.3), 'lupa4': (4, None),
+        # v4.6: подстрока → «Поможем…» заметно больше межстрочного (и больше «Монтируем…» → подстрока 15–20); «20» ≤ 2 высоты строчных «лет»
+        'pomozhem': (22, None), 'k20': (None, 2.0),
+        # v4.7 (критик): блок ≥ 410 (цель 420), плашки → опции 16 (как подпись → плашки), «Монтируем…» → подстрока 24, подстрока → «Поможем…» 28
+        'pod47': (23.7, 24.3), 'pom47': (27.7, 28.3)}
 SEQ = {'kontroller': ['logo', 'h1', 'sub', 'feat', 'hero', 'kit-h', 'kit', 'kit-f', 'ctatext'],
-       'stroitelstvo': ['logo', 'y20', 'vdele', 'what', 'sub', 'photos', 'ctarow']}
+       'stroitelstvo': ['logo', 'y20', 'vdele', 'what', 'sub', 'help', 'photos', 'ctarow']}   # v4.6: + «Поможем…»
 
 
 def mask(arr, theme, crest=None, trough=None):
@@ -181,8 +185,20 @@ for idd in sorted(k for k in Z if not k.startswith('_') and k.split('-')[0] in T
         extra['verh_zagolovka'] = r1(I['y20'][1])
         vg('«20 лет» → «в деле»', I['y20'][3], I['vdele'][1], 'free')
         vg('«в деле» → «Монтируем…»', I['vdele'][3], I['what'][1], 'what')
-        vg('«Монтируем…» → подстрока', I['what'][3], I['sub'][1], 'pod')
-        vg('подстрока → фото', I['sub'][3], I['photos'][1], 'blok')
+        vg('«Монтируем…» → подстрока', I['what'][3], I['sub'][1], 'pod47')
+        vg('подстрока → «Поможем…»', I['sub'][3], I['help'][1], 'pom47')   # v4.6; v4.7 — 28
+        vg('«Поможем…» → фото', I['help'][3], I['photos'][1], 'blok')
+        # v4.6: межстрочный просвет «Поможем…» (по краске: строки — по пустому ряду посередине блока)
+        hb = I['help']; rows_ = M[int(hb[1] * PX):int(hb[3] * PX), int(hb[0] * PX):int(hb[2] * PX)].any(axis=1)
+        emp = np.nonzero(~rows_)[0]
+        extra['pomozhem_mezhstrochnyj_prosvet'] = r1(len(emp) / PX) if len(emp) else 0.0
+        # v4.6: «20» и «лет» по краске — высота цифр против высоты строчных «лет» (отец: «20» не больше двух высот «лет»)
+        n20 = ink(M, [z['n20'][0], ex['y20'][1], z['n20'][2], ex['y20'][3]], 0)
+        l20 = ink(M, [z['l20'][0], ex['y20'][1], z['l20'][2], ex['y20'][3]], 0)
+        k20 = (n20[3] - n20[1]) / (l20[3] - l20[1])
+        gaps.append(('n', '«20» / строчные «лет» (по краске)', 'k20', round(k20, 3), 0, 0, 0))
+        extra['20_i_let'] = {'20_vysota': round(n20[3] - n20[1], 2), 'let_vysota': round(l20[3] - l20[1], 2), 'otnoshenie': round(k20, 3),
+                             '20_baza': round(n20[3], 2), 'let_baza': round(l20[3], 2)}
         P = [z[k] for k in sorted((k for k in z if k.startswith('ph') and k[2:].isdigit()), key=lambda k: int(k[2:]))]
         rows = {}
         for b_ in P:
@@ -226,9 +242,10 @@ for idd in sorted(k for k in Z if not k.startswith('_') and k.split('-')[0] in T
             extra['lupa'] = {'krug_centr': [r1(cx), r1(cy)], 'krug_r': r1(rr), 'obodok': ring, 'blok_v_kruge_mm': [r1(bx + xs_.min() * k), r1(by + ys_.min() * k), r1(bx + (xs_.max() + 1) * k), r1(by + (ys_.max() + 1) * k)],
                              'blok_vysota': r1((ys_.max() + 1 - ys_.min()) * k), 'zazor_min': round(float(rr - dist), 2)}
         vg('QR и призыв → гребень воды', I['ctarow'][3], cw, 'blok', 300)
-        extra['20_let'] = {'kegl': 232, 'shirina': r1(I['y20'][2] - I['y20'][0]), 'vysota_cifr': r1(I['y20'][3] - I['y20'][1]),
+        kg = z.get('_kegli', {})
+        extra['20_let'] = {'kegl': kg.get('n20'), 'kegl_let': kg.get('l20'), 'shirina': r1(I['y20'][2] - I['y20'][0]), 'vysota_cifr': r1(I['y20'][3] - I['y20'][1]),
                            'dolya_shiriny_polotna_%': r1(100 * (I['y20'][2] - I['y20'][0]) / 850), 'polya': [r1(I['y20'][0]), r1(850 - I['y20'][2])]}
-        extra['v_dele'] = {'kegl': 105, 'verh': r1(I['vdele'][1]), 'niz': r1(I['vdele'][3])}
+        extra['v_dele'] = {'kegl': kg.get('vdele'), 'verh': r1(I['vdele'][1]), 'niz': r1(I['vdele'][3])}
         extra['foto_mm'] = [[r1(q[2] - q[0]), r1(q[3] - q[1])] for q in P]
         extra['shema'] = {'x': [r1(z['schema'][0]), r1(z['schema'][2])], 'y': [r1(z['schema'][1]), r1(z['schema'][3])]}
 
@@ -283,6 +300,6 @@ for k, v in report.items():
     for r in v['intervaly']:
         print('   %-34s %6.1f  %s %s' % (r['interval'], r['mm'], r['norma'], '' if r['ok'] else '  <-- НЕ ПРОХОДИТ'))
     print('   поля:', v['polya_l_r'])
-    for x in ('zagolovki_v_ryadu', 'podpisi_pravoe_pole', 'podpisi_niz', 'blok', 'volna', 'qr', 'lupa', '20_let', 'v_dele', 'foto_mm', 'shema'):
+    for x in ('zagolovki_v_ryadu', 'podpisi_pravoe_pole', 'podpisi_niz', 'blok', 'volna', 'qr', 'lupa', '20_let', '20_i_let', 'v_dele', 'pomozhem_mezhstrochnyj_prosvet', 'foto_mm', 'shema'):
         if x in v:
             print('  ', x, v[x])
