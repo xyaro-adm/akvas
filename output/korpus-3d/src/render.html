@@ -15,6 +15,11 @@ const q = new URLSearchParams(location.search);
 const { buildBlock, setExplode, createStage } = await import(q.get('m') === 'ip40' ? './korpus-ip40.js' : './korpus-d.js');
 if (q.get('bg') === 'none') document.documentElement.className = 'tr'; else if (q.get('bg')) document.body.style.background = '#' + q.get('bg');
 await document.fonts.load('600 20px "Inter Tight"', 'AQUASERVICE PRO Cl Насос');
+// nopsu=1 — без подписей «24V» и «12V» на модулях (отец, голосовое № 34: блок питания 12 В не показывать), как в
+// output/buklet/src/render/box-cover.html и output/bannery-vystavka/v4/src/box.html. Модель сайта не трогаем: подписи модулей
+// рисуются на canvas, пропускаем только эти две строки. Без параметра всё как раньше
+if (q.get('nopsu') === '1') { const ft = CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText = function (t, ...r) { if (t === '24V' || t === '12V') return; return ft.call(this, t, ...r); }; }
 const st = createStage(document.getElementById('c'), { shadow: q.get('sh') !== '0', fov: +(q.get('fov') || 28) });
 const pr = +(q.get('pr') || 2);
 st.renderer.setPixelRatio(pr);

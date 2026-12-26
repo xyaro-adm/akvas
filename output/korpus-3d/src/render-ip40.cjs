@@ -29,7 +29,8 @@ const SHOTS = {
   // лупа ролл-апа «Строительство» (v4.2): тот же PRO Cl с другого бока (ry с обратным знаком) — видна левая боковина,
   // как у щита на техсхеме. rx=0: при rx 0,1 ключевой свет даёт блик на дверце. Запускать с TEST=output/bannery-vystavka/v4/src/assets/lupa,
   // в print/ здесь не пишется
-  'print-pro-cl-sleva': { dir: 'print', file: 'pro-cl-sleva', vp: [1000, 1300], dpr: 3, crop: true, long: 4000, q: 'v=pro-cl&sh=0&ry=0.42&rx=0&d=110&fov=32&cy=0&ly=3' },
+  // v4.8 стендов: nopsu=1 (см. render.html) — без «24V» и «12V» на модулях (отец, голосовое № 34); ракурс и кадр прежние
+  'print-pro-cl-sleva': { dir: 'print', file: 'pro-cl-sleva', vp: [1000, 1300], dpr: 3, crop: true, long: 4000, q: 'v=pro-cl&sh=0&ry=0.42&rx=0&d=110&fov=32&cy=0&ly=3&nopsu=1' },
   // вид спереди почти без перспективы: габариты сверяем с чертежом
   'ip40-n24-ortho': { dir: 'cmp', vp: [800, 1100], pr: 2, crop: true, q: 'v=pro-cl&ry=0&rx=0&d=900&fov=3.6&cy=0&ly=0&sh=0&bg=none' },
 };

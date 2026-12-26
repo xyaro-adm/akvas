@@ -15,6 +15,11 @@ html,body{margin:0;height:100%;background:transparent}canvas{width:100vw;height:
 import { buildBlock, setExplode, createStage } from '/site/src/assets/js/block3d.js';
 const q = new URLSearchParams(location.search);
 await document.fonts.load('600 20px "Inter Tight"', 'AQUASERVICE PRO Cl Насос');
+// v4.8: nopsu=1 — без подписей «24V» и «12V» на модулях (отец, голосовое № 34: блок питания 12 В не показывать).
+// Как в буклете (output/buklet/src/render/box-cover.html): модель сайта не трогаем, подписи модулей рисуются на canvas,
+// здесь пропускаем только эти две строки; «pH» и «Rx» остаются. Без параметра всё как раньше
+if (q.get('nopsu') === '1') { const ft = CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText = function (t, ...r) { if (t === '24V' || t === '12V') return; return ft.call(this, t, ...r); }; }
 const st = createStage(document.getElementById('c'), { shadow: q.get('sh') !== '0', fov: +(q.get('fov') || 24) });
 const THREE = st.THREE;
 const block = await buildBlock({ variant: q.get('v') || 'pro-cl', font: '"Inter Tight"', logoUrl: '/site/src/assets/img/logo-white.svg' });
