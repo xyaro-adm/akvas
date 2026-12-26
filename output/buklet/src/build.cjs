@@ -475,11 +475,23 @@ function sceneOpen(x0, y0) {
   return `<div class="obj" style="left:${x0}mm;top:${y0}mm;width:297mm;height:${TRIM.h}mm">
     <div class="pg" style="left:0;width:297mm">${face('inner', 0, 297)}<div class="gl"></div></div>${valley(100)}${valley(200)}</div>`;
 }
+// наружная сторона целиком (5 · 6 · 1): буклет раскрыли и перевернули; при сложении внутрь сгибы снаружи выпуклые — гребень со светом посередине
+function sceneOpenOuter(x0, y0) {
+  const ridge = (x) => `<div style="position:absolute;left:${x - 4}mm;top:0;width:8mm;height:${TRIM.h}mm;background:linear-gradient(90deg,rgba(12,20,36,0) 0%,rgba(12,20,36,.07) 38%,rgba(255,255,255,.30) 50%,rgba(12,20,36,.05) 62%,rgba(12,20,36,0) 100%)"></div>`;
+  return `<div class="obj" style="left:${x0}mm;top:${y0}mm;width:297mm;height:${TRIM.h}mm">
+    <div class="pg" style="left:0;width:297mm">${face('outer', 0, 297)}<div class="gl"></div></div>${FOLDS.outer.map(ridge).join('')}</div>`;
+}
 function mockPage(kind) {
   let body = '', W = 360, H = 262;
   if (kind === 'closed') body = `${sceneClosed(55, 22)}<p class="mcap" style="left:55mm;top:240mm"><span class="num">1</span>Закрыт<small>Спереди обложка, сзади полоса 6. Сложение внутрь: клапан спрятан под обложкой.</small></p>`;
   if (kind === 'cover') body = `${sceneCover(79.5, 22)}<p class="mcap" style="left:79.5mm;top:240mm"><span class="num">2</span>Открыли обложку<small>Слева полоса 2, справа клапан 5. Он лежит поверх полосы 3, у сгиба видна её полоска.</small></p>`;
   if (kind === 'open') body = `${sceneOpen(31.5, 22)}<p class="mcap" style="left:31.5mm;top:240mm"><span class="num">3</span>Раскрыли клапан<small>Весь разворот 2 · 3 · 4. Оба сгиба вогнутые: буклет складывается внутрь.</small></p>`;
+  if (kind === 'outer') body = `${sceneOpenOuter(31.5, 22)}<p class="mcap" style="left:31.5mm;top:240mm"><span class="num">4</span>Раскрыли и перевернули<small>Наружная сторона целиком: клапан 5 · задняя обложка 6 · обложка 1. Сгибы с этой стороны выпуклые.</small></p>`;
+  if (kind === 'both') {
+    H = 500;
+    body = `${sceneOpen(31.5, 22)}<p class="mcap" style="left:31.5mm;top:236mm"><span class="num">3</span>Внутренняя сторона: разворот 2 · 3 · 4</p>
+      ${sceneOpenOuter(31.5, 262)}<p class="mcap" style="left:31.5mm;top:476mm"><span class="num">4</span>Наружная сторона: клапан 5 · задняя обложка 6 · обложка 1</p>`;
+  }
   if (kind === 'all') {
     W = 520; H = 200;
     body = `<div style="position:absolute;left:0;top:0;transform:scale(.6);transform-origin:0 0">${sceneClosed(18, 18)}</div>
@@ -610,7 +622,7 @@ srv.listen(0, async () => {
     fs.mkdirSync(path.join(OUT, 'proverka'), { recursive: true });
     fs.writeFileSync(path.join(HTML, 'zamery.json'), JSON.stringify(reps, null, 1));
     if (process.argv[2] !== 'fast') {
-      for (const [kind, nm, w, h] of [['closed', 'mokap-1-zakryt', 360, 262], ['cover', 'mokap-2-oblozhka', 360, 262], ['open', 'mokap-3-raskryt', 360, 262], ['all', 'mokap-slozhenie', 520, 200]]) {
+      for (const [kind, nm, w, h] of [['closed', 'mokap-1-zakryt', 360, 262], ['cover', 'mokap-2-oblozhka', 360, 262], ['open', 'mokap-3-raskryt', 360, 262], ['outer', 'mokap-4-raskryt-snaruzhi', 360, 262], ['both', 'mokap-raskryt-obe-storony', 360, 500], ['all', 'mokap-slozhenie', 520, 200]]) {
         await shoot(b, path.join(HTML, `mock-${kind}.html`), mockPage(kind), w, h, kind === 'all' ? 5 : 7, path.join(out, `${nm}.png`));
       }
       const f = path.join(HTML, 'overview.html');
