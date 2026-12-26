@@ -699,6 +699,7 @@ h4 { font-size: var(--fs-h4); font-weight: 600; line-height: 1.25; letter-spacin
   .obj-group > h2, .obj-head { margin-bottom: 24px; }
   .obj-sport-side, .obj-pair { grid-template-columns: 1fr; gap: 20px; }
   .obj-sport, .obj-sport-side { gap: 20px; }
+  .obj-sport-side .obj-card { order: -1; } /* карточка про главный кадр идёт сразу под ним, фото другого объекта ниже */
   .obj-pair { margin-top: 20px; }
   .obj-card { padding: 20px; }
   .obj-foot { margin-top: 64px; }
