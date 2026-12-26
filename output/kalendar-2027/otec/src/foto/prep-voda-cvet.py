@@ -9,7 +9,7 @@
 #   python3 -I prep-voda-cvet.py
 import cv2, numpy as np, os
 D = os.path.dirname(os.path.abspath(__file__))
-ANG_T, C_T = 264.0, 43.0          # тон и хрома воды отца
+ANG_T, C_T = 240.0, 27.0          # круг 4: «вода реактивная» → чистая бирюзово-голубая вода с поверхности, хрома как у реальной воды бассейна, не подводной съёмки
 
 def smooth(x, a, b):
     t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
@@ -25,16 +25,18 @@ def warm_mask(lab):
     ang2 = np.where(ang > 330, ang - 360, ang)
     return (1 - smooth(ang2, 92, 104)) * smooth(ang2, -32, -20) * smooth(C, 7, 13)
 
-def colorize(lab, region, L_med_t, spread=1.08):
+def colorize(lab, region, L_med_t, spread=1.08, ang_t=None, c_t=None):
+    ang_t = ANG_T if ang_t is None else ang_t
+    c_t = C_T if c_t is None else c_t
     L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
     C = np.hypot(a, b); ang = np.degrees(np.arctan2(b, a)) % 360
     m = region > 0.6
     Lm, Cm = np.median(L[m]), np.median(C[m])
     L2 = np.clip(L_med_t + (L - Lm) * spread, 0, 100)
     k = (0.85 + 0.15 * np.clip(C / max(Cm, 1), 0, 2)) * (1 - 0.75 * smooth(L2, 82, 99)) * smooth(L2, 4, 18)
-    C2 = C_T * k
-    d = ((ang - ANG_T + 180) % 360) - 180
-    ang_n = np.radians(ANG_T + np.clip(0.2 * d, -8, 8))
+    C2 = c_t * k
+    d = ((ang - ang_t + 180) % 360) - 180
+    ang_n = np.radians(ang_t + np.clip(0.2 * d, -8, 8))
     out = np.stack([L2, C2 * np.cos(ang_n), C2 * np.sin(ang_n)], -1).astype(np.float32)
     return out, Lm, Cm
 
@@ -73,7 +75,7 @@ L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
 ang = np.degrees(np.arctan2(b, a)) % 360
 teal = smooth(ang, 140, 160) * (1 - smooth(ang, 285, 300)) * smooth(np.hypot(a, b), 3, 6) * smooth(L, 38, 48) * (1 - warm)
 region = (1 - figure) * (1 - protect) + figure * teal
-out, Lm, Cm = colorize(lab, region, L_med_t=56)
+out, Lm, Cm = colorize(lab, region, L_med_t=63, spread=1.0, ang_t=247, c_t=27)
 finish(lab, out, region, 'smeh-04-voda.jpg', 'исх. L %.1f C %.1f' % (Lm, Cm))
 
 # ---------- «Прыжок»: ниже линии воды, правее стыка стенки с водой ----------
@@ -85,5 +87,8 @@ y_wall = np.where(xx < x0, y0 + (x0 - xx) * slope, y_far)
 geo = smooth(yy - y_far, -3, 6) * smooth(yy - y_wall, -4, 8)
 warm = warm_mask(lab)
 region = geo * (1 - cv2.GaussianBlur(warm.astype(np.float32), (0, 0), 0.8))
-out, Lm, Cm = colorize(lab, region, L_med_t=54, spread=1.15)
+t = np.clip((yy - y_far) / (H - y_far), 0, 1)                      # 0 — дальний край, 1 — низ кадра
+ang_g = 247 - 13 * t; c_g = 22 + 8 * t
+out, Lm, Cm = colorize(lab, region, L_med_t=52, spread=1.05, ang_t=ang_g, c_t=c_g)
+out[..., 0] = np.clip(out[..., 0] + 7 * t ** 1.5, 0, 100)                 # мелкая часть у камеры светлее
 finish(lab, out, region, 'pryzhok-a-voda.jpg', 'исх. L %.1f C %.1f' % (Lm, Cm))
