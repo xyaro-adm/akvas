@@ -1,4 +1,4 @@
-// Евробуклет Аквасервиса v4.1: полосы. make({ meta, mode, cover }) → { panels, sideBg }. cover: v41 | a | b (обложка).
+// Евробуклет Аквасервиса v4.3: полосы. make({ meta, mode, cover }) → { panels, sideBg }. cover: v41 | a | b (обложка).
 // Полоса получает ctx { n, w, side } и отдаёт HTML в мм от левого верхнего угла полосы по резу.
 //
 // СЕТКА (все числа в мм):
@@ -66,7 +66,9 @@ const COVER = {
   // А, второй круг (после критика): fit 'door' — верхний угол свободной кромки дверцы на линии логотипа и текста (x door мм),
   // верх антенны на top, масштаб pxmm (px кадра на мм): 19,316 = 18,35 / 0,95 — блок ×0,95 от первого круга (фокусное и расстояние
   // камеры прежние). fade — тень на стене сходит в 0 на последних fade мм до сгиба (не обрезана по нему)
-  ka: { krupno: 'ka', glow: true, top: 72.5, door: 8.0, fit: 'door', pxmm: 19.316, ten: 0.5, fade: 3 },   // тень 0,5: при 0,7 слева от дверцы на 112–180 мм тени всё равно нет (проба 26.12)
+  // v4.2 (26.12, ночь): под обложку три строки доказательств — текст поднят на 3,5 мм (заголовок 30,5), блок ×0,972 (pxmm 19,877),
+  // верх антенны 76,2: просвет от текста ≥ 7 мм, низ дверцы остаётся на 203,4 мм, ракурс тот же
+  ka: { krupno: 'ka', glow: true, top: 76.2, door: 8.0, fit: 'door', pxmm: 19.877, ten: 0.5, fade: 3 },   // тень 0,5: при 0,7 слева от дверцы на 112–180 мм тени всё равно нет (проба 26.12)
   // Б снят 26.12: дверца стоит ребром к камере и читается как пластиковая рейка. Оставлен для истории (рендер первого круга)
   kb: { krupno: 'kb', glow: true, top: 72.5, left: 5, fit: 'row', k: 0.82, ten: 0.5 },   // ручки нижнего ряда кончаются на 0,71 его высоты
 };
@@ -98,6 +100,24 @@ function logoWave(xc, yc, s) {
   return `M${P(WSEG[0][0])} ` + WSEG.map(([, b2, c2, d]) => `C${P(b2)} ${P(c2)} ${P(d)}`).join(' ');
 }
 
+// v4.3: плашка «В комплекте» и соседняя колонка по линиям текста. Последняя строка примечания (или, где его нет, последняя строка
+// опций) встаёт на базу первой строки плашки. Кегль и интерлиньяж у них одинаковые (8 pt / 1,25, на синем 9 pt / 1,25), поэтому
+// совпадение низа строк = совпадение баз. Сдвиг считается в странице после загрузки шрифтов (до замеров build.cjs):
+// у примечания — его отступ сверху, у списка опций — поровну отступы над каждым пунктом (заголовок → текст почти не меняется)
+const KIT_ALIGN = `<script>(() => { if (window.__kitAlign) return; window.__kitAlign = 1;
+  const lines = (el) => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()].filter((q) => q.width > 0); };
+  const MM = 96 / 25.4;
+  document.fonts.ready.then(() => document.querySelectorAll('[data-ver]').forEach((v) => {
+    const k = v.querySelector('.kitrow p'), el = v.querySelector('[data-kit-align]'); if (!k || !el) return;
+    const kb = Math.min(...lines(k).map((q) => q.bottom));
+    const tgt = el.tagName === 'UL' ? el.lastElementChild : el;
+    const d = kb - Math.max(...lines(tgt).map((q) => q.bottom));
+    if (el.tagName === 'UL') { const li = [...el.children]; li.forEach((x) => { x.style.paddingTop = (parseFloat(getComputedStyle(x).paddingTop) + d / li.length) + 'px'; }); }
+    else el.style.marginTop = (parseFloat(getComputedStyle(el).marginTop) + d) + 'px';
+    el.dataset.kitShift = (d / MM).toFixed(2);
+  }));
+})();</script>`;
+
 function make({ meta, mode, cover: coverV = process.env.COVER || COVER_DEFAULT }) {
   if (!COVER_VARIANTS.includes(coverV)) throw new Error(`COVER: ${coverV}? (${COVER_VARIANTS.join(', ')})`);
   // картинка: в режимах красок — заранее разложенный на краски файл (prep_images.py)
@@ -114,7 +134,7 @@ function make({ meta, mode, cover: coverV = process.env.COVER || COVER_DEFAULT }
   };
   const photo = (key, rel, style, pos, capText, hz) => `<figure class="ph" style="${style}"${hz ? ` data-hz="${hz}"` : ''} data-blk="фото" data-photo-name="${key}">
       <img src="${src(key, rel)}" style="${imgStyle(key, pos)}" data-dpi="${key}" data-key="${key}" alt="">
-      ${capText ? `<span class="cap" data-cap="1">${np(capText)}</span>` : ''}</figure>`;
+      ${capText ? `<span class="cap" data-cap="1">${String(capText).split('\n').map(np).join('<br>')}</span>` : ''}</figure>`;
 
   // ---------- рендер щита: низ корпуса на линии floorY, корпус по высоте fill от высоты плитки ----------
   function shieldInTile(key, tw, th, deep) {
@@ -138,27 +158,29 @@ function make({ meta, mode, cover: coverV = process.env.COVER || COVER_DEFAULT }
     const RC = w - TILE.w - GAP, xr = TILE.w + GAP;
     const li = (a) => a.map((s) => `<li>${np(s)}</li>`).join('');
     const does = v.does.map(([b, s]) => `<li><b>${np(b)}</b> ${np(s)}</li>`).join('');
-    const listEnd = (v.note ? VG.note : VG.add) - 6 - VG.sub; // списки кончаются не ближе 6 мм к следующему блоку
+    // плашка «В комплекте» (26.12) — внизу левой колонки, под «Что делает сам»; высота по числу строк (≈ 27 знаков в строке)
+    const kitLines = Math.ceil(('В комплекте: ' + v.kit).length / (deep ? 22 : 27)), kitH = kitLines * (deep ? 3.97 : 3.53) + 1.8;
+    const listEndL = G.half - kitH - 6 - VG.sub;              // «Что делает сам» кончается не ближе 6 мм к плашке
+    const listEndR = G.half - VG.sub;                         // «Опции» (и примечание PRO Cl) — до низа половины
     return `<div class="ver${deep ? ' deep' : ''}" style="${at(x0, y0, w, G.half)}" data-ver="${v.key}">
       ${shieldInTile(v.key, TILE.w, TILE.h, deep)}
       <span class="tag abs" style="${at(xr, VG.tag)}" data-hz="тег">${np(v.tag)}</span>
       <p class="nm" style="${at(xr, VG.name)}" data-hz="название">${v.name}</p>
       <span class="pill abs" style="${at(xr, VG.pill)}" data-hz="модули">${np(v.mods)}</span>
       <p class="who" style="${at(xr, VG.who, RC, TILE.h - VG.who)}" data-fit="${v.key}: описание" data-hz="описание" data-blk="описание" data-col="п">${np(v.who)}</p>
-      <div class="col" style="${at(0, VG.sub, TILE.w, listEnd)}" data-fit="${v.key}: что делает сам" data-blk="список" data-col="л">
+      <div class="col" style="${at(0, VG.sub, TILE.w, listEndL)}" data-fit="${v.key}: что делает сам" data-blk="список" data-col="л">
         <p class="sub" data-hz="подзаголовок списка" data-h="1">Что делает сам</p>
         ${v.all ? `<p class="sm tg all" data-hz="всё из">${np(v.all)}</p>` : ''}
         <ul class="list">${does}</ul>
       </div>
-      <div class="col" style="${at(xr, VG.sub, RC, listEnd)}" data-fit="${v.key}: в комплекте" data-blk="список" data-col="п">
-        <p class="sub" data-hz="подзаголовок списка" data-h="1">В комплекте</p>
-        ${v.kitAll ? `<p class="sm tg all" data-hz="всё из">${np(v.kitAll)}</p>` : ''}
-        <ul class="list">${li(v.kit)}</ul>
-        ${v.own ? `<p class="sm tg" style="margin-top:1.2mm">${np(v.own)}</p>` : ''}
+      <div class="col" style="${at(xr, VG.sub, RC, listEndR)}" data-fit="${v.key}: опции" data-blk="список" data-col="п">
+        <p class="sub" data-hz="подзаголовок списка" data-h="1">Опции</p>
+        ${v.optAll ? `<p class="sm tg all" data-hz="всё из">${np(v.optAll)}</p>` : ''}
+        <ul class="list"${v.note ? '' : ' data-kit-align="список"'}>${li(v.opt)}</ul>
+        ${v.note ? `<p class="note" style="margin-top:3mm" data-blk="примечание" data-kit-align="примечание">${ic('info', 3.4)}<span>${np(v.note)}</span></p>` : ''}
       </div>
-      ${v.note ? `<p class="note abs" style="${at(0, VG.note, w)}" data-blk="примечание" data-col="л п" data-fit="${v.key}: примечание">${ic('info', 3.4)}<span>${np(v.note)}</span></p>` : ''}
-      <div class="addrow" style="${at(0, VG.add, w)};align-items:center" data-fit="${v.key}: можно добавить" data-hz="можно добавить" data-blk="добавить" data-col="л п">
-        <p class="sub" style="margin-right:1.4mm">Опции</p>${v.add.map((s) => `<span class="chip">${np(s)}</span>`).join('')}
+      <div class="kitrow" style="left:0;bottom:0;width:${TILE.w}mm" data-fit="${v.key}: в комплекте" data-hz="в комплекте" data-blk="добавить" data-col="л">
+        <p><b>В${'\u00A0'}комплекте:</b> ${np(v.kit)}</p>
       </div>
     </div>`;
   }
@@ -205,9 +227,9 @@ function make({ meta, mode, cover: coverV = process.env.COVER || COVER_DEFAULT }
       <div class="navy" style="${at(-2, -2, c.w + 4, 214)}"></div>
       ${krupno(c, V)}
       <div class="logo tw" style="${at(L, L, LW, LH)}" data-safe="логотип на обложке" data-logo="обложка">${LOGO}</div>
-      <h1 class="h1" style="${at(L, 34)}" data-hz="обложка: заголовок">${T.cover.head.map((s) => `<span>${s}</span>`).join('')}</h1>
-      <p class="csub" style="${at(L, 54.4)}">${np(T.cover.sub)}</p>
-      <p class="cproof" style="${at(L, 61.2)}">${np(T.cover.proof)}</p>
+      <h1 class="h1" style="${at(L, 30.5)}" data-hz="обложка: заголовок">${T.cover.head.map((s) => `<span>${s}</span>`).join('')}</h1>
+      <p class="csub" style="${at(L, 50.9)}">${np(T.cover.sub)}</p>
+      <p class="cproof" style="${at(L, 57.7)}">${T.cover.proof.map((x) => `<span>${np(x)}</span>`).join('')}</p>
     </div>`;
     const m = meta.procl, [fx0, fy0, fx1, fy1] = m.inkf;
     const inkW = 80 * V.k, imgW = inkW / (fx1 - fx0), imgH = imgW * m.h / m.w, inkH = imgH * (fy1 - fy0);
@@ -248,7 +270,7 @@ function make({ meta, mode, cover: coverV = process.env.COVER || COVER_DEFAULT }
       <div class="logo tw" style="${at(L, L, LW, LH)}" data-safe="логотип на обложке" data-logo="обложка">${LOGO}</div>
       <h1 class="h1" style="${at(L, 34)}" data-hz="обложка: заголовок">${T.cover.head.map((s) => `<span>${s}</span>`).join('')}</h1>
       <p class="csub" style="${at(L, 54.4)}">${np(T.cover.sub)}</p>
-      <p class="cproof" style="${at(L, 61.2)}">${np(T.cover.proof)}</p>
+      <p class="cproof" style="${at(L, 61.2)}">${T.cover.proof.map((x) => `<span>${np(x)}</span>`).join('')}</p>
       <img class="cover-blok" src="${src('procl', P.box.procl)}" style="${at(imgL, imgT, imgW, imgH)}" data-whole="щит на обложке" data-inkf="${m.inkf.join(',')}" data-dpi="щит на обложке" data-key="procl" alt="">
     </div>`;
   }
@@ -262,9 +284,9 @@ function make({ meta, mode, cover: coverV = process.env.COVER || COVER_DEFAULT }
       return `
       ${photo('tehpom', P.foto.tehpom, at(M, G.top, W, G.ph), { x0: 0.035, x1: 0.785, yc: 0.56, fw: W, fh: G.ph }, T.general.photo, 'фото')}
       <h2 class="h2 abs" style="${at(M, G.head)}" data-hz="заголовок" data-blk="заголовок" data-h="1">${np(T.general.head)}</h2>
-      <ul class="fn" style="${at(M, G.head + 8.4, W)}" data-fit="полоса 2: функции" data-blk="функции">${T.general.items.map(([k, b, s, tag]) => `<li><i class="ico">${ic(k, 3.4)}</i><div><b>${np(b)}${tag ? `<em>${np(tag)}</em>` : ''}</b><span>${np(s)}</span></div></li>`).join('')}</ul>
+      <ul class="fn" style="${at(M, G.head + 8.2, W)}" data-fit="полоса 2: функции" data-blk="функции">${T.general.items.map(([k, b, s, tag]) => `<li><i class="ico">${ic(k, 3.4)}</i><div><b>${np(b)}${tag ? `<em>${np(tag)}</em>` : ''}</b><span>${np(s)}</span></div></li>`).join('')}</ul>
       <div class="card" style="${at(M, G.low, W, G.card)}" data-hz="карточка" data-blk="карточка"></div>
-      <div class="prot" style="${at(M + 4, G.low + 3.2, W - 8, G.card - 6.4)}" data-fit="полоса 2: защиты">${T.general.prot.map(([k, b, s]) => `<div><i class="ico solid">${ic(k, 3.6)}</i><div><b>${np(b)}</b><p>${np(s)}</p></div></div>`).join('')}</div>
+      <div class="prot" style="${at(M + 4, G.low + 2.45, W - 8, 32.85)}" data-fit="полоса 2: защиты">${T.general.prot.map(([k, b, s]) => `<div><i class="ico solid">${ic(k, 3.6)}</i><div><b>${np(b)}</b>${[].concat(s).map((x) => `<p>${np(x)}</p>`).join('')}</div></div>`).join('')}</div>
       <div class="abs hrow" style="${at(M, G.low2, W)}" data-hz="нижний блок" data-blk="заголовок" data-h="1"><h2 class="h2">${np(T.general.phoneHead)}</h2><span class="pill">${np(T.general.phoneTag)}</span></div>
       <div class="abs" style="${at(M, G.low2 + 7.0, W)}" data-blk="телефон">
         <ul class="rows wide">${T.general.phone.map(([k, s]) => `<li><i class="ico">${ic(k, 3.4)}</i><span>${np(s)}</span></li>`).join('')}</ul>
@@ -278,7 +300,7 @@ function make({ meta, mode, cover: coverV = process.env.COVER || COVER_DEFAULT }
     // ---------- 4. PRO и PRO Cl (клапан, 97 мм). PRO Cl на тёмно-синей карточке ----------
     4: (c) => `
       <div class="navy" style="${at(3, G.tab, c.w - 3 + 2, 210 - G.tab + 2)};border-top-left-radius:4mm" data-blk="карточка PRO Cl" data-card="PRO Cl"></div>
-      ${half(T.versions[2], M, G.top, c.w - 2 * M)}${half(T.versions[3], M, G.low, c.w - 2 * M, true)}`,
+      ${half(T.versions[2], M, G.top, c.w - 2 * M)}${half(T.versions[3], M, G.low, c.w - 2 * M, true)}${KIT_ALIGN}`,
 
     // ---------- 5. 20 лет в деле (клапан снаружи) ----------
     5: (c) => {
@@ -288,10 +310,9 @@ function make({ meta, mode, cover: coverV = process.env.COVER || COVER_DEFAULT }
       <h2 class="h2 abs" style="${at(M, G.head)}" data-hz="заголовок" data-blk="заголовок" data-h="1">${np(T.years.head)}</h2>
       <div class="abs" style="${at(M, G.head + 8.4, W)}" data-blk="о компании">
         <p class="lead">${np(T.years.what)}</p>
-        <p class="txt tg" style="margin-top:.8mm">${np(T.years.range)}</p>
         <p class="txt" style="margin-top:2.8mm">${np(T.years.story)}</p>
       </div>
-      <div class="eng" style="${at(M, 94, W)}" data-blk="инженер"><i class="ico">${ic('link', 3.4)}</i><p>${np(T.years.engineer)}</p></div>
+      <div class="eng" style="${at(M, 94, W)}" data-blk="инженер"><i class="ico">${ic('box', 3.4)}</i><p>${np(T.years.engineer)}</p></div>
       <div class="card" style="${at(M, G.low, W, G.card)}" data-hz="карточка" data-blk="карточка"></div>
       <div class="abs" style="${at(M + 4, G.low + 4, W - 8, G.card - 8)}" data-fit="полоса 5: монтажникам">
         <h3 class="h3" data-h="1">${np(T.years.proHead)}</h3>
@@ -310,7 +331,7 @@ function make({ meta, mode, cover: coverV = process.env.COVER || COVER_DEFAULT }
       <ol class="steps" style="${at(M, 39.6, W)}" data-blk="шаги">
         <i class="rail" style="top:5.6mm;bottom:5mm"></i>
         <li><span class="node">1</span><span class="n">Шаг 1</span><b class="h3">${np(s[0][0])}</b>
-          <div class="contact"><div><p class="tel">${C.phone}</p><p class="web">${C.site}</p><p class="qrcap">${np(T.back.qr)}</p></div>
+          <div class="contact"><div><p class="tel">${C.phone.replace(/ /g, '\u00A0').replace(/-/g, '\u2011')}</p><p class="web">${C.site}</p><p class="qrcap">${np(T.back.qr)}</p></div>
             <div class="qr" data-safe="QR">${QR}</div></div></li>
         <li><span class="node">2</span><span class="n">Шаг 2</span><b class="h3">${np(s[1][0])}</b><p class="txt tg">${np(s[1][1])}</p></li>
         <li><span class="node">3</span><span class="n">Шаг 3</span><b class="h3">${np(s[2][0])}</b></li>

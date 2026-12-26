@@ -90,6 +90,15 @@ h1, h2, h3 { text-wrap: balance; }
 .ver .note { display: flex; gap: 1.8mm; align-items: flex-start; margin: 0; font-size: 8pt; line-height: 1.25; font-weight: 420; color: var(--t-gray); }
 .ver .note svg { flex: none; width: 3.6mm; height: 3.6mm; margin-top: -.1mm; color: rgb(var(--brand)); }
 .ver .addrow { position: absolute; display: flex; flex-wrap: wrap; gap: 1.5mm; }
+/* «В комплекте» (26.12): общий комплект версии одной плашкой внизу половины */
+.ver .kitrow { position: absolute; display: flex; align-items: center; min-height: 4.8mm; padding: .9mm 2mm; border-radius: 1.4mm; background: rgb(var(--tag)); box-sizing: border-box; }
+.ver .kitrow p { font-size: 8pt; line-height: 1.25; font-weight: 420; letter-spacing: .004em; color: var(--t-ink); }
+.ver .kitrow b { font-weight: 620; }
+.deep .kitrow { background: rgb(var(--paper) / .14); }
+.deep .kitrow p { font-size: 9pt; font-weight: 560; color: rgb(var(--paper)); }
+.deep .kitrow b { font-weight: 700; }
+.prot p + p { margin-top: .7mm; }   /* v4.3: при шаге 3,5 просвет между абзацами первой защиты 2,2 → 1,9 */
+
 .deep .nm { color: rgb(var(--paper)); }
 .deep .who { color: rgb(var(--onDeep)); }
 .deep .sub { color: rgb(var(--paper)); }
@@ -114,6 +123,7 @@ h1, h2, h3 { text-wrap: balance; }
 .cover .h1 span { display: block; white-space: nowrap; }
 .cover .csub { position: absolute; font-size: 11.5pt; line-height: 1.15; font-weight: 560; letter-spacing: -.012em; color: rgb(var(--onDeep)); white-space: nowrap; }
 .cover .cproof { position: absolute; font-size: 9pt; line-height: 1.2; font-weight: 560; letter-spacing: .002em; color: rgb(var(--paper)); white-space: nowrap; }
+.cover .cproof span { display: block; }
 
 /* логотип встроенным SVG, цвет через currentColor */
 .logo { position: absolute; }
@@ -127,10 +137,10 @@ h1, h2, h3 { text-wrap: balance; }
 .ico.paper { background: rgb(var(--paper)); }
 
 /* ---------- полоса 2: функции ---------- */
-.fn { position: absolute; display: grid; grid-template-columns: 1fr 1fr; column-gap: 4mm; row-gap: 2.6mm; }
+.fn { position: absolute; display: grid; grid-template-columns: 1fr 1fr; column-gap: 4mm; row-gap: 1.6mm; }   /* v4.2: 2,6 → 1,6, чтобы до карточки было ≥ 6 мм */
 .fn li { display: flex; gap: 2.2mm; align-items: flex-start; }
 .fn .ico { width: 6.4mm; height: 6.4mm; margin-top: .2mm; }
-.fn b { display: flex; align-items: center; gap: 1.4mm; font-size: 8.5pt; line-height: 1.2; font-weight: 600; letter-spacing: -.008em; color: var(--t-ink); white-space: nowrap; margin-bottom: .5mm; }
+.fn b { display: flex; align-items: center; gap: 1.4mm; font-size: 8.5pt; line-height: 1.2; font-weight: 600; letter-spacing: -.008em; color: var(--t-ink); white-space: nowrap; margin-bottom: .3mm; }
 .fn b em { font-style: normal; display: inline-flex; align-items: center; height: 3.9mm; padding: 0 1.3mm; border-radius: 9mm; box-shadow: inset 0 0 0 .22mm rgb(var(--line));
   font-size: 8pt; line-height: 1; font-weight: 520; color: var(--t-gray); }
 .fn span { display: block; font-size: 8pt; line-height: 1.28; font-weight: 420; letter-spacing: .006em; color: var(--t-gray); }
@@ -139,7 +149,7 @@ h1, h2, h3 { text-wrap: balance; }
 .prot > div { display: flex; gap: 2.6mm; align-items: flex-start; }
 .prot .ico { width: 6.4mm; height: 6.4mm; }
 .prot b { display: block; font-size: 8.5pt; line-height: 1.2; font-weight: 600; letter-spacing: -.008em; color: var(--t-ink); margin-bottom: .6mm; }
-.prot p { font-size: 8pt; line-height: 1.26; font-weight: 420; letter-spacing: .006em; color: var(--t-ink); }
+.prot p { font-size: 8pt; line-height: 3.5mm; font-weight: 420; letter-spacing: .006em; color: var(--t-ink); }   /* v4.3: шаг строк 3,7 → 3,5 */
 
 .rows li { display: flex; align-items: center; gap: 2.2mm; }
 .rows li + li { margin-top: 1.6mm; }

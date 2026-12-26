@@ -21,6 +21,10 @@ const q = new URLSearchParams(location.search);
 const num = (k, d) => (q.get(k) == null ? d : +q.get(k));
 const vec = (k) => (q.get(k) ? q.get(k).split(',').map(Number) : null);
 await document.fonts.load('600 20px "Inter Tight"', 'AQUASERVICE PRO Cl Насос');
+// nopsu=1 — без подписей «24V» и «12V» на модулях (отец, 26.12: блок питания не упоминать). Модель сайта не трогаем:
+// подписи модулей рисуются на canvas, здесь пропускаем только эти две строки; без параметра всё как раньше
+if (q.get('nopsu') === '1') { const ft = CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText = function (t, ...r) { if (t === '24V' || t === '12V') return; return ft.call(this, t, ...r); }; }
 const st = createStage(document.getElementById('c'), { shadow: false, fov: num('fov', 24) });
 const THREE = st.THREE;
 const block = await buildBlock({ variant: q.get('v') || 'pro-cl', font: '"Inter Tight"', logoUrl: '/site/src/assets/img/logo-white.svg' });

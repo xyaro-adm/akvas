@@ -1,4 +1,4 @@
-// Евробуклет Аквасервиса v4.1: сборка макетов, мокапов, печатных файлов и самопроверки (Chromium через Playwright).
+// Евробуклет Аквасервиса v4.3: сборка макетов, мокапов, печатных файлов и самопроверки (Chromium через Playwright).
 //
 //   node build.cjs          → макеты с разметкой, чистые стороны, мокапы, общий лист, замеры в консоль и proverka/zamery.json
 //   node build.cjs cover    → обложка COVER_DEFAULT (А, крупный план) отдельно: a-krupno/oblozhka-krupno-ka.png, мокап закрытого буклета,
@@ -119,7 +119,7 @@ function maketPage(side) {
   .ord{position:absolute;left:${Lm}mm;top:${Tp + 214 + 24}mm;width:190mm;font-size:7.5pt;line-height:1.35;color:#4F5A68}
   .sch{position:absolute;left:${Lm + 301 - 90}mm;top:${Tp + 214 + 10}mm}
 </style></head><body>
-<div class="ttl">Буклет v4.1 · ${S.name}<small>Евробуклет A4, рез 297 × 210 мм, файл с вылетами 301 × 214 мм, 8 px на мм. Служебные линии в печать не идут.</small></div>
+<div class="ttl">Буклет v4.3 · ${S.name}<small>Евробуклет A4, рез 297 × 210 мм, файл с вылетами 301 × 214 мм, 8 px на мм. Служебные линии в печать не идут.</small></div>
 ${labels}${ticks}
 <div class="frame">${sheet(side, true)}</div>
 ${widths}
@@ -512,7 +512,7 @@ h1{font-size:52px;letter-spacing:-.03em;margin:0 0 8px;color:#0C1424}
 .l{font-size:22px;color:#4F5A68;margin:0 0 36px;max-width:2300px;line-height:1.35}
 .row{display:flex;gap:30px;margin-bottom:30px}.row figure{flex:1;margin:0}.row img{width:100%;display:block}
 figcaption{font-size:18px;color:#4F5A68;margin-top:8px}</style></head><body>
-<h1>Евробуклет A4 · v4.1, язык сайта</h1><p class="l">Светлый чистый фон, рендеры щитов на светло-голубых плитках, теги, крупные названия, списки с тонкими разделителями, PRO Cl на тёмно-синей карточке, обложка тёмно-синим градиентом сайта. Сложение внутрь.</p>
+<h1>Евробуклет A4 · v4.3, язык сайта</h1><p class="l">Светлый чистый фон, рендеры щитов на светло-голубых плитках, теги, крупные названия, списки с тонкими разделителями, PRO Cl на тёмно-синей карточке, обложка тёмно-синим градиентом сайта. Сложение внутрь.</p>
 <div class="row"><figure><img src="/output/buklet/a-krupno/naruzhnaya.png"><figcaption>Наружная сторона: 5 · 6 · 1</figcaption></figure>
 <figure><img src="/output/buklet/a-krupno/vnutrennyaya.png"><figcaption>Внутренняя сторона: 2 · 3 · 4</figcaption></figure></div>
 <div class="row"><figure><img src="/output/buklet/a-krupno/mokap-1-zakryt.png"></figure><figure><img src="/output/buklet/a-krupno/mokap-2-oblozhka.png"></figure><figure><img src="/output/buklet/a-krupno/mokap-3-raskryt.png"></figure></div>
