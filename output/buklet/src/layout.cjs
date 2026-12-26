@@ -1,4 +1,4 @@
-// Евробуклет Аквасервиса v4: полосы. make({ meta, mode }) → { panels, sideBg }.
+// Евробуклет Аквасервиса v4.1: полосы. make({ meta, mode, cover }) → { panels, sideBg }. cover: v41 | a | b (обложка).
 // Полоса получает ctx { n, w, side } и отдаёт HTML в мм от левого верхнего угла полосы по резу.
 //
 // СЕТКА (все числа в мм):
@@ -30,7 +30,56 @@ const LOGO = inlineSvg(P.logo);
 const QR = inlineSvg(P.qr);
 const LOGO_AR = 5101 / 4801; // ширина к высоте, рамка логотипа = вся картинка
 
-function make({ meta, mode }) {
+// ---------- волна логотипа AQUA SERVICE (тот же мотив, что на стендах: bannery-vystavka/koncepcii-2/src/lib.cjs) ----------
+// 7 полуволн, 3,5 периода на ширину мотива; кубические Безье в единицах логотипа
+const WAVE_D = 'M 856.0,3474.0 C 1079.0,3385.0 1246.2,3386.1 1360.5,3473.5 C 1495.1,3576.4 1659.5,3579.4 1846.0,3479.5 C 2027.5,3382.3 2186.6,3396.8 2350.5,3489.5 C 2512.9,3581.4 2704.2,3577.9 2886.5,3490.5 C 3067.7,3403.6 3246.5,3410.1 3454.5,3497.0 C 3633.1,3571.6 3825.4,3569.2 4004.0,3493.0 C 4217.1,3402.1 4413.0,3383.0 4612.0,3476.0';
+const WSEG = (() => {
+  const n = WAVE_D.match(/-?\d+\.?\d*/g).map(Number), pts = [];
+  for (let i = 0; i < n.length; i += 2) pts.push([n[i], n[i + 1]]);
+  const s = []; let p0 = pts[0];
+  for (let i = 1; i < pts.length; i += 3) { s.push([p0, pts[i], pts[i + 1], pts[i + 2]]); p0 = pts[i + 2]; }
+  return s;
+})();
+// настоящие крайние y кривой мотива (по точкам на кривых, а не по контрольным)
+const WEXT = (() => {
+  let lo = 1e9, hi = -1e9;
+  WSEG.forEach(([a, b2, c2, d]) => { for (let t = 0; t <= 1; t += 0.002) { const u = 1 - t;
+    const y = u * u * u * a[1] + 3 * u * u * t * b2[1] + 3 * u * t * t * c2[1] + t * t * t * d[1]; lo = Math.min(lo, y); hi = Math.max(hi, y); } });
+  return [lo, hi];
+})();
+const COVER_VARIANTS = ['v41', 'b2'];
+const COVER_DEFAULT = 'b2';                   // обложка в макетах и PDF (выбрана после критика 26.12); COVER=v41 — прежняя
+// ---------- обложка ----------
+// v41 — обложка v4.1 (корпус 80 мм по ширине, светлое пятно за ним).
+// b2 — «волны логотипа под корпусом»: корпус 0,85 от v4.1, одно лазурное свечение из правого верхнего угла (приём тёмной панели сайта),
+// под корпусом три волны знака AQUA SERVICE во всю ширину полосы, справа уходят в вылет, слева обрезаны по сгибу (на полосу 6 не заходят).
+// Тень корпуса — мягкое пятно, наклонённое по нижней кромке корпуса (в перспективе кромка поднимается влево, у левого края
+// на 7 % высоты корпуса выше нижнего угла), и контактная тень по всей нижней кромке передней и боковой граней.
+const COVER = {
+  v41: { k: 1, inkB: 198.5, dx: 0, fh: 7, floorK: 0.95 },
+  b2: { k: 0.85, inkT: 72, dx: 0, fh: 8, fdy: 0, glow: true, tilt: true },    // антенна в 7,1 мм под текстом (текст кончается на 64,9)
+};
+// тень корпуса на Б2: нижняя кромка — по альфе рендера (prep_images.py пишет её в meta: bot, 201 точка по ширине корпуса).
+// 1) мягкое пятно: эллипс C100 M90 K70 (70 % → 0), наклонён по прямой через кромку передней грани, центр на кромке;
+// 2) контактная тень: та же краска, линия прямо по кромке передней грани от левого угла до правого и дальше по кромке боковой грани
+//    (тоньше), центр на off мм ниже кромки, размыта гауссом blur мм; обе линии — одна группа с общей прозрачностью o, на углу не двоятся.
+const SHADE = { front: 1.3, side: 0.9, off: 0.2, blur: 0.4, o: 0.6 };
+// волны логотипа: ровно три волны знака — та же кривая (WAVE_D, средняя волна логотипа), та же фаза, тот же шаг 113,5 ед. и та же толщина
+// 71 ед., что в знаке; всё увеличено в s раз (единица логотипа = 0,01 мм): волна 37,6 мм → 110 мм, линия 2,08 мм, шаг 3,33 мм.
+// Мотив по центру полосы: справа конец за вылетом, слева линии обрезаны по сгибу: на полосу 6 не заходят, на обложке проявляются
+// на первых 0,4 мм (прозрачность 0 → полная), чтобы при сдвиге сгиба в сторону обложки на заднике не было резкого торца.
+// Цвет линий — wave (C72 M50 K36) без прозрачности: на цветопробе голубее белой вуали 30 % (сиреневой) при той же светлоте.
+const WB = { s: 0.0293, xc: 50, yc: 192.5, stepU: 113.5, wU: 71, fade: [0, 0.4] };
+WB.step = WB.stepU * WB.s; WB.w = Math.round(WB.wU * WB.s * 100) / 100;
+// волна знака, увеличенная в s раз, с центром мотива в (xc, yc)
+function logoWave(xc, yc, s) {
+  const sx = (WSEG[0][0][0] + WSEG[WSEG.length - 1][3][0]) / 2, sy = (WEXT[0] + WEXT[1]) / 2, f = (v) => v.toFixed(3);
+  const P = ([x, y]) => `${f(xc + (x - sx) * s)},${f(yc + (y - sy) * s)}`;
+  return `M${P(WSEG[0][0])} ` + WSEG.map(([, b2, c2, d]) => `C${P(b2)} ${P(c2)} ${P(d)}`).join(' ');
+}
+
+function make({ meta, mode, cover: coverV = process.env.COVER || COVER_DEFAULT }) {
+  if (!COVER_VARIANTS.includes(coverV)) throw new Error(`COVER: ${coverV}? (${COVER_VARIANTS.join(', ')})`);
   // картинка: в режимах красок — заранее разложенный на краски файл (prep_images.py)
   const src = (key, rel) => (mode in { c: 1, m: 1, y: 1, k: 1 } ? `/output/buklet/src/html/cache/${key}-${mode}.png` : rel);
   // pos — object-position (кадр по рамке) или { x0, x1, yc, fw, fh }: вырезка исходника по ширине x0…x1 (доли),
@@ -95,19 +144,59 @@ function make({ meta, mode }) {
   }
 
   // ---------- обложка: тёмно-синий градиент, логотип, заголовок, PRO Cl целиком ----------
+  function waveSvg(c) {
+    if (coverV !== 'b2') return '';
+    const X0 = -2, X1 = c.w + 2, W = X1 - X0, H = 212;    // от края синего на полосе 6 до правого вылета; до нижнего вылета (мм от сгиба и реза)
+    // у сгиба линии обрезаны: до x = 0 прозрачность 0, к x = 0,4 мм — полная; синий фон под ними остаётся до −2 мм
+    const [f0, f1] = WB.fade;
+    return `<svg class="cwave" viewBox="${X0} 0 ${W} ${H}" style="${at(X0, 0, W, H)}" aria-hidden="true">
+      <defs><linearGradient id="cwFade" x1="${f0}" y1="0" x2="${f1}" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+        <mask id="cwMask" maskUnits="userSpaceOnUse" x="${X0}" y="0" width="${W}" height="${H}"><rect x="${X0}" y="0" width="${W}" height="${H}" fill="url(#cwFade)"/></mask></defs>
+      <g mask="url(#cwMask)">
+        ${[-1, 0, 1].map((i, j) => `<path d="${logoWave(WB.xc, WB.yc + i * WB.step, WB.s)}" style="fill:none;stroke:rgb(var(--wave));stroke-width:${WB.w};stroke-linecap:round" data-wave="волна ${j + 1}" data-sw="${WB.w}"/>`).join('')}
+      </g>
+    </svg>`;
+  }
   function cover(c) {
     const L = M;                                // поля логотипа: 8 мм от сгиба и от реза сверху
     const LH = 15, LW = LH * LOGO_AR;
+    const V = COVER[coverV];
     const m = meta.procl, [fx0, fy0, fx1, fy1] = m.inkf;
-    const inkW = 80, imgW = inkW / (fx1 - fx0), imgH = imgW * m.h / m.w, inkH = imgH * (fy1 - fy0);
-    const inkB = 198.5, inkL = (c.w - inkW) / 2;
+    const inkW = 80 * V.k, imgW = inkW / (fx1 - fx0), imgH = imgW * m.h / m.w, inkH = imgH * (fy1 - fy0);
+    const inkB = V.inkT != null ? V.inkT + inkH : V.inkB, inkL = (c.w - inkW) / 2 + V.dx;
     const imgL = inkL - fx0 * imgW, imgT = inkB - fy1 * imgH;
-    const fw = inkW * 0.95, fh = 7;
     // синий обложки заходит на 2 мм на полосу 6 (запас на неточный сгиб), свет и тень обрезаны там же; справа и сверху-снизу — вылет
-    return `<div class="cover" style="position:absolute;inset:0;clip-path:inset(-3mm -3mm -3mm -2mm)">
+    let floor;
+    if (V.tilt) {
+      // кромка корпуса в мм полосы; самый низ — нижний правый угол передней грани; от него влево по передней грани и вправо по боковой,
+      // пока кромка не уходит вверх (больше 9 % высоты корпуса над углом) или не прыгает (вертикальные края корпуса)
+      const bot = m.bot, n = bot.length - 1, [ix0, , ix1] = m.ink;
+      const E = bot.map((v, i) => (v == null ? null : [imgL + (ix0 + (ix1 - ix0) * i / n + 0.5) / m.w * imgW, imgT + v * imgH]));
+      let ic = 0; E.forEach((p, i) => { if (p && p[1] > E[ic][1]) ic = i; });
+      const walk = (d) => { let i = ic; while (E[i + d] && E[ic][1] - E[i + d][1] < 0.09 * inkH && Math.abs(E[i + d][1] - E[i][1]) < 0.012 * inkH) i += d; return i; };
+      const front = E.slice(walk(-1), ic + 1), side = E.slice(ic, walk(1) + 1);
+      // прямая через кромку передней грани (наименьшие квадраты): y = fa + fb·x
+      const N = front.length, sx = front.reduce((t, p) => t + p[0], 0), sy = front.reduce((t, p) => t + p[1], 0);
+      const sxx = front.reduce((t, p) => t + p[0] * p[0], 0), sxy = front.reduce((t, p) => t + p[0] * p[1], 0);
+      const fb = (N * sxy - sx * sy) / (N * sxx - sx * sx), fa = (sy - fb * sx) / N;
+      const xL = front[0][0], xC = front[N - 1][0], cx = (xL + xC) / 2, cy = fa + fb * cx + V.fdy;
+      const fw = (xC - xL) * 1.06, fh = V.fh, deg = Math.atan(fb) * 180 / Math.PI;
+      const pl = (pts) => 'M' + pts.map(([x, y]) => `${x.toFixed(3)},${(y + SHADE.off).toFixed(3)}`).join(' L');
+      const sh = (pts, w, name) => `<path d="${pl(pts)}" style="fill:none;stroke:rgb(var(--navyDeep));stroke-width:${w};stroke-linecap:round;stroke-linejoin:round" data-shade="${name}" data-sw="${w}"/>`;
+      floor = `<i class="floor" style="${at(cx - fw / 2, cy - fh / 2, fw, fh)};transform:rotate(${deg.toFixed(2)}deg)" data-floor="тень щита" data-ell="${[cx, cy, fw, fh, deg].map((v) => v.toFixed(3)).join(',')}" data-fit="${fa.toFixed(4)},${fb.toFixed(5)},${xL.toFixed(2)},${xC.toFixed(2)},${side[side.length - 1][0].toFixed(2)}"></i>
+      <svg class="cshade" viewBox="-2 0 ${c.w + 4} 212" style="${at(-2, 0, c.w + 4, 212)}" aria-hidden="true" data-blur="${SHADE.blur}">
+        <defs><filter id="csBlur" filterUnits="userSpaceOnUse" x="-2" y="0" width="${c.w + 4}" height="212" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${SHADE.blur}"/></filter></defs>
+        <g style="opacity:${SHADE.o}" filter="url(#csBlur)">${sh(front, SHADE.front, 'кромка передней грани')}${sh(side, SHADE.side, 'кромка боковой грани')}</g>
+      </svg>`;
+    } else {
+      const fw = inkW * V.floorK, fh = V.fh;
+      floor = `<i class="floor" style="${at(inkL + (inkW - fw) / 2, inkB - 0.4 - fh / 2, fw, fh)}" data-floor="тень щита"></i>`;
+    }
+    return `<div class="cover${V.glow ? ' glow' : ''}" style="position:absolute;inset:0;clip-path:inset(-3mm -3mm -3mm -2mm)">
       <div class="navy" style="${at(-2, -2, c.w + 4, 214)}"></div>
-      <i class="spot" style="${at(c.w / 2 - 55, inkB - inkH * 0.62 - 50, 110, 100)}"></i>
-      <i class="floor" style="${at((c.w - fw) / 2, inkB - fh / 2 - 0.4, fw, fh)}"></i>
+      ${V.glow ? '' : `<i class="spot" style="${at(inkL + inkW / 2 - 55, inkB - inkH * 0.62 - 50, 110, 100)}"></i>`}
+      ${waveSvg(c)}
+      ${floor}
       <div class="logo tw" style="${at(L, L, LW, LH)}" data-safe="логотип на обложке" data-logo="обложка">${LOGO}</div>
       <h1 class="h1" style="${at(L, 34)}" data-hz="обложка: заголовок">${T.cover.head.map((s) => `<span>${s}</span>`).join('')}</h1>
       <p class="csub" style="${at(L, 54.4)}">${np(T.cover.sub)}</p>
@@ -188,4 +277,4 @@ function make({ meta, mode }) {
   return { panels };
 }
 
-module.exports = { make, G, VG, TILE };
+module.exports = { make, G, VG, TILE, COVER, WB, SHADE, COVER_DEFAULT, COVER_VARIANTS, logoWave };

@@ -22,6 +22,18 @@ Image.MAX_IMAGE_PIXELS = None
 MAX_SIDE = {'render': 1900, 'photo': 3000}
 
 
+def bottom_profile(a, ink):
+    """нижняя кромка непрозрачного (альфа > 25) в 201 точке по ширине ink: доля высоты файла под нижним краем кромки"""
+    H = a.shape[0]
+    x0, x1 = ink[0], ink[2]
+    out = []
+    for i in range(201):
+        x = int(round(x0 + (x1 - x0) * i / 200))
+        col = np.where(a[:, x] > 25)[0]
+        out.append(round(float(col.max() + 1) / H, 5) if len(col) else None)
+    return out
+
+
 def main():
     icc, root, cache = sys.argv[1:4]
     items = [a.split('=', 1) for a in sys.argv[4:]]
@@ -40,6 +52,8 @@ def main():
         if m and m.get('stamp') == stamp and all(os.path.exists(os.path.join(cache, f'{key}-{c}.png')) for c in 'cmyk'):
             if m.get('alpha') and m.get('edge'):
                 errors.append(f'{key}: альфа касается края файла {rel}')
+            if m.get('alpha') and 'bot' not in m:       # кэш старше профиля кромки: досчитать по альфе, краски не трогать
+                m['bot'] = bottom_profile(np.asarray(Image.open(src).convert('RGBA'))[..., 3], m['ink'])
             continue
         if tr is None:
             tr = ImageCms.buildTransform(srgb, cmyk, 'RGB', 'CMYK', renderingIntent=ImageCms.Intent.PERCEPTUAL)
@@ -55,6 +69,7 @@ def main():
             info['inkf'] = [xs.min() / W, ys.min() / H, (xs.max() + 1) / W, (ys.max() + 1) / H]
             info['edge'] = bool(a[0].max() or a[-1].max() or a[:, 0].max() or a[:, -1].max())
             info['pad'] = [int(xs.min()), int(ys.min()), int(W - 1 - xs.max()), int(H - 1 - ys.max())]
+            info['bot'] = bottom_profile(a, info['ink'])     # нижняя кромка рендера: тень на обложке ложится по ней
             if info['edge']:
                 errors.append(f'{key}: альфа касается края файла {rel}')
         kind = 'render' if has_alpha else 'photo'

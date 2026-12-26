@@ -217,10 +217,16 @@ def main():
     hzo = {(h['name'], h['p'], h['ver']): h for h in Z['outer']['hz']}
     rows = []
     # обложка
-    rows.append(('Обложка, тёмно-синий у верха (слева)', 'outer', 2 + 197 + 4, 2 + 3, 'C100 M90 Y0 K10 (+ блик справа)'))
+    # какая обложка в PDF: COVER из окружения или COVER_DEFAULT из layout.cjs (b2 — свечение и волны логотипа, v41 — блик)
+    import re
+    cover = os.environ.get('COVER') or re.search(r"const COVER_DEFAULT = '(\w+)'", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'layout.cjs'), encoding='utf-8').read()).group(1)
+    lit = ('свечение', 'свечение C80 M45 K6 (≤ 68 %)') if cover == 'b2' else ('блик', 'блик C90 M78 K5 (≤ 55 %)')
+    rows.append(('Обложка, тёмно-синий у верха (слева)', 'outer', 2 + 197 + 4, 2 + 3, f'C100 M90 Y0 K10 (+ {lit[0]} справа)'))
     rows.append(('Обложка, тёмно-синий у низа', 'outer', 2 + 197 + 4, 2 + 207, 'C100 M90 Y0 K40'))
     rows.append(('Синий обложки на полосе 6 (2 мм до сгиба 197)', 'outer', 2 + 196, 2 + 105, 'тот же градиент, C100 M90'))
-    rows.append(('Обложка, блик справа сверху', 'outer', 2 + 293, 2 + 6, 'C100 M90 K10 + блик C90 M78 K5 (≤ 55 %)'))
+    rows.append((f'Обложка, {lit[0]} справа сверху', 'outer', 2 + 293, 2 + 6, f'C100 M90 K10 + {lit[1]}'))
+    if cover == 'b2':
+        rows.append(('Обложка, верхняя волна логотипа под корпусом', 'outer', 2 + 197 + 50, 2 + 191.0, 'C72 M50 Y0 K36 (без прозрачности)'))
     lb = [l for l in Z['outer']['logoBoxes'] if l['name'] == 'задняя'][0]
     # плитки
     for ver, p in (('aquaservice', '3'), ('procl', '4')):

@@ -101,7 +101,12 @@ h1, h2, h3 { text-wrap: balance; }
   background: radial-gradient(110% 70% at 88% 0%, rgb(var(--navyHi) / .55) 0%, rgb(var(--navyHi) / 0) 62%), linear-gradient(180deg, rgb(var(--navyTop)) 0%, rgb(var(--navyBot)) 100%); }
 .cover .navy { background: radial-gradient(120% 55% at 92% 0%, rgb(var(--navyHi) / .55) 0%, rgb(var(--navyHi) / 0) 64%), linear-gradient(180deg, rgb(var(--navyTop)) 0%, rgb(var(--navyBot)) 100%); }
 .cover .spot { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--navyHi) / .30), rgb(var(--navyHi) / .10) 55%, rgb(var(--navyHi) / 0)); }
+.cover .cwave { position: absolute; display: block; overflow: hidden; }   /* волны логотипа на обложке Б2 */
+.cover .cshade { position: absolute; display: block; overflow: hidden; }  /* контактная тень корпуса на Б2 */
 .cover .floor { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--navyDeep) / .7), rgb(var(--navyDeep) / .3) 50%, rgb(var(--navyDeep) / 0)); }
+/* Б2: одно лазурное свечение из правого верхнего угла, как у тёмной панели сайта (--navy: radial-gradient at 88% 0%);
+   цвет C80 M45 K6, в углу 68 % (не светлое пятно), край мягкий (сглаженная ступень, 11 точек) к синему градиенту C100 M90 K10…40 */
+.cover.glow .navy { background: radial-gradient(71mm 106mm at 88% 0%, rgb(var(--glow) / 0.680) 0%, rgb(var(--glow) / 0.661) 10%, rgb(var(--glow) / 0.609) 20%, rgb(var(--glow) / 0.533) 30%, rgb(var(--glow) / 0.441) 40%, rgb(var(--glow) / 0.340) 50%, rgb(var(--glow) / 0.239) 60%, rgb(var(--glow) / 0.147) 70%, rgb(var(--glow) / 0.071) 80%, rgb(var(--glow) / 0.019) 90%, rgb(var(--glow) / 0.000) 100%), linear-gradient(180deg, rgb(var(--navyTop)) 0%, rgb(var(--navyBot)) 100%); }
 .cover .h1 { position: absolute; font-size: 24pt; line-height: 1.04; font-weight: 600; letter-spacing: -.04em; color: rgb(var(--paper)); }
 .cover .h1 span { display: block; white-space: nowrap; }
 .cover .csub { position: absolute; font-size: 11.5pt; line-height: 1.15; font-weight: 560; letter-spacing: -.012em; color: rgb(var(--onDeep)); white-space: nowrap; }

@@ -1,6 +1,8 @@
 // Евробуклет Аквасервиса v4.1: сборка макетов, мокапов, печатных файлов и самопроверки (Chromium через Playwright).
 //
 //   node build.cjs          → макеты с разметкой, чистые стороны, мокапы, общий лист, замеры в консоль и proverka/zamery.json
+//   node build.cjs cover    → обложка Б2 отдельно: a-krupno/oblozhka-volna-b2.png, мокап закрытого буклета, краски 350 dpi,
+//                             proverka/oblozhka-volna.md, кропы 100 %, лист сравнения v4.1 и Б2
 //   node build.cjs print    → печать: RGB 350 dpi и пять проходов на сторону (C, M, Y, K, маска фото);
 //                             с ICC=/путь/ISOcoated_v2_300_eci.icc ещё print/buklet.pdf в CMYK, линии сгиба PDF и цветопроба
 //
@@ -19,7 +21,9 @@ const SRC = __dirname, OUT = path.resolve(__dirname, '..');
 const HTML = path.join(SRC, 'html'), CACHE = path.join(HTML, 'cache'); // кэш красок в html/: в git не идёт
 const MM = 96 / 25.4;
 const MIN_PT = 8;
-const ICC = process.env.ICC || '/tmp/claude-0/s/979590799962/scratchpad/icc/ISOcoated_v2_300_eci.icc';
+let COVER_V = process.env.COVER || L.COVER_DEFAULT;   // обложка: b2 (в PDF) | v41 (прежняя); режим cover — замеры и мокап Б2
+// профиль ISO Coated v2 300 % (ECI): по умолчанию копия в репозитории у календаря
+const ICC = process.env.ICC || path.join(__dirname, '../../kalendar-2027/otec/src/tools/ISOcoated_v2_300_eci.icc');
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
 const srv = http.createServer((q, r) => {
@@ -40,7 +44,7 @@ let META;
 
 // ---------- лист ----------
 function sheet(side, guides, mode = 'rgb') {
-  const K = L.make({ meta: META, mode });
+  const K = L.make({ meta: META, mode, cover: COVER_V });
   const S = SIDES[side], last = S.panels.length - 1;
   const panels = S.panels.map((p, i) => {
     const ctx = { n: p.n, w: p.w, side };
@@ -251,6 +255,62 @@ function check({ minPt, margin }) {
       for (let n; (n = tw.nextNode());) { if (!n.textContent.trim() || n.parentElement.closest('svg')) continue;
         const rg = document.createRange(); rg.selectNodeContents(n); [...rg.getClientRects()].forEach((q) => { if (q.width > 0) low = Math.max(low, (q.bottom - r0.top) / mm); }); } }
     R.lows = R.lows || []; R.lows.push({ p: P, low: r2(low) });
+    // обложка: волна — до текста, до сгиба; тень щита — до нижнего реза
+    const waves = [...pn.querySelectorAll('[data-wave]')];
+    if (waves.length) {
+      let tb = 0; const tw2 = document.createTreeWalker(pn, NodeFilter.SHOW_TEXT);
+      for (let n; (n = tw2.nextNode());) { if (!n.textContent.trim() || n.parentElement.closest('svg')) continue;
+        const rg = document.createRange(); rg.selectNodeContents(n); [...rg.getClientRects()].forEach((q) => { if (q.width > 0) tb = Math.max(tb, (q.bottom - r0.top) / mm); }); }
+      const lg = pn.querySelector('[data-logo]'); if (lg) tb = Math.max(tb, (lg.getBoundingClientRect().bottom - r0.top) / mm);
+      R.wave = { textBottom: r2(tb), items: waves.map((w) => { const q = w.getBoundingClientRect(), sw = parseFloat(w.dataset.sw || 0);
+        return { name: w.dataset.wave, top: r2((q.top - r0.top) / mm - sw / 2), left: r2((q.left - r0.left) / mm) }; }) };
+      R.wave.gap = r2(Math.min(...R.wave.items.map((i) => i.top)) - tb);
+      if (R.wave.gap < 6) R.bad.push(`полоса ${P}: волна в ${R.wave.gap} мм от текста (нужно ≥ 6)`);
+      // волна, как и синий фон, заходит за сгиб на полосу 6 ровно на 2 мм (запас на неточный сгиб), не дальше
+      const svg = pn.querySelector('svg.cwave'); if (svg && svg.getBoundingClientRect().left < r0.left - 2 * mm - 0.5) R.bad.push(`полоса ${P}: волна заходит на полосу 6 дальше синего (2 мм)`);
+    }
+    // обложка Б2: антенна — до текста ≥ 7; тень (эллипс целиком, с наклоном) — до верхней волны ≥ 7 и до реза ≥ 8; низ нижней волны — до реза ≥ 9,5;
+    // ось тени — под нижней кромкой корпуса (кромка по альфе рендера, столбцы через 0,25 мм)
+    const flr = pn.querySelector('[data-floor]'), cimg = pn.querySelector('img.cover-blok');
+    if (flr) {
+      let bottom = (flr.getBoundingClientRect().bottom - r0.top) / mm;
+      const ell = flr.dataset.ell ? flr.dataset.ell.split(',').map(Number) : null;
+      if (ell) { const [cx, cy, w, h, deg] = ell, t = deg * Math.PI / 180;
+        bottom = cy + Math.hypot(w / 2 * Math.sin(t), h / 2 * Math.cos(t)); }
+      // контактная тень по кромке: низ линии + полтолщины + 3 сигмы размытия
+      const shSvg = pn.querySelector('svg.cshade'), blur = shSvg ? parseFloat(shSvg.dataset.blur) : 0;
+      const shade = shSvg ? [...shSvg.querySelectorAll('[data-shade]')].map((e) => ({ name: e.dataset.shade, bottom: (e.getBoundingClientRect().bottom - r0.top) / mm + parseFloat(e.dataset.sw) / 2 + 3 * blur })) : [];
+      const ellBottom = bottom; shade.forEach((x) => { bottom = Math.max(bottom, x.bottom); });
+      R.floor = { bottom: r2(bottom), toCut: r2(210 - bottom), ellBottom: r2(ellBottom), shade: shade.map((x) => ({ name: x.name, bottom: r2(x.bottom) })),
+        fit: flr.dataset.fit ? flr.dataset.fit.split(',').map(Number) : null };
+      if (R.floor.toCut < 8) R.bad.push(`полоса ${P}: тень щита в ${R.floor.toCut} мм от нижнего реза`);
+      if (ell && cimg && cimg.naturalWidth) {
+        const [cx, cy, w, h, deg] = ell, tg = Math.tan(deg * Math.PI / 180), [fx0, , fx1] = cimg.dataset.inkf.split(',').map(Number);
+        const cv = document.createElement('canvas'); cv.width = cimg.naturalWidth; cv.height = cimg.naturalHeight;
+        const g2 = cv.getContext('2d'); g2.drawImage(cimg, 0, 0); const A = g2.getImageData(0, 0, cv.width, cv.height).data;
+        const q = cimg.getBoundingClientRect(), L0 = (q.left - r0.left) / mm, T0 = (q.top - r0.top) / mm, Wm = q.width / mm, Hm = q.height / mm;
+        const bot = (u) => { const X = L0 + (fx0 + u * (fx1 - fx0)) * Wm, px = Math.min(cv.width - 1, Math.round((X - L0) / Wm * cv.width));
+          for (let y = cv.height - 1; y >= 0; y--) if (A[(y * cv.width + px) * 4 + 3] > 25) return [X, T0 + (y + 1) / cv.height * Hm];
+          return [X, null]; };
+        R.floor.axis = [0.03, 0.1, 0.25, 0.45, 0.65, 0.8, 0.87].map((u) => { const [X, yb] = bot(u), ya = cy + tg * (X - cx);
+          return { u, x: r2(X), edge: r2(yb), axis: r2(ya), d: r2(ya - yb) }; });
+        R.floor.deg = r2(deg); R.floor.w = r2(w); R.floor.h = r2(h);
+        const ds = R.floor.axis.map((a) => a.d), spread = Math.max(...ds) - Math.min(...ds);
+        if (spread > 1.5) R.bad.push(`полоса ${P}: ось тени не по кромке корпуса (разброс ${r2(spread)} мм)`);
+      }
+    }
+    if (waves.length && cimg) {
+      const W1 = R.whole.find((w) => w.name === 'щит на обложке');
+      const strokes = waves.filter((w) => w.dataset.sw), sw = strokes.length ? parseFloat(strokes[0].dataset.sw) : 0;
+      const wTop = Math.min(...strokes.map((w) => (w.getBoundingClientRect().top - r0.top) / mm)) - sw / 2;
+      const wBot = Math.max(...strokes.map((w) => (w.getBoundingClientRect().bottom - r0.top) / mm)) + sw / 2;
+      R.b2 = { antenna: W1 ? r2(W1.panel.t - R.wave.textBottom) : null, waveTop: r2(wTop), waveBottom: r2(wBot), toCut: r2(210 - wBot), sw,
+        shadowToWave: R.floor ? r2(wTop - R.floor.bottom) : null };
+      if (R.b2.antenna != null && R.b2.antenna < 7) R.bad.push(`полоса ${P}: антенна в ${R.b2.antenna} мм от текста (нужно ≥ 7)`);
+      if (R.b2.shadowToWave != null && R.b2.shadowToWave < 7) R.bad.push(`полоса ${P}: тень корпуса в ${R.b2.shadowToWave} мм от верхней волны (нужно ≥ 7)`);
+      if (R.b2.toCut < 9.5) R.bad.push(`полоса ${P}: низ нижней волны в ${R.b2.toCut} мм от нижнего реза (нужно ≥ 9,5)`);
+      if (sw && sw < 1.9) R.bad.push(`полоса ${P}: линия волны ${sw} мм (нужно ≥ 1,9)`);
+    }
     // логотип: поля сверху и сбоку
     pn.querySelectorAll('[data-logo]').forEach((e) => {
       const d = rel(e.getBoundingClientRect());
@@ -325,7 +385,7 @@ function check({ minPt, margin }) {
 
 function report(tag, r, full = true) {
   console.log(`  ${tag}: мин. кегль ${Math.round(r.minPt * 10) / 10} pt («${r.minTxt}»)${r.bad.length ? '' : ', поля 8 мм соблюдены'}${r.fit.length ? '' : ', переполнений нет'}${r.small.length ? '' : `, мельче ${MIN_PT} pt нет`}`);
-  r.bad.forEach((x) => console.log('    ! ближе 8 мм:', x));
+  r.bad.forEach((x) => console.log('    !', x));
   r.small.forEach((x) => console.log('    ! мелко:', x));
   r.fit.forEach((x) => console.log('    ! переполнение:', x));
   r.whole.filter((w) => !w.ok).forEach((w) => console.log(`    ! ${w.name}: ${w.err.join('; ')}`));
@@ -339,6 +399,8 @@ function report(tag, r, full = true) {
   r.items.filter((h) => h.gap < 1.5).forEach((h) => console.log(`    ! пункты: полоса ${h.p} ${h.ver} ${h.list} ${h.gap} мм`));
   if (r.lows) console.log(`    · низ полос: ${r.lows.map((l) => `${l.p}: ${l.low.toFixed(2)}`).join(', ')} мм от верха обреза`);
   r.logos.forEach((l) => console.log(`    · логотип ${l.name}: сверху ${l.top}, сбоку ${l.left} мм, разница ${l.diff} мм${l.diff > 0.3 ? ' !' : ''}`));
+  if (r.b2) console.log(`    · обложка: текст → антенна ${r.b2.antenna} мм, низ тени ${r.floor.bottom} → верх волн ${r.b2.waveTop}: ${r.b2.shadowToWave} мм, низ волн ${r.b2.waveBottom} → рез ${r.b2.toCut} мм, линия ${r.b2.sw} мм`);
+  if (r.floor && r.floor.axis) console.log(`    · тень корпуса: наклон ${r.floor.deg}°, ось ниже кромки корпуса на ${r.floor.axis.map((a) => `${a.d} (доля ${a.u})`).join(', ')} мм`);
   if (full) {
     r.fields.forEach((x) => console.log('    ·', x));
     r.whole.forEach((w) => console.log(`    · ${w.name}: корпус ${w.w}×${w.h} мм, до краёв полосы ${w.panel.l}/${w.panel.r}/${w.panel.t}/${w.panel.b}${w.tile ? `, плитка ${w.tile.w}×${w.tile.h} на ${w.tile.left}/${w.tile.top}, до её краёв ${w.tile.l}/${w.tile.r}/${w.tile.t}/${w.tile.b}, заполнение ${w.fill} %, низ корпуса ${w.floor}` : ''}`));
@@ -348,7 +410,8 @@ function report(tag, r, full = true) {
 
 // ---------- мокапы: три состояния рулонного сложения (из чистых сторон 10 px/мм) ----------
 const dir = '/output/buklet/src/html/';
-const face = (side, x, w) => `<div class="face" style="width:${w}mm;background-image:url(${dir}${side}-clean.png);background-size:${TRIM.w}mm ${TRIM.h}mm;background-position:${-x}mm 0"></div>`;
+let FACE_SFX = '';   // мокап варианта обложки: наружная сторона из outer-clean-b2.png
+const face = (side, x, w) => `<div class="face" style="width:${w}mm;background-image:url(${dir}${side}-clean${side === 'outer' ? FACE_SFX : ''}.png);background-size:${TRIM.w}mm ${TRIM.h}mm;background-position:${-x}mm 0"></div>`;
 const MOCK_CSS = `
   body{background:radial-gradient(120% 100% at 45% 25%, #F6F8FB 0%, #DCE1E9 100%);font-family:'Inter Tight'}
   .face{position:absolute;left:0;top:0;height:${TRIM.h}mm;background-repeat:no-repeat}
@@ -439,12 +502,61 @@ async function printOut(b) {
     '--size', '301x214', '--bleed', String(BLEED), '--folds', folds, '--proof', prdir, ...pages], { stdio: 'inherit' });
 }
 
+// ---------- варианты обложки с волной (node build.cjs cover): крупно, мокап, краски 350 dpi, замеры; печатный PDF не трогаем ----------
+// точки для замера красок: по столбцам x 6 / 13 / 94 мм полосы 1 (мимо корпуса) и x 50 под корпусом — в каком слое волны лежит точка (isPointInFill / isPointInStroke)
+const wavePoints = (p) => p.evaluate(() => {
+  const pn = document.querySelector('[data-p="1"]'), svg = pn.querySelector('svg.cwave'); if (!svg) return [];
+  const paths = [...svg.querySelectorAll('[data-wave]')];
+  const where = (x, y) => { const pt = new DOMPoint(x, y);
+    const hit = paths.filter((e) => (e.style.fill !== 'none' && e.isPointInFill(pt)) || (e.style.stroke && e.isPointInStroke(pt)));
+    // сверху вниз по порядку рисования: последний слой — видимый
+    return hit.length ? hit[hit.length - 1].dataset.wave : 'фон'; };
+  const out = [];
+  // столбцы вне корпуса (слева от него, справа) и под ним по середине полосы
+  for (const [x, yA] of [[6, 90], [13, 90], [94, 90], [50, 178]]) {
+    let cur = null, y0 = yA;
+    for (let y = yA; y <= 208.01; y += 0.05) {
+      const w = where(x, y);
+      if (w !== cur) { if (cur) out.push({ x, y0, y1: y, label: cur }); cur = w; y0 = y; }
+    }
+    out.push({ x, y0, y1: 208, label: cur });
+  }
+  return out.filter((r) => r.y1 - r.y0 >= 0.3).map((r) => ({ ...r, y: (r.y0 + r.y1) / 2 }));
+});
+async function coverVariants(b) {
+  const out = path.join(OUT, 'a-krupno'), prdir = path.join(OUT, 'proverka'), pxmm = 350 / 25.4;
+  const all = {};
+  for (const v of L.COVER_VARIANTS.filter((v) => v !== 'v41')) {
+    COVER_V = v; FACE_SFX = `-${v}`;
+    const dir = path.join(HTML, `cover-${v}`); fs.mkdirSync(dir, { recursive: true });
+    const rep = await shoot(b, path.join(HTML, `outer-clean-${v}.html`), printPage('outer'), 301, 214, 10, path.join(HTML, `outer-clean-${v}.png`), [BLEED, BLEED, TRIM.w, TRIM.h]);
+    report(`обложка ${v}`, rep, false);
+    await shoot(b, path.join(HTML, `oblozhka-${v}.html`), printPage('outer'), 301, 214, 8, path.join(out, `oblozhka-volna-${v}.png`), [BLEED + 197, BLEED, 100, TRIM.h]);   // превью ровно по сгибу и резу
+    await shoot(b, path.join(HTML, `mock-closed-${v}.html`), mockPage('closed'), 360, 262, 7, path.join(out, `mokap-zakryt-volna-${v}.png`));
+    const lay = {};
+    for (const mode of ['rgb', 'c', 'm', 'y', 'k', 'mask']) {
+      lay[mode] = path.join(dir, `outer-${mode}.png`);
+      const r = await shoot(b, path.join(dir, `outer-${mode}.html`), printPage('outer', mode), 301, 214, pxmm, lay[mode], null, mode === 'rgb' ? wavePoints : null);
+      if (mode === 'rgb') all[v] = { wave: r.wave, floor: r.floor, b2: r.b2 || null, img: r.imgs.find((i) => i.key === 'procl'), whole: r.whole.find((w) => w.name === 'щит на обложке'), bad: r.bad, points: r.hook };
+    }
+    cp.execFileSync('python3', [path.join(SRC, 'to_cmyk.py'), ICC, path.join(dir, 'proba-ne-v-pechat.pdf'), '--size', '301x214', '--bleed', String(BLEED),
+      '--folds', `outer=${FOLDS.outer.join(',')}`, '--proof', dir, [lay.c, lay.m, lay.y, lay.k, lay.mask, lay.rgb].join(':')], { stdio: 'inherit' });
+    ['proba-ne-v-pechat.pdf', 'buklet-linii-sgiba.pdf'].forEach((f) => fs.rmSync(path.join(dir, f), { force: true }));   // PDF только для проверок
+  }
+  COVER_V = process.env.COVER || L.COVER_DEFAULT; FACE_SFX = '';
+  all.params = { corpus: L.COVER, b2: L.WB, shade: L.SHADE };
+  fs.writeFileSync(path.join(HTML, 'cover-zamery.json'), JSON.stringify(all, null, 1));
+  // COVER_BEFORE=папка со снимками прошлой сборки (outer-k, outer-mask, outer-rgb, proba-outer-polnyj) — в замерах и кропах появится «до»
+  cp.execFileSync('python3', [path.join(SRC, 'oblozhka_zamery.py'), path.join(HTML, 'cover-zamery.json'), HTML, prdir, ...(process.env.COVER_BEFORE ? [process.env.COVER_BEFORE] : [])], { stdio: 'inherit' });
+}
+
 srv.listen(0, async () => {
   META = prepImages();
   const b = await chromium.launch({ args: ['--force-color-profile=srgb', '--disable-lcd-text'] });
   fs.mkdirSync(HTML, { recursive: true });
   try {
     if (process.argv[2] === 'print') { await printOut(b); return; }
+    if (process.argv[2] === 'cover') { await coverVariants(b); return; }
     const out = path.join(OUT, 'a-krupno');
     fs.mkdirSync(out, { recursive: true });
     const reps = {};
