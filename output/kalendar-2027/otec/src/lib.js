@@ -77,15 +77,22 @@ const VARIANTS = {
     grid: 'sinyaya', theme: 'deep',
   },
   2: {
-    key: 'smeh', title: 'Смех', note: 'кадр 04, стопка как у «Прыжка»',
+    key: 'smeh', title: 'Смех', note: 'логотип сверху, заголовок и подзаголовок снизу',
     kind: 'photo', photo: 'smeh-04-voda.jpg', x: 50, y: 0, z: 1,
     tone: [
       'linear-gradient(90deg, rgba(6,40,60,.55) 0%, rgba(6,40,60,.4) 30%, rgba(6,40,60,0) 52%)',
-      NAVY_TONE(110, 50, 60, 76, 0.3),
       NAVY_TONE(42, 22, 272, 19, 0.55),    // под «2027»: прядь волос за цифрами (критик 25.12: было 0,4, под «2» 2,3:1)
+      // 26.12, ночь: текст внизу слева. Без этой тонировки худшая точка 2,34:1 (боке справа у «Наслаждайтесь…», 92 мм).
+      // Мягкая угловая глубина воды от низа (центр 60 мм), маска гасит её к 136 мм: плечо девочки (с 139 мм) не темнеет
+      { bg: NAVY_TONE(150, 95, 60, 208.8, 0.45), mask: 'linear-gradient(90deg, #000 0mm, #000 114mm, transparent 136mm)' },
     ],
     year: { x: 287, y: 14, size: 12.5, color: '#fff', align: 'right' },
-    stack: { x: 14, y: 11.88, size: 11.5, logoH: 30, gap: 7.5, dLogo: -0.39, tagSize: 3.3, color: '#fff' },
+    // 26.12, ночь, Миша: «Лого сверху пусть будет. А заголовок и подзаголовок снизу» (buildSplit). Верх краски логотипа —
+    // верх прописных «2027» (13,88 мм файла, 11,88 от реза). Нижнее поле меряем на повешенном календаре: от базовой
+    // подзаголовка до верха проволоки пружины (spring(): 210 − 8 + 3,2 − 0,475 = 204,725 мм от реза, 206,725 файла) —
+    // оно равно верхнему: базовая 206,725 − 11,885 = 194,84 файла (+0,05 — поправка снимка по замеру краски).
+    // Просвет «заголовок → подзаголовок» 7,5 мм от базовой до верха прописных
+    stack: { x: 14, logoTop: 13.88, base: 194.89, size: 11.5, logoH: 30, tagGap: 7.5, tagSize: 3.3, color: '#fff', dBase: 0.105, dTag: 0.12 },
     grid: 'sinyaya', theme: 'deep',
   },
   3: {
@@ -166,6 +173,8 @@ const PENDING = [];                               // отрисовки, кот�
 function buildHead(v) {
   const V0 = VARIANTS[v] || PROBY[v], V = Object.assign({}, V0);
   if (Q.get('tone') === 'off') V.tone = [];
+  // ?toneskip=2 (или 0,2) — без тонировок с этими номерами в V.tone: для кропов «до / после» одной тонировки
+  if (Q.get('toneskip')) { const sk = Q.get('toneskip').split(','); V.tone = (V.tone || []).filter((_, i) => !sk.includes(String(i))); }
   if (Q.get('colat')) {
     const [a, b] = Q.get('colat').split(','), c = Object.assign({}, V0.col, { y: +b });
     if (a[0] === 'r') { c.right = +a.slice(1); delete c.x; } else { c.x = +a; delete c.right; }
@@ -240,12 +249,15 @@ function buildHead(v) {
 // (line-height 1) верх прописных на 0,137 em от верха строки, базовая на 0,864 em. Замер по краске — tools/stopka.py.
 // S.x / S.y — левый край и верх первой строки; S.right / S.base — правый край и базовая линия подзаголовка (блок снизу справа).
 const STACK_M = { colBaseBelow: 0.186, tagCapTop: 0.137, tagBase: 0.864 };
+// Краска знака выходит за рамку img (замер при h 30, README «Раскладка v3»): верх −0,00097·h, лево −0,001·h
+const LOGO_PAINT = { top: 0.00097, left: 0.001 };
 function buildStack(head, V) {
   const S = V.stack, toRight = S.align === 'right';
   const Y = V.year;
   const yc = { top: mm(Y.y), fontSize: mm(Y.size), color: Y.color };
   if (Y.align === 'right') yc.right = mm(HEAD.W - Y.x); else yc.left = mm(Y.x);
   head.append(el('p', 'year', yc, T.year));
+  if (S.logoTop != null) { buildSplit(head, V); return; }
   const pos = toRight ? { right: mm(HEAD.W - S.right) } : { left: mm(S.x) };
   if (S.base != null) pos.bottom = mm(HEAD.H - S.base - (1 - STACK_M.tagBase) * S.tagSize); else pos.top = mm(S.y - (S.capTop || 0));
   const b = el('div', 'colblock', pos);
@@ -267,6 +279,24 @@ function buildStack(head, V) {
   const ts = { marginTop: mm(S.gap - STACK_M.tagCapTop * S.tagSize + (S.dTag || 0)), fontSize: mm(S.tagSize), color: S.color };
   if (toRight && RO.tag) ts.marginRight = -RO.tag + 'em';
   b.append(el('p', 'tag', ts, T.tag));
+  head.append(b);
+}
+// Раскладка «логотип сверху, текст снизу» (Миша, 26.12, ночь, шапка 2 «Смех»): включается полем stack.logoTop.
+// Логотип слева вверху: левый край краски S.x, верх краски S.logoTop (на линии верха прописных «2027»).
+// Заголовок и подзаголовок слева внизу тем же левым краем S.x: базовая линия подзаголовка S.base, от базовой последней
+// строки заголовка до верха прописных подзаголовка S.tagGap мм. Остальные варианты эту ветку не задевают.
+function buildSplit(head, V) {
+  const S = V.stack, lw = S.logoH * CFG.logoAspect;
+  head.append(img(CFG.logo, 'logo white', { left: mm(S.x + LOGO_PAINT.left * S.logoH), top: mm(S.logoTop + LOGO_PAINT.top * S.logoH),
+    height: mm(S.logoH), width: mm(lw) }));
+  // S.dBase, S.dTag — поправки метрик шрифта по замеру краски (мм): базовая подзаголовка и просвет до него
+  const b = el('div', 'colblock', { left: mm(S.x), bottom: mm(HEAD.H - S.base - (1 - STACK_M.tagBase) * S.tagSize - (S.dBase || 0)) });
+  const col = el('div', 'col', { fontSize: mm(S.size), color: S.color });
+  const OPT = { 'Н': -0.044 };
+  T.col.forEach((line) => col.append(el('p', '', OPT[line[0]] ? { marginLeft: OPT[line[0]] + 'em' } : null, line)));
+  b.append(col);
+  b.append(el('p', 'tag', { marginTop: mm(S.tagGap - STACK_M.colBaseBelow * S.size - STACK_M.tagCapTop * S.tagSize + (S.dTag || 0)),
+    fontSize: mm(S.tagSize), color: S.color }, T.tag));
   head.append(b);
 }
 function headGuides(h) {
