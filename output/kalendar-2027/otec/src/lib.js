@@ -68,7 +68,7 @@ const DEEP_TONE = (w, h, x, y, a) =>
 const VARIANTS = {
   1: {
     key: 'pryzhok-a', title: 'Прыжок', note: 'после ручной ретуши, строка на линии воды',
-    kind: 'photo', photo: 'pryzhok-a-retush.jpg', x: 30, y: 0, z: 1,
+    kind: 'photo', photo: 'pryzhok-a-voda.jpg', x: 30, y: 0, z: 1,
     tone: [NAVY_TONE(150, 125, 0, 20, 0.5), SKY(0.54, 150, 112, 138), NAVY_TONE(95, 42, 62, 80, 0.32), WATER(166, 153, 0.34)],
     logo: { x: 14, y: 14, h: 30, color: 'white' },
     year: { x: 287, y: 14, size: 12.5, color: C.year, align: 'right' },
@@ -81,7 +81,7 @@ const VARIANTS = {
   },
   2: {
     key: 'smeh', title: 'Смех', note: 'кадр 04, текст как у «Прыжка»',
-    kind: 'photo', photo: 'smeh-04-retush.jpg', x: 50, y: 0, z: 1,
+    kind: 'photo', photo: 'smeh-04-voda.jpg', x: 50, y: 0, z: 1,
     tone: [
       'linear-gradient(90deg, rgba(6,40,60,.55) 0%, rgba(6,40,60,.4) 30%, rgba(6,40,60,0) 52%)',
       NAVY_TONE(110, 50, 60, 76, 0.3),
