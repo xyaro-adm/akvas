@@ -1,4 +1,4 @@
-# Лист замеров v4.2: поля, логотип и все интервалы между блоками в мм, поверх полотен.
+# Лист замеров v4.4: поля, логотип и все интервалы между блоками в мм, поверх полотен.
 #   python3 zamery.py   (после node build.cjs) → ../zamery/<тема>-<ролл-ап>.png, ../zamery/zamery.json и таблица в stdout
 # Интервалы считаются по пикселям PNG (3 px/мм), по видимым краям («чернилам»), а не по рамкам строк:
 # так меряет человек линейкой на распечатке. Рамки элементов берутся из zamery.json (build.cjs); для поиска чернил рамка
@@ -21,9 +21,14 @@ OLD_LOGO = {'d2': (119.0, 112.0), 'k2': (84.3, 80.0)}
 V4_LOGO = {'kontroller': (376.0, 354.0), 'stroitelstvo': (148.7, 140.0)}
 # нормы координатора 25.12: между блоками ≥ 80, заголовок → подстрока 15–20, между пунктами ≥ 40, текст → QR ≥ 30,
 # «в деле» → «Монтируем…» 60, плашки → строка про опции 15, интервалы фото 12
+# v4.4 (правки заказчика к D2, письмо координатора): «Контроллер» — заголовок → подстрока 28–30, подпись → плашки 16,
+# плашки → опции 24, пункты → гребень волны ≥ 45, впадина над блоком → антенна ≥ 40, интервалы 80 можно сжать до 60,
+# низ контактов → 1950 ≥ 8, верх QR = верх прописных призыва ±0,3
 NORM = {'blok': (80, None), 'pod': (15, 20), 'punkt': (40, None), 'qr': (30, None), 'what': (60, None), 'kitF': (15, None),
-        'foto': (12, 12), 'free': (None, None), 'lab': (20, None), 'blokH': (420, None), 'safe': (0, None)}
-SEQ = {'kontroller': ['logo', 'h1', 'sub', 'feat', 'hero', 'kit-h', 'kit', 'kit-f', 'ctarow'],
+        'foto': (12, 12), 'free': (None, None), 'lab': (20, None), 'blokH': (420, None), 'safe': (0, None),
+        'pod44': (28, 30), 'kitH44': (16, 16.5), 'kitF44': (24, 24.5), 'blok60': (60, None), 'greben': (45, None), 'vpadina': (40, None),
+        'safe8': (8, None), 'qrcap': (-0.3, 0.3), 'lupa4': (4, None)}
+SEQ = {'kontroller': ['logo', 'h1', 'sub', 'feat', 'hero', 'kit-h', 'kit', 'kit-f', 'ctatext'],
        'stroitelstvo': ['logo', 'y20', 'vdele', 'what', 'sub', 'photos', 'ctarow']}
 
 
@@ -37,7 +42,7 @@ def mask(arr, theme, crest=None, trough=None):
     M = np.abs(reg - 250).sum(axis=2) > 120
     if crest is not None:
         c, tr = int(crest * PX), int(trough * PX)
-        M[c:tr] = False
+        M[c - 3 * PX:tr] = False   # v4.4: и 3 мм над гребнем — линия кромки (2,2 мм) выступает над кривой на 1,1
         M[tr:] = reg[tr:, :, 0] > 150   # в воде D2 (R ≈ 26) — белое и светло-голубое; линия волны (R 131) не в счёт
     return M
 
@@ -56,7 +61,8 @@ def r1(v):
 
 
 report = {}
-for idd in sorted(k for k in Z if not k.startswith('_')):
+THEMES = os.environ.get('THEMES', 'd2').split(',')   # v4.4: заказчик выбрал D2; K2 — THEMES=d2,k2
+for idd in sorted(k for k in Z if not k.startswith('_') and k.split('-')[0] in THEMES):
     th, name = idd.split('-')
     z = Z[idd]
     im = Image.open(os.path.join(HERE, '..', f'{idd}.png')).convert('RGB')
@@ -106,9 +112,10 @@ for idd in sorted(k for k in Z if not k.startswith('_')):
     if name == 'kontroller':
         f = {i: sub_ink(f'f{i}', 'feat') for i in range(6)}
         fh = {i: sub_ink(f'fh{i}', 'feat', 0) for i in range(6)}
-        vg('логотип → заголовок', I['logo'][3], I['h1'][1], 'blok')
-        vg('заголовок → подстрока', I['h1'][3], I['sub'][1], 'pod')
-        vg('подстрока → пункты', I['sub'][3], I['feat'][1], 'blok')
+        vg('логотип → заголовок', I['logo'][3], I['h1'][1], 'blok60')
+        extra['verh_zagolovka'] = r1(I['h1'][1])
+        vg('заголовок → подстрока', I['h1'][3], I['sub'][1], 'pod44')
+        vg('подстрока → пункты', I['sub'][3], I['feat'][1], 'blok60')
         for a, b, x in ((0, 1, 160), (1, 2, 160), (3, 4, 520), (4, 5, 520)):
             vg(f'пункт {a + 1} → {b + 1}', f[a][3], f[b][1], 'punkt', x)
         for a, b, x in ((0, 3, 0), (1, 4, 0), (2, 5, 0)):
@@ -116,21 +123,49 @@ for idd in sorted(k for k in Z if not k.startswith('_')):
         lc = max(f[i][2] for i in (0, 1, 2)); rc = min(f[i][0] for i in (3, 4, 5))
         hg('колонки пунктов', lc, rc, 'punkt', (f[1][1] + f[1][3]) / 2)
         extra['zagolovki_v_ryadu'] = [r1(fh[b][1] - fh[a][1]) for a, b in ((0, 3), (1, 4), (2, 5))]
-        vg('пункты → блок', I['feat'][3], I['hero'][1], 'blok', 600)
+        # v4.4: волна целиком над блоком — по видимой кромке (линия #83A3EF шириной 2,2 мм поверх кривой):
+        # верх кромки по всей ширине → от низа пунктов; низ кромки над блоком (x блока) → до антенны (верх блока)
+        R_, G_, B_ = [arr[:, :, i].astype(int) for i in range(3)]
+        y0w, y1w = int((cw - 5) * PX), int((tw + 5) * PX)
+        band = (np.abs(arr[y0w:y1w].astype(int) - 250).sum(axis=2) > 60)
+        wtop = (y0w + np.where(band.any(axis=1))[0].min()) / PX
+        hx0, hx1 = int(I['hero'][0] * PX), int(I['hero'][2] * PX)
+        line = (R_[y0w:y1w, hx0:hx1] > 90) & (R_[y0w:y1w, hx0:hx1] < 215) & (B_[y0w:y1w, hx0:hx1] > 200)
+        wbot = (y0w + np.where(line.any(axis=1))[0].max() + 1) / PX
+        vg('пункты → верх волны', I['feat'][3], wtop, 'greben', 560)
+        vg('низ кромки над блоком → антенна', wbot, I['hero'][1], 'vpadina', 640)
+        vg('пункты → блок', I['feat'][3], I['hero'][1], 'free', 720)
         vg('блок: видимая высота', I['hero'][1], I['hero'][3], 'blokH', 40)
-        vg('блок → «Четыре основные…»', I['hero'][3], I['kit-h'][1], 'blok', 230)
-        vg('«Четыре основные…» → плашки', I['kit-h'][3], I['kit'][1], 'free')
-        vg('плашки → строка про опции', I['kit'][3], I['kit-f'][1], 'kitF')
-        vg('опции → призыв и QR', I['kit-f'][3], I['ctarow'][1], 'blok')
-        # QR справа от строки про опции и призыва (v4.2), низ подписи — по низу контактов
+        vg('блок → «Четыре основные…»', I['hero'][3], I['kit-h'][1], 'blok60', 230)
+        vg('«Четыре основные…» → плашки', I['kit-h'][3], I['kit'][1], 'kitH44')
+        vg('плашки → строка про опции', I['kit'][3], I['kit-f'][1], 'kitF44')
+        vg('опции → призыв', I['kit-f'][3], I['ctatext'][1], 'blok60')
+        # QR справа от призыва (v4.4: без подписи), верх QR = верх прописных первой строки призыва
         q = z['qr']; qb = z['qrbox']
         Q = ink(M, [qb[0] - 2, qb[1] - 10, 851, qb[3] + 12], 0)
-        hg('призыв → QR', I['ctarow'][2], q[0], 'qr', (q[1] + q[3]) / 2)
-        hg('строка про опции → QR', I['kit-f'][2], q[0], 'qr', I['kit-f'][1] + 10)
-        vg('плашки → QR', I['kit'][3], Q[1], 'blok', 725)
-        vg('призыв → 1950', I['ctarow'][3], 1950, 'safe', 300)
-        vg('QR и подпись → 1950', Q[3], 1950, 'safe', 760)
-        extra['qr'] = {'x': [r1(Q[0]), r1(Q[2])], 'y': [r1(Q[1]), r1(Q[3])], 'niz_kontaktov': r1(I['ctarow'][3])}
+        hg('призыв → QR', I['ctatext'][2], Q[0], 'qr', (Q[1] + Q[3]) / 2)
+        vg('опции → QR', I['kit-f'][3], Q[1], 'blok60', 725)
+        vg('призыв (контакты) → 1950', I['ctatext'][3], 1950, 'safe8', 300)
+        vg('QR → 1950', Q[3], 1950, 'safe', 760)
+        cap = z.get('_capTop', {}).get('cta1')
+        qbase = z.get('_qrBase', {}).get('cta1', {}).get('base')
+        if cap is not None:
+            gaps.append(('n', 'верх QR − верх прописных призыва', 'qrcap', round(Q[1] - cap, 2), 0, 0, 0))
+        if qbase is not None:   # v4.5: низ плашки QR — по базе строки контактов
+            gaps.append(('n', 'низ QR (плашка) − база контактов', 'qrcap', round(Q[3] - qbase, 2), 0, 0, 0))
+        extra['qr'] = {'x': [r1(Q[0]), r1(Q[2])], 'y': [r1(Q[1]), r1(Q[3])], 'razmer': r1(Q[2] - Q[0]), 'niz_kontaktov': r1(I['ctatext'][3]),
+                       'verh_propisnyh_prizyva': cap, 'baza_kontaktov': qbase}
+        # v4.5: выноски — горизонталь выноски (оранжевые пиксели в 6 мм левее подписи) против середины строчных последней строки (браузер)
+        OR = (arr[:, :, 0].astype(int) > 200) & (arr[:, :, 1].astype(int) > 60) & (arr[:, :, 1].astype(int) < 190) & (arr[:, :, 2].astype(int) < 110)
+        vys = []
+        for i, lb in enumerate(z.get('_labs', [])):
+            xl = int((z[f'lab{i}'][0] - 10) * PX)
+            col_ = np.nonzero(OR[int((lb['lead'] - 8) * PX):int((lb['lead'] + 8) * PX), xl])[0]
+            yline = (int((lb['lead'] - 8) * PX) + (col_.min() + col_.max() + 1) / 2) / PX if len(col_) else None
+            gaps.append(('n', f'выноска {i + 1}: горизонталь − середина строчных посл. строки', 'qrcap', round((yline if yline else lb['lead']) - lb['xmid'], 2), 0, 0, 0))
+            vys.append({'gorizontal_px': None if yline is None else round(yline, 2), 'gorizontal_dom': lb['lead'], 'seredina_strochnyh': lb['xmid']})
+        extra['vynoski'] = vys
+        extra['volna'] = {'srednyaya': z.get('_wave'), 'greben_krivoy': r1(cw), 'vpadina_krivoy': r1(tw), 'verh_kromki': r1(wtop), 'niz_kromki_nad_blokom': r1(wbot)}
         # подписи к блоку: зазоры между ними и правое поле (проба a, D2 — тёмный текст на белом; иначе белый)
         dark = th == 'd2' and z.get('_proba') == 'a'
         WM = (np.abs(arr.astype(int) - 250).sum(axis=2) > 120) if dark else (arr.min(axis=2) > 200)
@@ -142,7 +177,8 @@ for idd in sorted(k for k in Z if not k.startswith('_')):
         extra['proba'] = z.get('_proba')
         extra['plashki_mm'] = r1(z['kit'][3] - z['kit'][1])
     else:
-        vg('логотип → «20 лет»', I['logo'][3], I['y20'][1], 'blok')
+        vg('логотип → «20 лет»', I['logo'][3], I['y20'][1], 'blok60')   # v4.5: как «логотип → заголовок» на «Контроллере», верх заголовков в одну линию
+        extra['verh_zagolovka'] = r1(I['y20'][1])
         vg('«20 лет» → «в деле»', I['y20'][3], I['vdele'][1], 'free')
         vg('«в деле» → «Монтируем…»', I['vdele'][3], I['what'][1], 'what')
         vg('«Монтируем…» → подстрока', I['what'][3], I['sub'][1], 'pod')
@@ -159,9 +195,36 @@ for idd in sorted(k for k in Z if not k.startswith('_')):
                 hg(f'фото: ряд {ri + 1}, зазор {n}', a_[2], b_[0], 'foto', (a_[1] + a_[3]) / 2)
         vg('фото ряд 1 → ряд 2', max(q[3] for q in R[0]), min(q[1] for q in R[1]), 'foto', 300)
         vg('фото → QR и призыв', I['photos'][3], I['ctarow'][1], 'blok')
-        t = sub_ink('ctatext', 'ctarow'); q = z['qr']; c = sub_ink('qr-cap', 'ctarow')
-        hg('QR → текст', q[2], t[0], 'qr', (q[1] + q[3]) / 2)
-        hg('подпись QR → текст', c[2], t[0], 'qr', (c[1] + c[3]) / 2)
+        t = sub_ink('ctatext', 'ctarow'); q = z['qr']
+        Q = sub_ink('qr', 'ctarow', 0)
+        hg('QR → текст', Q[2], t[0], 'qr', (Q[1] + Q[3]) / 2)
+        hg('поле слева → QR', 0, Q[0], 'free', Q[1] + 10)
+        hg('текст → поле справа', t[2], 850, 'free', Q[1] + 10)
+        cap = z.get('_capTop', {}).get('cta2')
+        qb2 = z.get('_qrBase', {}).get('cta2', {})
+        if cap is not None:
+            gaps.append(('n', 'верх QR − верх прописных призыва', 'qrcap', round(Q[1] - cap, 2), 0, 0, 0))
+        if qb2.get('base') is not None:   # v4.5: низ модулей — по базе строки контактов (как на «Контроллере»: от линии до линии)
+            gaps.append(('n', 'низ модулей QR − база контактов', 'qrcap', round(Q[3] - qb2['base'], 2), 0, 0, 0))
+        extra['qr'] = {'x': [r1(Q[0]), r1(Q[2])], 'y': [r1(Q[1]), r1(Q[3])], 'razmer': r1(Q[2] - Q[0]), 'verh_propisnyh_prizyva': cap,
+                       'baza_kontaktov': qb2.get('base'), 'plashka_mm': qb2.get('size'), 'modul_mm': None if not qb2.get('size') else round(qb2['size'] / 37, 3)}
+        if '_lupa' in z and z['_lupa'] and z['_lupa'].get('fit'):
+            # зазор от силуэта блока (альфа рендера > 8) до края серого круга лупы, мм
+            fit = z['_lupa']['fit']; (cx, cy, rr), (bx, by, bw, bh) = fit['krug'], fit['blok']
+            A = np.array(Image.open(os.path.join(HERE, 'assets', 'lupa', 'print', 'pro-cl-sleva.png')))[:, :, 3] > 8
+            ys_, xs_ = np.nonzero(A)
+            k = bw / A.shape[1]
+            dx, dy = bx + (xs_ + 0.5) * k - cx, by + (ys_ + 0.5) * k - cy
+            dist = np.sqrt(dx * dx + dy * dy).max() + 0.5 * k * 1.415
+            gaps.append(('n', 'лупа: силуэт блока → край круга', 'lupa4', round(float(rr - dist), 2), 0, 0, 0))
+            lr_ = z.get('_lupaRing') or {}
+            ring = lr_.get('ring', 0)
+            gaps.append(('n', 'лупа: внешний край ободка − поле 780', 'qrcap', round(float(cx + rr + ring - 780), 2), 0, 0, 0))
+            if lr_.get('path'):
+                ex_, ey_ = [float(v) for v in lr_['path'].split('L')[1].split(',')]
+                gaps.append(('n', 'лупа: конец линии − внешний край ободка', 'qrcap', round(float(np.hypot(ex_ - cx, ey_ - cy) - rr - ring), 2), 0, 0, 0))
+            extra['lupa'] = {'krug_centr': [r1(cx), r1(cy)], 'krug_r': r1(rr), 'obodok': ring, 'blok_v_kruge_mm': [r1(bx + xs_.min() * k), r1(by + ys_.min() * k), r1(bx + (xs_.max() + 1) * k), r1(by + (ys_.max() + 1) * k)],
+                             'blok_vysota': r1((ys_.max() + 1 - ys_.min()) * k), 'zazor_min': round(float(rr - dist), 2)}
         vg('QR и призыв → гребень воды', I['ctarow'][3], cw, 'blok', 300)
         extra['20_let'] = {'kegl': 232, 'shirina': r1(I['y20'][2] - I['y20'][0]), 'vysota_cifr': r1(I['y20'][3] - I['y20'][1]),
                            'dolya_shiriny_polotna_%': r1(100 * (I['y20'][2] - I['y20'][0]) / 850), 'polya': [r1(I['y20'][0]), r1(850 - I['y20'][2])]}
@@ -193,6 +256,8 @@ for idd in sorted(k for k in Z if not k.startswith('_')):
         lo, hi = NORM[norm]
         ok = (lo is None or val >= lo - 0.05) and (hi is None or val <= hi + 0.05)
         c_ = (0, 170, 60, 255) if ok else (230, 0, 0, 255)
+        if kind == 'n':
+            rows.append({'interval': label, 'mm': float(val), 'norma': [lo, hi], 'ok': bool(ok)}); continue
         if kind == 'v':
             x = a * PX
             d.line([(x, b0 * PX), (x, b1 * PX)], fill=c_, width=5)
@@ -203,7 +268,7 @@ for idd in sorted(k for k in Z if not k.startswith('_')):
             y = a * PX
             d.line([(b0 * PX, y), (b1 * PX, y)], fill=c_, width=5)
             d.text(((b0 + b1) / 2 * PX - 30, y + 10), f'{val}', font=F, fill=c_, stroke_width=3, stroke_fill=(255, 255, 255, 255))
-        rows.append({'interval': label, 'mm': val, 'norma': [lo, hi], 'ok': ok})
+        rows.append({'interval': label, 'mm': float(val), 'norma': [lo, hi], 'ok': bool(ok)})
     lg = I['logo']
     logo = {'w': r1(lg[2] - lg[0]), 'h': r1(lg[3] - lg[1]), 'verh': r1(lg[1]), 'pole_l': r1(lg[0]), 'pole_r': r1(850 - lg[2]),
             'bylo_v3': OLD_LOGO[th], 'bylo_v4': V4_LOGO[name]}
@@ -218,6 +283,6 @@ for k, v in report.items():
     for r in v['intervaly']:
         print('   %-34s %6.1f  %s %s' % (r['interval'], r['mm'], r['norma'], '' if r['ok'] else '  <-- НЕ ПРОХОДИТ'))
     print('   поля:', v['polya_l_r'])
-    for x in ('zagolovki_v_ryadu', 'podpisi_pravoe_pole', 'podpisi_niz', 'blok', '20_let', 'v_dele', 'foto_mm', 'shema'):
+    for x in ('zagolovki_v_ryadu', 'podpisi_pravoe_pole', 'podpisi_niz', 'blok', 'volna', 'qr', 'lupa', '20_let', 'v_dele', 'foto_mm', 'shema'):
         if x in v:
             print('  ', x, v[x])

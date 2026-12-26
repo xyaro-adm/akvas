@@ -54,3 +54,10 @@ output/kalendar-2027/otec/proverka-plovec/
 output/kalendar-2027/otec/proverka-voda/
 # промежуточные массивы ретуши «стало» (пересобираются из src)
 output/shchit-stalo/work/
+# промежуточные растры визиток и текстуры мокапа (пересобираются из src)
+output/vizitki/src/gen/
+output/vizitki/mokap/tex/
+# печатные PDF стендов: тяжёлые (до 150 МБ), собираются из src командой build.cjs pdf + cmyk.py
+output/bannery-vystavka/v4/pdf/
+output/bannery-vystavka/v4/pdf-cmyk/
+output/tehshema/_old/

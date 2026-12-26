@@ -1,4 +1,4 @@
-/* Ролл-апы PoolM 2027, v4.2. Общие стили двух тем: d2 (светлая) и k2 (тёмная).
+/* Ролл-апы PoolM 2027, v4.4 (в работе D2; стили K2 оставлены). Общие стили двух тем: d2 (светлая) и k2 (тёмная).
    Холст = печатный файл 850 × 2160 мм. Координаты — мм от верха холста.
    Безопасные зоны (одинаково в build.cjs и README):
      0–2000     видимое поле; верхние 60 мм без текста (планка и её тень);
@@ -82,21 +82,23 @@ p, h1, ul { margin: 0; padding: 0; }
 .kit b { display: block; font-size: 26mm; line-height: 1; font-weight: 770; letter-spacing: -.045em; color: var(--brand); }
 .kit span { display: block; margin-top: 4mm; font-size: 20mm; line-height: 1.05; font-weight: 520; letter-spacing: -.01em; color: var(--ink-600); }
 .kit-f { width: 100%; font-size: 25mm; line-height: 1.12; font-weight: 560; letter-spacing: -.018em; color: #fff; white-space: nowrap; }
-/* низ: слева строка про опции и призыв, справа QR — низ подписи QR по низу строки контактов (QR стоит рядом с призывом) */
-.lower { width: 100%; display: flex; justify-content: space-between; align-items: flex-end; }
-.leftcol { display: flex; flex-direction: column; }
-.inwater .qrbox.r { margin-top: 0; margin-bottom: 5.5mm; }   /* v4.3: QR на месте, подпись на 4,3 мм выше (было 7 + 1,2; сумма та же) */
-.inwater .qr-cap { margin-top: 2.7mm; }
+/* низ (v4.4): призыв и контакты слева, QR справа в той же строке, верх QR = верх прописных первой строки призыва; подписи под QR нет */
 
 /* ---------- призыв, QR, контакты ---------- */
 .ctarow { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; }
-.ctarow.c2 { justify-content: flex-start; gap: 66mm; /* подпись «Наши объекты» (136 мм) шире кода 100 мм: текст начинается через 30 мм после неё */ }
+.ctarow.c2 { justify-content: flex-start; gap: 28mm; /* v4.4: подписи под QR нет; от модулей до текста 28 + поле 10,8 ≈ 40 мм */ }
 .qrbox { flex: none; display: flex; flex-direction: column; }
-.qrbox.r { align-items: flex-end; margin-top: 5.6mm; /* верх QR = верх прописных призыва */ }
-.qrbox.l { align-items: flex-start; margin-top: 4.4mm; }
+/* v4.4: верх QR = верх прописных первой строки призыва, по метрикам Inter Tight: ascent 1984, descent 494, cap 1490 (upm 2048);
+   при line-height 1.06 верх прописных ниже верха строки на (1.06 − 2478/2048)/2 + (1984 − 1490)/2048 = 0.16623 em.
+   Это начальное значение; точный отступ (до 0,4 мм поправки на округление строки в Chromium) ставит скрипт ALIGN в build.cjs */
+.qrbox.r { align-items: flex-end; margin-top: calc(38mm * .16623); /* 6,32 мм: кегль призыва «Контроллера» 38 */ }
+/* «Строительство»: QR на белом фоне, видимый край — модули (поле 4 из 37 модулей белое на белом), их верх = верх прописных:
+   5,49 мм (кегль 33) минус поле 100 · 4/37 = 10,81 мм */
+.qrbox.l { align-items: flex-start; margin-top: calc(33mm * .16623 - 100mm * 4 / 37); }
 .qr { border-radius: 4mm; background: #fff; overflow: hidden; }
 .qr svg { width: 100%; height: 100%; }
-.d2 .qr { box-shadow: 0 0 0 .7mm var(--grout); }
+/* v4.4: на белом фоне «Строительства» рамки у QR нет — видимый край это модули, их верх выровнен по прописным */
+.d2 .qr { box-shadow: none; }
 .inwater .qr { box-shadow: none; }
 .qr-cap { margin-top: 7mm; font-size: 20mm; line-height: 1.1; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
 .d2 .qr-cap { color: var(--ink-600); }
@@ -147,11 +149,11 @@ p, h1, ul { margin: 0; padding: 0; }
 
 /* лупа на щит (появляется, когда есть output/tehshema/shchit-bbox.json) */
 .lupa { border-radius: 50%; overflow: hidden; background-color: #fff; background-repeat: no-repeat; box-shadow: 0 0 0 2.4mm #fff, 0 18mm 26mm -8mm rgba(0,0,0,.5); }
-/* внутри лупы — стена техпомещения, синяя панель и щит, как на схеме (цвета сняты с shema-print.png: стена #DBDCDE, панель #08298F) */
+/* внутри лупы — светло-серый круг (на синей воде читается лучше белого, а белый корпус на нём не теряется) и блок */
 .lupa-in { position: absolute; inset: 0; background: radial-gradient(70% 70% at 45% 40%, #E6E7E9 0%, #D3D5D8 100%); }
-.lupa-panel { position: absolute; left: 50%; top: 51%; width: 116mm; height: 124mm; transform: translate(-50%, -50%); border-radius: 2.5mm; background: #0B2A8F; box-shadow: inset 0 0 0 .8mm rgba(255,255,255,.12); }
-.lupa-box { position: absolute; left: 50%; top: 50%; height: 124mm; transform: translate(-50%, -50%); filter: drop-shadow(0 3mm 4mm rgba(0,0,0,.35)); }
+/* v4.4: синей панели нет; размер и место блока задаёт build.cjs (вписан в круг с зазором LUPA_GAP) */
+.lupa-box { position: absolute; filter: drop-shadow(0 1.5mm 2mm rgba(0,0,0,.28)); }
 .lupa-cap { margin: 0; text-align: right; /* шире круга: правый край по правому краю круга и полю 780 */ font-size: 26mm; line-height: 1.1; font-weight: 640; letter-spacing: -.015em; color: #fff; white-space: nowrap; }
 /* рамка на щите и линия к лупе: 2 мм, сигнальный оранжевый (критик В7) */
-.lupa-l path { stroke: var(--signal); stroke-width: 2; }
+.lupa-l path { stroke: var(--signal); stroke-width: 2; stroke-linecap: butt; /* v4.5: конец ровно на внешнем крае ободка */ }
 .lupa-l rect { fill: none; stroke: var(--signal); stroke-width: 2; }

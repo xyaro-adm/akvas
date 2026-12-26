@@ -966,10 +966,10 @@ export async function buildScene({ korpus = '/output/korpus-3d/src/korpus-ip40.j
   wallBracket(V(xW, -1.1, zW), Y, d25, X, xW - R.x0, eq);
   A('water', V(xW, -0.22, zW)); A('solenoid', sv.term); A('checkTop', V(xW + 0.03, -0.93, zW)); A('topup', V(sk2.topup.x, -0.8, zW));
 
-  // --- щит на задней стене посередине, на панели фирменного синего; кабели входят снизу
+  // --- щит на задней стене посередине, прямо на стене; кабели входят снизу.
+  // 26.12: синяя панель за щитом (navyPanel) убрана — заказчик забраковал приём «блок на синем прямоугольнике» (лупа стенда 2).
+  // Щит выделяет только оранжевая рамка на стенде, на стене он держится на свете и своей тени
   const SH = { x: 2.3, y: -0.42 };
-  { let i = 0; for (const xx of [SH.x - 0.3, SH.x + 0.3]) for (const yy of [SH.y - 0.31, SH.y + 0.33]) A('plC' + i++, V(xx, yy, R.z0 + 0.012)); }
-  bbox(SH.x - 0.3, SH.x + 0.3, SH.y - 0.31, SH.y + 0.33, R.z0, R.z0 + 0.012, mat('navyPanel', () => new THREE.MeshStandardMaterial({ color: COL.navy, roughness: 0.55 })), eq, 0.004);
   let shield = null;
   try {
     const mod = await import(korpus);
@@ -977,7 +977,7 @@ export async function buildScene({ korpus = '/output/korpus-3d/src/korpus-ip40.j
     blk.scale.setScalar(0.01);
     blk.updateMatrixWorld(true);
     const bb = new THREE.Box3().setFromObject(blk);
-    blk.position.set(SH.x - (bb.min.x + bb.max.x) / 2, SH.y - (bb.min.y + bb.max.y) / 2, R.z0 + 0.012 - bb.min.z + 0.001);
+    blk.position.set(SH.x - (bb.min.x + bb.max.x) / 2, SH.y - (bb.min.y + bb.max.y) / 2, R.z0 - bb.min.z + 0.001);   // задняя стенка корпуса на стене
     blk.traverse((m) => {
       if (!m.isMesh) return;
       m.castShadow = !m.userData.noShadow; m.receiveShadow = true;
@@ -989,8 +989,23 @@ export async function buildScene({ korpus = '/output/korpus-3d/src/korpus-ip40.j
     shield = new THREE.Box3().setFromObject(blk);
   } catch (e) {
     console.warn('щит не загрузился, ставлю простой', e);
-    bbox(SH.x - 0.144, SH.x + 0.144, SH.y - 0.18, SH.y + 0.18, R.z0 + 0.012, R.z0 + 0.124, M.white(), eq, 0.01);
-    shield = new THREE.Box3(V(SH.x - 0.144, SH.y - 0.18, R.z0 + 0.012), V(SH.x + 0.144, SH.y + 0.18, R.z0 + 0.124));
+    bbox(SH.x - 0.144, SH.x + 0.144, SH.y - 0.18, SH.y + 0.18, R.z0, R.z0 + 0.112, M.white(), eq, 0.01);
+    shield = new THREE.Box3(V(SH.x - 0.144, SH.y - 0.18, R.z0), V(SH.x + 0.144, SH.y + 0.18, R.z0 + 0.112));
+  }
+  // 26.12: мягкая тень на стене вокруг щита (без панели белый корпус на светлой стене терял верхний и левый край).
+  // Это размытое пятно на стене, не подложка: края нет, плотность к краям уходит в ноль
+  {
+    const mw = 0.07, w = shield.max.x - shield.min.x + 2 * mw, h = shield.max.y - shield.min.y + 2 * mw;
+    const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w);
+    const g = c.getContext('2d'), px = 512 / w;
+    g.filter = `blur(${Math.round(0.022 * px)}px)`;
+    g.fillStyle = 'rgba(20,28,40,0.42)';
+    g.fillRect(mw * px - 0.004 * px, mw * px + 0.006 * px, (w - 2 * mw) * px + 0.008 * px, (h - 2 * mw) * px + 0.006 * px);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }));
+    m.position.set((shield.min.x + shield.max.x) / 2, (shield.min.y + shield.max.y) / 2, R.z0 + 0.0008);
+    m.renderOrder = 1;
+    eq.add(m);
   }
   // мягкий свет на щит, чтобы он читался первым
   {
@@ -1007,7 +1022,7 @@ export async function buildScene({ korpus = '/output/korpus-3d/src/korpus-ip40.j
   const yT0 = -1.39, yT1 = -1.33;
   duct(R.x0, R.x1 - 0.02, yT0, yT1, R.z0, R.z0 + 0.04, eq);
   duct(R.x0, R.x0 + 0.04, yT0, yT1, R.z0, 0.31, eq);
-  duct(SH.x + 0.085, SH.x + 0.135, yT1, shield.min.y + 0.004, R.z0 + 0.012, R.z0 + 0.047, eq);
+  duct(SH.x + 0.085, SH.x + 0.135, yT1, shield.min.y + 0.004, R.z0, R.z0 + 0.035, eq);   // вертикальный короб прямо на стене (панели больше нет)
   duct(3.08, 3.14, R.floor, yT0, R.z0, R.z0 + 0.04, eq);   // за левой канистрой, правее трубок
   rosette(V(3.55, R.floor, R.z0 + 0.04), Y, 0.05, eq, 0xb3b9c0);
   A('trunk', V(R.x0 + 0.04, yT1 + 0.01, -0.25)); A('ductV', V(SH.x + 0.11, -0.95, R.z0 + 0.05));
@@ -1049,7 +1064,7 @@ export async function buildScene({ korpus = '/output/korpus-3d/src/korpus-ip40.j
 
   // узлы для сайта (порядок как в NODES на главной)
   // точка щита на сайте — на белой стене справа от синей панели, чтобы не закрывать сам щит
-  A('n1', V(SH.x + 0.3 + 0.42, SH.y + 0.03, R.z0 + 0.005));    // десктоп: точка 26–34 px не задевает панель от 768 px
+  A('n1', V(SH.x + 0.3 + 0.42, SH.y + 0.03, R.z0 + 0.005));    // десктоп: точка 26–34 px справа от щита на белой стене (место прежнее, со времён синей панели)
   A('n1m', V(SH.x + 0.3 + 0.56, SH.y + 0.03, R.z0 + 0.005));   // мобильный кадр мельче: точка дальше от панели
   A('n2', V(fx - 0.02, R.floor + 0.55, zF + 0.3));
   A('n3', V((hx0 + hx1) / 2, yH, zB + 0.1));

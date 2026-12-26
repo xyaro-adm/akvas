@@ -2,7 +2,8 @@
 <!-- v4: пара ролл-апов 850×2000 на стенде, между ними стойка с живым контроллером в новом щите IP40 (модель сайта block3d.js,
      щит на 24 модуля, глубина 11,2 см, дверца открыта), силуэт человека 175 см для масштаба. Единицы сцены — сантиметры.
      Сделано из koncepcii-2/src/stend.html. Параметры: l, r — PNG ролл-апов целиком (850×2160, видимые 2000 мм вырезаются по UV);
-     o — дверца (0…1); pr — плотность. Снимает stend.cjs. -->
+     o — дверца (0…1); pr — плотность; pc, bc — цвет панели и низа тумбы (hex без #); sdx, sdy, sbl, sop — тень щита на панели.
+     26.12: синие панель, полка и низ тумбы стали нейтральными светло-серыми, щит отделён от панели мягкой тенью. Снимает stend.cjs. -->
 <style>
 @font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-cyrillic-wght-normal.woff2);unicode-range:U+0400-045F}
 @font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-latin-wght-normal.woff2);unicode-range:U+0000-00FF}
@@ -60,19 +61,38 @@ async function rollup(url, x, ry = 0) {
 
 // стойка с живым контроллером
 const counterX = +(q.get('tx') || ((q.get('lay') || 'side') === 'mid' ? 0 : 112));
+// 26.12: синий на стойке убран (синий остаётся только на ролл-апах): панель в тон стойки, низ тумбы и полка — нейтральный светло-серый
+const PANEL_C = '#' + (q.get('pc') || 'c2c4c7'), BASE_C = '#' + (q.get('bc') || 'a4a5a7'); // на снимке ≈ #E6E6E7 и #D9D9DA при стене #F0F0F1
 box(100, 100, 50, std('#ffffff', 0.55), counterX, 50, 5);
 box(100.6, 2.4, 50.6, std('#ffffff', 0.4), counterX, 101.2, 5);
-box(101, 10, 51, std('#102A83', 0.6), counterX, 5, 5);
+box(101, 10, 51, std(BASE_C, 0.6), counterX, 5, 5);
 blob(counterX, 5, 150, 90, 0.9);
 // демо-панель на стойке и бокс на ней
-box(46, 60, 2.5, std('#102A83', 0.55), counterX, 102.4 + 31, -6);
-box(30, 3, 16, std('#0c2069', 0.5), counterX, 104, -3);
+const PW = 46, PH = 60, PY = 102.4 + 31, PZ = -6 + 1.25; // панель: размер, центр по высоте, лицевая плоскость
+box(PW, PH, 2.5, std(PANEL_C, 0.6), counterX, PY, -6);
+box(30, 3, 16, std(BASE_C, 0.5), counterX, 104, -3);
 const block = await buildBlock({ variant: 'pro-cl', font: '"Inter Tight"', logoUrl: '/site/src/assets/img/logo-white.svg' });
 // щит висит на демо-панели: задняя стенка (z = 0 модели) на лицевой плоскости панели (−6 + 2,5 / 2), центр по высоте панели
-block.position.set(counterX, 102.4 + 31, -6 + 1.25);
+block.position.set(counterX, PY, PZ);
 block.rotation.set(0, 0, 0);
 setExplode(block, 0, +(q.get('o') || 1));
 scene.add(block);
+// мягкая тень щита на панели (тени сцены выключены): размытый прямоугольник корпуса, сдвиг вправо-вниз от ключевого света
+// слева-сверху; плоскость ровно по лицу панели, поэтому тень не выходит за её края
+{
+  const { W: BW, H: BH } = block.userData;
+  const S = 24, cw = PW * S, ch = PH * S; // 24 px на см
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d');
+  const dx = +(q.get('sdx') ?? 0.7), dy = +(q.get('sdy') ?? 1.1), bl = +(q.get('sbl') ?? 1.6), op = +(q.get('sop') ?? 0.48);
+  g.filter = `blur(${bl * S}px)`;
+  g.fillStyle = `rgba(30,36,46,${op})`;
+  g.fillRect((PW / 2 - BW / 2 + dx) * S, (PH / 2 - BH / 2 + dy) * S, BW * S, BH * S);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  // на 0,25 см перед панелью и с polygonOffset: при 0,02 см глубины не хватало (камера в 6,5 м), тень шла полосами
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  sh.position.set(counterX, PY, PZ + 0.25); sh.renderOrder = 1; scene.add(sh);
+}
 
 // силуэт человека 175 см для масштаба: контур по пропорциям (голова 1/7,5 роста), сглажен сплайном, руки отделены от корпуса
 function person(x, z, ry = 0) {

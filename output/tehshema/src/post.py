@@ -2,7 +2,7 @@
 #   python3 post.py print <кадр.png> <точки.json> <папка>
 #       обрезка по альфе, холст 4838×3062 как во второй версии, центр щита на прежнем месте (лупа на стенде),
 #       поля не меньше 3 % стороны: shema-print.png (прозрачный фон), shema-web.webp (2000 px на белом),
-#       shchit-bbox.json — где на shema-print.png щит и синяя панель
+#       shchit-bbox.json — где на shema-print.png щит (синей панели за щитом с 26.12 нет)
 #   python3 post.py site <кадр.png> <точки.json> <папка>
 #       кадр 16:9 для главной: фон как у карточки (#F4F6FC), shema-site-2000/1000.webp и uzly.json
 #   python3 post.py mobile <кадр.png> <точки.json> <папка>
@@ -163,14 +163,13 @@ if mode == 'print':
         ys = [(A[f'{prefix}{i}'][1] - y0) * k + oy for i in range(n)]
         bx, by = math.floor(min(xs)), math.floor(min(ys))
         return {'x': bx, 'y': by, 'w': math.ceil(max(xs)) - bx, 'h': math.ceil(max(ys)) - by}
-    sh, pl = box('shC', 8), box('plC', 4)
+    sh = box('shC', 8)
     json.dump({
         'file': 'shema-print.png', 'image': {'w': pr.width, 'h': pr.height},
         'shchit': sh, 'shchit_centr': {'x': sh['x'] + sh['w'] // 2, 'y': sh['y'] + sh['h'] // 2},
-        'panel': pl,
-        'note': 'Пиксели shema-print.png, отсчёт от левого верхнего угла. shchit — корпус щита с дверцей и антенной, panel — синяя панель за щитом. Для shema-web.webp умножить на ' + f'{2000 / pr.width:.5f}',
+        'note': 'Пиксели shema-print.png, отсчёт от левого верхнего угла. shchit — корпус щита с дверцей и антенной (висит прямо на стене, синей панели нет с 26.12). Для shema-web.webp умножить на ' + f'{2000 / pr.width:.5f}',
     }, open(f'{out}/shchit-bbox.json', 'w'), ensure_ascii=False, indent=1)
-    print('печать', pr.size, '· веб', web.size, '· щит', sh, '· панель', pl)
+    print('печать', pr.size, '· веб', web.size, '· щит', sh)
     print('   поля печати:', fmt_fields(fields(pr.size, content_box(pr))))
     print('   поля веба:  ', fmt_fields(fields(web.size, content_box(web, (255, 255, 255)))))
 
