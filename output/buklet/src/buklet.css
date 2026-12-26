@@ -103,6 +103,9 @@ h1, h2, h3 { text-wrap: balance; }
 .cover .spot { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--navyHi) / .30), rgb(var(--navyHi) / .10) 55%, rgb(var(--navyHi) / 0)); }
 .cover .cwave { position: absolute; display: block; overflow: hidden; }   /* волны логотипа на обложке Б2 */
 .cover .cshade { position: absolute; display: block; overflow: hidden; }  /* контактная тень корпуса на Б2 */
+/* крупный план: тень щита и дверцы на стене — краска navyDeep через маску из альфы рендера тени; контейнер режет её по сгибу */
+.cover .cten { position: absolute; overflow: hidden; }
+.cover .cten i { position: absolute; display: block; background: rgb(var(--navyDeep)); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .cover .floor { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--navyDeep) / .7), rgb(var(--navyDeep) / .3) 50%, rgb(var(--navyDeep) / 0)); }
 /* Б2: одно лазурное свечение из правого верхнего угла, как у тёмной панели сайта (--navy: radial-gradient at 88% 0%);
    цвет C80 M45 K6, в углу 68 % (не светлое пятно), край мягкий (сглаженная ступень, 11 точек) к синему градиенту C100 M90 K10…40 */

@@ -47,8 +47,8 @@ const WEXT = (() => {
     const y = u * u * u * a[1] + 3 * u * u * t * b2[1] + 3 * u * t * t * c2[1] + t * t * t * d[1]; lo = Math.min(lo, y); hi = Math.max(hi, y); } });
   return [lo, hi];
 })();
-const COVER_VARIANTS = ['v41', 'b2'];
-const COVER_DEFAULT = 'b2';                   // обложка в макетах и PDF (выбрана после критика 26.12); COVER=v41 — прежняя
+const COVER_VARIANTS = ['v41', 'b2', 'ka', 'kb'];
+const COVER_DEFAULT = 'ka';                   // обложка в макетах и PDF: А, крупный план открытого блока (после критика, второй круг 26.12); COVER=b2 — Б2, COVER=v41 — v4.1
 // ---------- обложка ----------
 // v41 — обложка v4.1 (корпус 80 мм по ширине, светлое пятно за ним).
 // b2 — «волны логотипа под корпусом»: корпус 0,85 от v4.1, одно лазурное свечение из правого верхнего угла (приём тёмной панели сайта),
@@ -58,7 +58,27 @@ const COVER_DEFAULT = 'b2';                   // обложка в макета�
 const COVER = {
   v41: { k: 1, inkB: 198.5, dx: 0, fh: 7, floorK: 0.95 },
   b2: { k: 0.85, inkT: 72, dx: 0, fh: 8, fdy: 0, glow: true, tilt: true },    // антенна в 7,1 мм под текстом (текст кончается на 64,9)
+  // крупный план открытого PRO Cl (правка заказчика 26.12: «блок открытым, как на левом стенде… не полностью попадал, крупного плана»).
+  // Рендер в кадре целиком, срез делает только рез обложки: справа по боковине щита, снизу в вылет. Волн нет. Свечение как у Б2.
+  // top — верх антенны (мм от реза, текст кончается на 64,9), left — левый край дверцы от сгиба;
+  // масштаб: fit 'badge' — правый край плашки PRO Cl (он же почти край передней грани) на x мм; fit 'row' — рез проходит
+  // через нижний ряд модулей на доле k его высоты (ниже ручек). ten — сила тени на стене (C100 M90 K70 поверх синего)
+  // А, второй круг (после критика): fit 'door' — верхний угол свободной кромки дверцы на линии логотипа и текста (x door мм),
+  // верх антенны на top, масштаб pxmm (px кадра на мм): 19,316 = 18,35 / 0,95 — блок ×0,95 от первого круга (фокусное и расстояние
+  // камеры прежние). fade — тень на стене сходит в 0 на последних fade мм до сгиба (не обрезана по нему)
+  ka: { krupno: 'ka', glow: true, top: 72.5, door: 8.0, fit: 'door', pxmm: 19.316, ten: 0.5, fade: 3 },   // тень 0,5: при 0,7 слева от дверцы на 112–180 мм тени всё равно нет (проба 26.12)
+  // Б снят 26.12: дверца стоит ребром к камере и читается как пластиковая рейка. Оставлен для истории (рендер первого круга)
+  kb: { krupno: 'kb', glow: true, top: 72.5, left: 5, fit: 'row', k: 0.82, ten: 0.5 },   // ручки нижнего ряда кончаются на 0,71 его высоты
 };
+// раскладка крупного плана: масштаб (мм на px кадра) и угол кадра на полосе; общая для вёрстки и замеров
+function krupnoPlace(V, m, J) {
+  const [ix0, iy0] = m.ink;
+  let s;
+  if (V.fit === 'door') { s = 1 / V.pxmm; return { s, x: V.door - s * J.ink.doorTop[0], y: V.top - s * iy0, w: s * m.w, h: s * m.h }; }
+  if (V.fit === 'badge') s = (V.x - V.left) / (J.badge[2] - ix0);
+  else { const [, p0, , p1] = J.mods.ph4; s = (210 - V.top) / (p0 + V.k * (p1 - p0) - iy0); }
+  return { s, x: V.left - s * ix0, y: V.top - s * iy0, w: s * m.w, h: s * m.h };
+}
 // тень корпуса на Б2: нижняя кромка — по альфе рендера (prep_images.py пишет её в meta: bot, 201 точка по ширине корпуса).
 // 1) мягкое пятно: эллипс C100 M90 K70 (70 % → 0), наклонён по прямой через кромку передней грани, центр на кромке;
 // 2) контактная тень: та же краска, линия прямо по кромке передней грани от левого угла до правого и дальше по кромке боковой грани
@@ -157,10 +177,38 @@ function make({ meta, mode, cover: coverV = process.env.COVER || COVER_DEFAULT }
       </g>
     </svg>`;
   }
+  // крупный план: тень на стене (маска из альфы тени, краска navyDeep — в проходах красок та же маска, краска своя)
+  // и сам блок. Контейнер тени начинается на сгибе: на полосу 6 тень не заходит; с fade — сходит в 0 на последних fade мм
+  // до сгиба (градиентная маска контейнера), без него — обрезана по сгибу; справа и снизу — вылет.
+  // data-guard — экран, логотип и плашка (по краске, если рендер её дал); data-details — мелкие детали у краёв: винты, ручка,
+  // угол и низ дверцы (у реза и сгиба каждая целиком в кадре и ≥ 5 мм от края либо целиком за резом)
+  function krupno(c, V) {
+    const m = meta[V.krupno], R = P.krupno[V.krupno];
+    const J = JSON.parse(fs.readFileSync(path.join(ROOT, R.json), 'utf8'));
+    const q = krupnoPlace(V, m, J);
+    const g = (r) => [r[0] / m.w, r[1] / m.h, r[2] / m.w, r[3] / m.h].map((v) => v.toFixed(5)).join(',');
+    const I = J.ink || {};
+    const guard = `экран:${g(J.lcd)};логотип на крышке:${g(I.logoInk || J.logo)};PRO Cl:${g(I.badgeInk || J.badge)}`;
+    const det = I.doorTop ? [...I.screws.map((r, i) => [`винт ${i + 1}`, r]), ['ручка дверцы', I.latch], ['угол дверцы', [I.doorTop[0], I.doorTop[1], I.doorTop[0], I.doorTop[1]]],
+      ['низ дверцы', [I.doorBottom[0], I.doorBottom[1], I.doorBottom[2], I.doorBottom[1]]]].map(([n, r]) => `${n}:${g(r)}`).join(';') : '';
+    const fade = V.fade ? `;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 ${V.fade}mm);mask-image:linear-gradient(90deg,transparent 0,#000 ${V.fade}mm)` : '';
+    return `<div class="cten" style="${at(0, -2, c.w + 2, 214)}${fade}" data-ten="${V.ten}">
+        <i style="${at(q.x, q.y + 2, q.w, q.h)};opacity:${V.ten};-webkit-mask-image:url(${R.ten});mask-image:url(${R.ten})"></i></div>
+      <img class="cover-blok" src="${src(V.krupno, R.img)}" style="${at(q.x, q.y, q.w, q.h)}" data-krupno="${V.krupno}" data-place="${[q.x, q.y, q.s].map((v) => v.toFixed(5)).join(',')}"
+        data-inkf="${m.inkf.join(',')}" data-guard="${guard}" data-details="${det}" data-dpi="щит на обложке" data-key="${V.krupno}" alt="">`;
+  }
   function cover(c) {
     const L = M;                                // поля логотипа: 8 мм от сгиба и от реза сверху
     const LH = 15, LW = LH * LOGO_AR;
     const V = COVER[coverV];
+    if (V.krupno) return `<div class="cover glow" style="position:absolute;inset:0;clip-path:inset(-3mm -3mm -3mm -2mm)">
+      <div class="navy" style="${at(-2, -2, c.w + 4, 214)}"></div>
+      ${krupno(c, V)}
+      <div class="logo tw" style="${at(L, L, LW, LH)}" data-safe="логотип на обложке" data-logo="обложка">${LOGO}</div>
+      <h1 class="h1" style="${at(L, 34)}" data-hz="обложка: заголовок">${T.cover.head.map((s) => `<span>${s}</span>`).join('')}</h1>
+      <p class="csub" style="${at(L, 54.4)}">${np(T.cover.sub)}</p>
+      <p class="cproof" style="${at(L, 61.2)}">${np(T.cover.proof)}</p>
+    </div>`;
     const m = meta.procl, [fx0, fy0, fx1, fy1] = m.inkf;
     const inkW = 80 * V.k, imgW = inkW / (fx1 - fx0), imgH = imgW * m.h / m.w, inkH = imgH * (fy1 - fy0);
     const inkB = V.inkT != null ? V.inkT + inkH : V.inkB, inkL = (c.w - inkW) / 2 + V.dx;
@@ -277,4 +325,4 @@ function make({ meta, mode, cover: coverV = process.env.COVER || COVER_DEFAULT }
   return { panels };
 }
 
-module.exports = { make, G, VG, TILE, COVER, WB, SHADE, COVER_DEFAULT, COVER_VARIANTS, logoWave };
+module.exports = { make, G, VG, TILE, COVER, WB, SHADE, COVER_DEFAULT, COVER_VARIANTS, logoWave, krupnoPlace };

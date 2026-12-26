@@ -20,6 +20,7 @@ from PIL import Image, ImageCms
 
 Image.MAX_IMAGE_PIXELS = None
 MAX_SIDE = {'render': 1900, 'photo': 3000}
+FULL = ('ka', 'kb')     # крупный план на обложке (рендер под обложку, ~18 px/мм на полосе): краски без уменьшения
 
 
 def bottom_profile(a, ink):
@@ -73,7 +74,7 @@ def main():
             if info['edge']:
                 errors.append(f'{key}: альфа касается края файла {rel}')
         kind = 'render' if has_alpha else 'photo'
-        k = min(1.0, MAX_SIDE[kind] / max(W, H))
+        k = 1.0 if key in FULL else min(1.0, MAX_SIDE[kind] / max(W, H))
         if k < 1:
             im = im.resize((round(W * k), round(H * k)), Image.LANCZOS)
         rgb = im.convert('RGB')

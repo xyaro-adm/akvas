@@ -68,6 +68,12 @@ const P = {
     pro: '/output/korpus-3d/print/pro.png',
     procl: '/output/korpus-3d/print/pro-cl.png',
   },
+  // обложка «крупный план» (26.12): открытый PRO Cl в щите IP40, рендер модели сайта под обложку (src/render_cover.cjs).
+  // img — блок, ten — тень на стене (сила тени в альфе), json — точки кадра (экран, наклейка, модули, углы щита)
+  krupno: {
+    ka: { img: '/output/buklet/src/render/box-cover-a.png', ten: '/output/buklet/src/render/box-cover-a-ten.png', json: '/output/buklet/src/render/box-cover-a.json' },
+    kb: { img: '/output/buklet/src/render/box-cover-b.png', ten: '/output/buklet/src/render/box-cover-b-ten.png', json: '/output/buklet/src/render/box-cover-b.json' },
+  },
   // фото объектов: восстановлены ИИ, люди на месте (output/foto-v3/README.md). Щитов на фото нет.
   foto: {
     tehpom: TEHPOM,                                  // техпомещение: насосы, обвязка

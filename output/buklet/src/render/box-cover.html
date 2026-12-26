@@ -1,0 +1,152 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Обложка буклета: крупный план открытого PRO Cl в щите IP40. Модель сайта site/src/assets/js/block3d.js.
+     Это копия логики output/bannery-vystavka/v4/src/box.html (параметры v, o, rx, ry, d, cx, cy, ly, fov, flat, dp — те же,
+     код листа дверцы и flat=1 перенесён без изменений). Сам рендерер стенда (render3d.cjs, box.html) не трогаем: с ним параллельно
+     работают визитки. Добавлено только для обложки:
+       kl=x,y,z,i — ключевой свет (на сайте −25,35,45, 2,4 — сверху слева); на обложке свет сверху справа, как свечение фона;
+       rl=x,y,z,i, fl=x,y,z,i — контровой и заполняющий (i = 0 — выключить); env — сила окружения (на сайте 0,75);
+       pass=block — сам блок на прозрачном фоне (по умолчанию);
+       pass=wall&cast=box|door — только тень на стене за щитом (плоскость задней стенки щита), блок в кадр не пишется, но тень даёт;
+       тень дверцы снимается отдельно: тонированный лист пропускает часть света, его тень светлее тени корпуса (смешивает render_cover.cjs).
+     Сервер отдаёт корень репозитория. -->
+<style>
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-cyrillic-wght-normal.woff2);unicode-range:U+0400-045F}
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-latin-wght-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(/site/src/assets/fonts/inter-tight-l-wght-normal.woff2);unicode-range:U+006C}
+html,body{margin:0;height:100%;background:transparent}canvas{width:100vw;height:100vh;display:block}
+</style></head><body><canvas id="c"></canvas>
+<script type="module">
+import { buildBlock, setExplode, createStage } from '/site/src/assets/js/block3d.js';
+const q = new URLSearchParams(location.search);
+const num = (k, d) => (q.get(k) == null ? d : +q.get(k));
+const vec = (k) => (q.get(k) ? q.get(k).split(',').map(Number) : null);
+await document.fonts.load('600 20px "Inter Tight"', 'AQUASERVICE PRO Cl Насос');
+const st = createStage(document.getElementById('c'), { shadow: false, fov: num('fov', 24) });
+const THREE = st.THREE;
+const block = await buildBlock({ variant: q.get('v') || 'pro-cl', font: '"Inter Tight"', logoUrl: '/site/src/assets/img/logo-white.svg' });
+st.scene.add(block);
+const { W, H, D } = block.userData;
+setExplode(block, 0, num('o', 0));
+
+// свет: createStage кладёт в сцену key, rim, fill (DirectionalLight) в этом порядке
+const [key, rim, fill] = st.scene.children.filter((o) => o.isDirectionalLight);
+const setL = (L, v) => { if (!v) return; L.position.set(v[0], v[1], v[2]); if (v[3] != null) { L.intensity = v[3]; L.visible = v[3] > 0; } };
+setL(key, vec('kl')); setL(rim, vec('rl')); setL(fill, vec('fl'));
+if (q.get('env') != null) st.scene.environmentIntensity = num('env', 0.75);
+if (q.get('ksh')) key.shadow.radius = num('ksh', 5);
+// exp — экспозиция тон-маппинга (ACES): белый корпус в печати светлее без пересвета бликов
+if (q.get('exp') != null) st.renderer.toneMappingExposure = num('exp', 1);
+
+// dp — лист дверцы для печати на тёмном фоне (как на стенде, см. bannery-vystavka/v4/src/box.html)
+if (q.get('dp')) {
+  const [c, a, r, e] = q.get('dp').split(',').map(Number);
+  block.userData.parts.door.traverse((m) => {
+    if (!m.isMesh) return;
+    const mt = m.material;
+    if (mt.name === 'smoke') { mt.color.setRGB(c / 255, c / 255, (c + 4) / 255); mt.opacity = a; block.userData.parts.door.userData.tint = null; }
+    else if (mt.map && mt.transparent) mt.opacity = r;
+    else if (mt.transparent) { mt.opacity = e; mt.color.setRGB(0.78, 0.8, 0.82); }
+  });
+}
+// flat=1 — дверца без дуги в плане (как на стенде, v4.2)
+if (q.get('flat') === '1') {
+  const B = block.userData.box, R = B.bowR, r = B.R;
+  const sl = (x) => -x / Math.sqrt(R * R - x * x);
+  const ae = Math.PI / 2 + Math.atan(sl(-(W / 2 - r))), XA = Math.abs(-W / 2 + r + r * Math.cos(ae));
+  const off = (x) => (Math.abs(x) < XA ? Math.sqrt(R * R - x * x) - Math.sqrt(R * R - XA * XA) : 0);
+  const g = block.userData.parts.door.children.find((o) => o.isGroup);
+  const done = new Set();
+  for (const m of g.children) {
+    if (!m.isMesh) continue;
+    if (m.geometry.type === 'CylinderGeometry' || m.geometry.type === 'RoundedBoxGeometry' || m.geometry.parameters?.radiusTop) { m.position.z -= off(m.position.x); continue; }
+    if (done.has(m.geometry)) continue; done.add(m.geometry);
+    const P = m.geometry.attributes.position, N = m.geometry.attributes.normal;
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i) + m.position.x, o = off(x);
+      if (o > 0) { P.setZ(i, P.getZ(i) - o); if (N && Math.abs(x) < XA - 0.05) N.setXYZ(i, 0, 0, Math.sign(N.getZ(i)) || 1); }
+    }
+    P.needsUpdate = true; if (N) N.needsUpdate = true; m.geometry.computeBoundingSphere(); m.geometry.computeBoundingBox();
+  }
+}
+block.rotation.set(num('rx', 0.08), num('ry', -0.42), 0);
+st.camera.position.set(num('cx', 0), num('cy', 4), num('d', 110));
+st.camera.lookAt(num('cx', 0), num('ly', 3), 0);
+// рамка теневой камеры: щит с открытой дверцей и его тень на стене
+Object.assign(key.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 300 });
+key.shadow.mapSize.set(4096, 4096);
+key.shadow.camera.updateProjectionMatrix();
+
+// проход «стена»: плоскость задней стенки щита ловит тень, сам блок в кадр не пишется (colorWrite и depthWrite выключены),
+// но в карту теней попадает. cast=box — тень корпуса без дверцы, cast=door — только дверца (лист и кромки, как непрозрачные)
+const pass = q.get('pass') || 'block';
+const doorSet = new Set(); block.userData.parts.door.traverse((m) => m.isMesh && doorSet.add(m));
+if (pass === 'wall') {
+  const cast = q.get('cast') || 'box';
+  block.traverse((m) => {
+    if (!m.isMesh) return;
+    const isDoor = doorSet.has(m);
+    m.castShadow = cast === 'door' ? isDoor : (!isDoor && m.castShadow);
+    const mats = Array.isArray(m.material) ? m.material : [m.material];
+    m.material = mats.map((mt) => { const c = mt.clone(); c.colorWrite = false; c.depthWrite = false; return c; });
+    if (m.material.length === 1) m.material = m.material[0];
+  });
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ color: 0x000000, opacity: 1 }));
+  wall.position.set(0, 0, -0.05);
+  wall.receiveShadow = true;
+  block.add(wall);
+}
+
+const pr = num('pr', 2);
+st.renderer.setPixelRatio(pr);
+st.renderer.setSize(innerWidth, innerHeight, false);
+st.camera.aspect = innerWidth / innerHeight;
+// vf=H,y — окно холста в высоком кадре той же камеры: перспектива как у кадра высотой H (fov — по нему), холст — его полоса от y.
+// Камера стоит низко и смотрит ровно (без наклона вверх, вертикали не сходятся), а щит при этом целиком в холсте
+if (q.get('vf')) { const [fh, oy] = q.get('vf').split(',').map(Number); st.camera.aspect = innerWidth / fh; st.camera.setViewOffset(innerWidth, fh, 0, oy, innerWidth, innerHeight); }
+st.camera.updateProjectionMatrix();
+st.renderer.render(st.scene, st.camera);
+
+// точки в пикселях холста: модули, части щита, наклейка на крышке (логотип и плашка PRO Cl), экран контроллера
+block.updateMatrixWorld(true);
+const A = {};
+const P2 = (v) => { const p = v.clone().project(st.camera); return [(p.x + 1) / 2 * innerWidth * pr, (1 - p.y) / 2 * innerHeight * pr]; };
+const R4 = (P) => [Math.min(...P.map((c) => c[0])), Math.min(...P.map((c) => c[1])), Math.max(...P.map((c) => c[0])), Math.max(...P.map((c) => c[1]))].map(Math.round);
+const rect = (o) => { const b = new THREE.Box3().setFromObject(o); const P = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) P.push(P2(new THREE.Vector3(x, y, z))); return R4(P); };
+const C = [];
+for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const z of [0, D]) C.push(P2(block.localToWorld(new THREE.Vector3(sx * W / 2, sy * H / 2, z))));
+A.frame = R4(C);
+// углы щита: передняя грань (z = D) и задняя (z = 0), правые и левые, верх и низ — по ним меряется, где рез проходит по боковине
+A.corners = {};
+for (const [k, sx, sy, z] of [['frt', 1, 1, D], ['frb', 1, -1, D], ['brt', 1, 1, 0], ['brb', 1, -1, 0], ['flt', -1, 1, D], ['flb', -1, -1, D]])
+  A.corners[k] = P2(block.localToWorld(new THREE.Vector3(sx * W / 2, sy * H / 2, z))).map(Math.round);
+A.mods = {};
+const mods = block.userData.parts.mods;
+const keys = Object.keys(block.userData.anchors).filter((k) => !['antenna', 'door', 'box'].includes(k));
+mods.children.forEach((g, i) => { A.mods[keys[i] || 'm' + i] = rect(g); });
+A.parts = {};
+for (const [k, o] of Object.entries(block.userData.parts)) if (o && o.isObject3D) A.parts[k] = rect(o);
+// наклейка: по её текстуре — кластеры непрозрачных пикселей слева (логотип + AQUASERVICE) и справа (плашка версии)
+let strip; block.userData.parts.cover.traverse((m) => { if (m.isMesh && m.userData.noShadow && m.material.map && m.geometry.type === 'PlaneGeometry') strip = m; });
+if (strip) {
+  const cv = strip.material.map.image, g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height).data;
+  const col = new Array(cv.width).fill(0);
+  for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) if (d[(y * cv.width + x) * 4 + 3] > 40) col[x]++;
+  const runs = []; let s = -1, gap = 0;
+  for (let x = 0; x <= cv.width; x++) { const on = x < cv.width && col[x] > 0; if (on) { if (s < 0) s = x; gap = 0; } else if (s >= 0 && ++gap > cv.width * 0.08) { runs.push([s, x - gap]); s = -1; gap = 0; } }
+  if (s >= 0) runs.push([s, cv.width - 1]);
+  const rowsOf = (x0, x1) => { let y0 = cv.height, y1 = 0; for (let y = 0; y < cv.height; y++) for (let x = x0; x <= x1; x++) if (d[(y * cv.width + x) * 4 + 3] > 40) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return [y0, y1]; };
+  const pa = strip.geometry.parameters, sw = pa.width, sh = pa.height, P = strip.geometry.attributes.position;
+  // z лица по x: из вершин нижнего ряда сетки (наклейка лежит по дуге лица)
+  const zAt = (x) => { let best = 0, bd = 1e9; for (let i = 0; i < P.count; i++) { const dd = Math.abs(P.getX(i) - x); if (dd < bd) { bd = dd; best = P.getZ(i); } } return best; };
+  const toS = (u, v) => { const x = -sw / 2 + u * sw, y = sh / 2 - v * sh; return P2(strip.localToWorld(new THREE.Vector3(x, y, zAt(x)))); };
+  A.sticker = runs.map(([x0, x1]) => { const [y0, y1] = rowsOf(x0, x1); const pts = []; for (const u of [x0 / cv.width, (x1 + 1) / cv.width]) for (const v of [y0 / cv.height, (y1 + 1) / cv.height]) pts.push(toS(u, v)); return R4(pts); });
+}
+// винты панели (белые колпачки r 0,42) и защёлка дверцы (тёмная кнопка r B.latch[1]; у открытой дверцы — на свободной кромке слева):
+// по ним проверяется, что у реза и сгиба нет обрезков деталей
+A.screws = []; block.userData.parts.cover.traverse((m) => { const g = m.geometry; if (m.isMesh && g && g.type === 'CylinderGeometry' && Math.abs(g.parameters.radiusTop - 0.42) < 1e-6) A.screws.push(rect(m)); });
+{ const lr = block.userData.box.latch[1], L = []; block.userData.parts.door.traverse((m) => { const g = m.geometry; if (m.isMesh && g && g.type === 'CylinderGeometry' && Math.abs(g.parameters.radiusTop - lr) < 1e-6) L.push(m); });
+  if (L.length) A.latch = rect(L[0]); }
+A.depth = D; A.size = [W, H, D];
+window.__A = A;
+document.title = 'ready';
+</script></body></html>

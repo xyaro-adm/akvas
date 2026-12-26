@@ -1,8 +1,9 @@
 // Евробуклет Аквасервиса v4.1: сборка макетов, мокапов, печатных файлов и самопроверки (Chromium через Playwright).
 //
 //   node build.cjs          → макеты с разметкой, чистые стороны, мокапы, общий лист, замеры в консоль и proverka/zamery.json
-//   node build.cjs cover    → обложка Б2 отдельно: a-krupno/oblozhka-volna-b2.png, мокап закрытого буклета, краски 350 dpi,
-//                             proverka/oblozhka-volna.md, кропы 100 %, лист сравнения v4.1 и Б2
+//   node build.cjs cover    → обложка COVER_DEFAULT (А, крупный план) отдельно: a-krupno/oblozhka-krupno-ka.png, мокап закрытого буклета,
+//                             краски 350 dpi, proverka/oblozhka-krupno.md, кропы 100 %, лист сравнения Б2 и А;
+//                             COVERS=b2 — Б2 с замерами proverka/oblozhka-volna.md и листом v4.1 и Б2
 //   node build.cjs print    → печать: RGB 350 dpi и пять проходов на сторону (C, M, Y, K, маска фото);
 //                             с ICC=/путь/ISOcoated_v2_300_eci.icc ещё print/buklet.pdf в CMYK, линии сгиба PDF и цветопроба
 //
@@ -36,7 +37,8 @@ const url = (f) => `http://localhost:${srv.address().port}/${path.relative(ROOT,
 
 // ---------- картинки: краски и замер рендеров ----------
 function prepImages() {
-  const items = [...Object.entries(P.box), ...Object.entries(P.foto)].map(([k, v]) => `${k}=${v}`);
+  const items = [...Object.entries(P.box), ...Object.entries(P.foto), ...Object.entries(P.krupno).map(([k, v]) => [k, v.img])]
+    .filter(([, v]) => fs.existsSync(path.join(ROOT, v))).map(([k, v]) => `${k}=${v}`);
   cp.execFileSync('python3', [path.join(SRC, 'prep_images.py'), ICC, ROOT, CACHE, ...items], { stdio: 'inherit' });
   return JSON.parse(fs.readFileSync(path.join(CACHE, 'meta.json'), 'utf8'));
 }
@@ -242,6 +244,32 @@ function check({ minPt, margin }) {
       }
       R.whole.push(rec);
     });
+    // крупный план на обложке: от текста и логотипа до верха блока (антенны) ≥ 7 мм; блок не заходит за сгиб на полосу 6;
+    // экран, логотип на крышке и плашка PRO Cl целиком на полосе и не ближе 5 мм к резу (рез по ним не проходит)
+    pn.querySelectorAll('img[data-krupno]').forEach((i) => {
+      const q = i.getBoundingClientRect(), [fx0, fy0, fx1, fy1] = i.dataset.inkf.split(',').map(Number);
+      const mmR = (x0, y0, x1, y1) => ({ l: r2((q.left + x0 * q.width - r0.left) / mm), t: r2((q.top + y0 * q.height - r0.top) / mm), r: r2((q.left + x1 * q.width - r0.left) / mm), b: r2((q.top + y1 * q.height - r0.top) / mm) });
+      const ink = mmR(fx0, fy0, fx1, fy1);
+      let tb = 0; const tw3 = document.createTreeWalker(pn, NodeFilter.SHOW_TEXT);
+      for (let n; (n = tw3.nextNode());) { if (!n.textContent.trim() || n.parentElement.closest('svg')) continue;
+        const rg = document.createRange(); rg.selectNodeContents(n); [...rg.getClientRects()].forEach((z) => { if (z.width > 0) tb = Math.max(tb, (z.bottom - r0.top) / mm); }); }
+      const lg = pn.querySelector('[data-logo]'); if (lg) tb = Math.max(tb, (lg.getBoundingClientRect().bottom - r0.top) / mm);
+      const pw = r0.width / mm, ph = r0.height / mm;
+      const guards = i.dataset.guard.split(';').map((g) => { const [name, v] = g.split(':'); const b = mmR(...v.split(',').map(Number));
+        return { name, ...b, toTrim: r2(Math.min(pw - b.r, ph - b.b)), toFold: r2(b.l) }; });
+      const [px, py, ps] = i.dataset.place.split(',').map(Number);
+      R.krupno = { v: i.dataset.krupno, textBottom: r2(tb), gap: r2(ink.t - tb), ink, guards, place: { x: px, y: py, s: ps, pxmm: r2(1 / ps) } };
+      if (R.krupno.gap < 7) R.bad.push(`полоса ${P}: блок в ${R.krupno.gap} мм от текста (нужно ≥ 7)`);
+      if (ink.l < 3) R.bad.push(`полоса ${P}: блок в ${ink.l} мм от сгиба (на полосу 6 не заходит, нужно ≥ 3)`);
+      guards.forEach((g) => { if (g.toTrim < 5 || g.toFold < 5 || g.t < 0) R.bad.push(`полоса ${P}: ${g.name} у реза: до реза ${g.toTrim} мм, до сгиба ${g.toFold} мм (нужно ≥ 5)`); });
+      // мелкие детали у краёв: целиком в кадре и ≥ 5 мм от реза и сгиба, или целиком за резом; ручка дверцы ≥ 7 мм от сгиба
+      const details = (i.dataset.details || '').split(';').filter(Boolean).map((d) => { const [name, v] = d.split(':'); const b = mmR(...v.split(',').map(Number));
+        const beyond = b.l >= pw || b.t >= ph, inside = b.r <= pw - 5 && b.b <= ph - 5 && b.l >= 5;
+        return { name, ...b, toTrim: r2(Math.min(pw - b.r, ph - b.b)), toFold: r2(b.l), ok: beyond || inside, beyond }; });
+      R.krupno.details = details;
+      details.forEach((d) => { if (!d.ok) R.bad.push(`полоса ${P}: ${d.name} у края: ${d.l}…${d.r} × ${d.t}…${d.b} мм (нужно ≥ 5 мм от реза и сгиба или целиком за резом)`); });
+      const lt = details.find((d) => d.name === 'ручка дверцы'); if (lt && lt.toFold < 7) R.bad.push(`полоса ${P}: ручка дверцы в ${lt.toFold} мм от сгиба (нужно ≥ 7)`);
+    });
     // общие горизонтали
     pn.querySelectorAll('[data-hz]').forEach((e) => {
       const q = e.getBoundingClientRect();
@@ -400,6 +428,7 @@ function report(tag, r, full = true) {
   if (r.lows) console.log(`    · низ полос: ${r.lows.map((l) => `${l.p}: ${l.low.toFixed(2)}`).join(', ')} мм от верха обреза`);
   r.logos.forEach((l) => console.log(`    · логотип ${l.name}: сверху ${l.top}, сбоку ${l.left} мм, разница ${l.diff} мм${l.diff > 0.3 ? ' !' : ''}`));
   if (r.b2) console.log(`    · обложка: текст → антенна ${r.b2.antenna} мм, низ тени ${r.floor.bottom} → верх волн ${r.b2.waveTop}: ${r.b2.shadowToWave} мм, низ волн ${r.b2.waveBottom} → рез ${r.b2.toCut} мм, линия ${r.b2.sw} мм`);
+  if (r.krupno) { const k = r.krupno; console.log(`    · крупный план ${k.v}: текст → блок ${k.gap} мм, блок ${k.ink.l}…${k.ink.r} × ${k.ink.t}…${k.ink.b} мм, ${k.place.pxmm} px/мм; ${k.guards.map((g) => `${g.name} до реза ${g.toTrim}`).join(', ')} мм`); }
   if (r.floor && r.floor.axis) console.log(`    · тень корпуса: наклон ${r.floor.deg}°, ось ниже кромки корпуса на ${r.floor.axis.map((a) => `${a.d} (доля ${a.u})`).join(', ')} мм`);
   if (full) {
     r.fields.forEach((x) => console.log('    ·', x));
@@ -526,25 +555,38 @@ const wavePoints = (p) => p.evaluate(() => {
 async function coverVariants(b) {
   const out = path.join(OUT, 'a-krupno'), prdir = path.join(OUT, 'proverka'), pxmm = 350 / 25.4;
   const all = {};
-  for (const v of L.COVER_VARIANTS.filter((v) => v !== 'v41')) {
+  // по умолчанию — COVER_DEFAULT (А, крупный план: замеры oblozhka_krupno.py); COVERS=b2 — Б2 (замеры oblozhka_zamery.py). Смешивать нельзя
+  const list = process.env.COVERS ? process.env.COVERS.split(',')
+    : (L.COVER[L.COVER_DEFAULT].krupno ? [L.COVER_DEFAULT] : L.COVER_VARIANTS.filter((v) => v !== 'v41' && !L.COVER[v].krupno));
+  const krupno = list.every((v) => L.COVER[v] && L.COVER[v].krupno);
+  if (!krupno && list.some((v) => !L.COVER[v] || L.COVER[v].krupno)) throw new Error(`COVERS=${list}: варианты Б2 и крупного плана собираются отдельно`);
+  for (const v of list) {
     COVER_V = v; FACE_SFX = `-${v}`;
+    const tag = L.COVER[v].krupno ? 'krupno' : 'volna';
     const dir = path.join(HTML, `cover-${v}`); fs.mkdirSync(dir, { recursive: true });
     const rep = await shoot(b, path.join(HTML, `outer-clean-${v}.html`), printPage('outer'), 301, 214, 10, path.join(HTML, `outer-clean-${v}.png`), [BLEED, BLEED, TRIM.w, TRIM.h]);
     report(`обложка ${v}`, rep, false);
-    await shoot(b, path.join(HTML, `oblozhka-${v}.html`), printPage('outer'), 301, 214, 8, path.join(out, `oblozhka-volna-${v}.png`), [BLEED + 197, BLEED, 100, TRIM.h]);   // превью ровно по сгибу и резу
-    await shoot(b, path.join(HTML, `mock-closed-${v}.html`), mockPage('closed'), 360, 262, 7, path.join(out, `mokap-zakryt-volna-${v}.png`));
+    await shoot(b, path.join(HTML, `oblozhka-${v}.html`), printPage('outer'), 301, 214, 8, path.join(out, `oblozhka-${tag}-${v}.png`), [BLEED + 197, BLEED, 100, TRIM.h]);   // превью ровно по сгибу и резу
+    await shoot(b, path.join(HTML, `mock-closed-${v}.html`), mockPage('closed'), 360, 262, 7, path.join(out, `mokap-zakryt-${tag}-${v}.png`));
     const lay = {};
     for (const mode of ['rgb', 'c', 'm', 'y', 'k', 'mask']) {
       lay[mode] = path.join(dir, `outer-${mode}.png`);
       const r = await shoot(b, path.join(dir, `outer-${mode}.html`), printPage('outer', mode), 301, 214, pxmm, lay[mode], null, mode === 'rgb' ? wavePoints : null);
-      if (mode === 'rgb') all[v] = { wave: r.wave, floor: r.floor, b2: r.b2 || null, img: r.imgs.find((i) => i.key === 'procl'), whole: r.whole.find((w) => w.name === 'щит на обложке'), bad: r.bad, points: r.hook };
+      if (mode === 'rgb') all[v] = { wave: r.wave, floor: r.floor, b2: r.b2 || null, krupno: r.krupno || null, img: r.imgs.find((i) => i.key === (L.COVER[v].krupno || 'procl')), whole: r.whole.find((w) => w.name === 'щит на обложке'), bad: r.bad, points: r.hook };
     }
     cp.execFileSync('python3', [path.join(SRC, 'to_cmyk.py'), ICC, path.join(dir, 'proba-ne-v-pechat.pdf'), '--size', '301x214', '--bleed', String(BLEED),
       '--folds', `outer=${FOLDS.outer.join(',')}`, '--proof', dir, [lay.c, lay.m, lay.y, lay.k, lay.mask, lay.rgb].join(':')], { stdio: 'inherit' });
-    ['proba-ne-v-pechat.pdf', 'buklet-linii-sgiba.pdf'].forEach((f) => fs.rmSync(path.join(dir, f), { force: true }));   // PDF только для проверок
+    // PDF только для проверок; у крупного плана его сначала читает oblozhka_krupno.py (поля и краска на вылетах) и удаляет сам
+    if (!L.COVER[v].krupno) ['proba-ne-v-pechat.pdf', 'buklet-linii-sgiba.pdf'].forEach((f) => fs.rmSync(path.join(dir, f), { force: true }));
   }
   COVER_V = process.env.COVER || L.COVER_DEFAULT; FACE_SFX = '';
   all.params = { corpus: L.COVER, b2: L.WB, shade: L.SHADE };
+  if (krupno) {   // крупный план: свои замеры (proverka/oblozhka-krupno.md), кропы 100 %, лист сравнения с Б2
+    all.render = Object.fromEntries(list.map((v) => [v, JSON.parse(fs.readFileSync(path.join(ROOT, P.krupno[v].json), 'utf8'))]));
+    fs.writeFileSync(path.join(HTML, 'cover-krupno-zamery.json'), JSON.stringify(all, null, 1));
+    cp.execFileSync('python3', [path.join(SRC, 'oblozhka_krupno.py'), path.join(HTML, 'cover-krupno-zamery.json'), HTML, prdir, out], { stdio: 'inherit' });
+    return;
+  }
   fs.writeFileSync(path.join(HTML, 'cover-zamery.json'), JSON.stringify(all, null, 1));
   // COVER_BEFORE=папка со снимками прошлой сборки (outer-k, outer-mask, outer-rgb, proba-outer-polnyj) — в замерах и кропах появится «до»
   cp.execFileSync('python3', [path.join(SRC, 'oblozhka_zamery.py'), path.join(HTML, 'cover-zamery.json'), HTML, prdir, ...(process.env.COVER_BEFORE ? [process.env.COVER_BEFORE] : [])], { stdio: 'inherit' });
